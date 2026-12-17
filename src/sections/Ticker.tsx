@@ -5,6 +5,7 @@ import { Quote } from '../components/markets/Quote'
 
 export function Ticker() {
   const [paused, setPaused] = useState(false)
+  console.log('ticker', setPaused)
   return (
     <section className="ticker flex items-center" aria-label="Sample market prices">
       {/* <div className="ticker-status flex items-center">
