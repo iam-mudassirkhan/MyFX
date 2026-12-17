@@ -1,0 +1,42 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+import { X } from 'lucide-react'
+
+export function Modal({
+  children,
+  onClose,
+  drawer = false,
+}: {
+  children: ReactNode
+  onClose: () => void
+  drawer?: boolean
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = ref.current!
+    dialog.showModal()
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+      dialog.close()
+    }
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="dialog-heading"
+      className={drawer ? 'drawer' : 'modal'}
+      onCancel={onClose}
+      onClick={(event) => {
+        if (event.target === ref.current) onClose()
+      }}
+    >
+      <div className="dialog-body">
+        <button className="circle close" aria-label="Close" onClick={onClose}>
+          <X size={19} />
+        </button>
+        {children}
+      </div>
+    </dialog>
+  )
+}

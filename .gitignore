@@ -1,0 +1,7 @@
+node_modules/
+.tools/
+npm.cmd
+dist/
+*.local
+*.log
+.DS_Store

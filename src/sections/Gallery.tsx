@@ -1,0 +1,99 @@
+import { useRef, type KeyboardEvent } from 'react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { markets } from '../data/markets'
+import { MarketItem } from '../components/markets/MarketItem'
+import { useSwipe } from '../hooks/useSwipe'
+import type { OpenDialog } from '../types/markets'
+
+interface Props {
+  index: number
+  select: (index: number) => void
+  open: OpenDialog
+}
+export function Gallery({ index, select, open }: Props) {
+  const count = markets.length
+  const active = markets[index]
+  const items = useRef<HTMLDivElement>(null)
+  const move = (steps: number) => select((index + steps + count) % count)
+  const swipe = useSwipe(move)
+  function onKey(event: KeyboardEvent) {
+    const next = {
+      ArrowRight: (index + 1) % count,
+      ArrowLeft: (index + count - 1) % count,
+      Home: 0,
+      End: count - 1,
+    }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    select(next)
+    if (items.current?.contains(event.target as Node)) {
+      requestAnimationFrame(() =>
+        items.current
+          ?.querySelector<HTMLButtonElement>('[aria-pressed=true]')
+          ?.focus({ preventScroll: true }),
+      )
+    }
+  }
+  return (
+    <section
+      id="markets"
+      aria-labelledby="gallery-heading"
+      aria-roledescription="carousel"
+      className="gallery"
+      onKeyDown={onKey}
+    >
+      <div className="eyebrow justify-center">Asset classes</div>
+      <h2 id="gallery-heading">Explore our markets</h2>
+      <div className="stage" {...swipe}>
+        <div className="plinth" aria-hidden="true" />
+        <button className="circle prev" aria-label="Previous market" onClick={() => move(-1)}>
+          <ArrowLeft size={20} />
+        </button>
+        <div className="items" ref={items}>
+          {markets.map((market, i) => (
+            <MarketItem
+              key={market.id}
+              market={market}
+              offset={((i - index + count + 3) % count) - 3}
+              select={() => select(i)}
+            />
+          ))}
+        </div>
+        <button className="circle next" aria-label="Next market" onClick={() => move(1)}>
+          <ArrowRight size={20} />
+        </button>
+      </div>
+      <div className="indicators flex justify-center">
+        {markets.map((m, i) => (
+          <button
+            key={m.id}
+            aria-label={'Show ' + m.name}
+            aria-pressed={index === i}
+            onClick={() => select(i)}
+          >
+            <span />
+          </button>
+        ))}
+      </div>
+      <div className="details wrap">
+        <div aria-live="polite" aria-atomic="true">
+          <div key={active.id} className="detail-copy">
+            <h3>{active.name}</h3>
+            <p>{active.description}</p>
+            <ul className="flex flex-wrap gap-2">
+              {active.instruments.map((i) => (
+                <li key={i.symbol}>{i.symbol}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <button
+          className="btn primary"
+          onClick={() => open({ type: 'instruments', market: active.id })}
+        >
+          Explore {active.shortName} <ArrowRight size={17} />
+        </button>
+      </div>
+    </section>
+  )
+}
