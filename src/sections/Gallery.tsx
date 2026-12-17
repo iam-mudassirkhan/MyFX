@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from 'react'
+import { type KeyboardEvent, type Dispatch, type SetStateAction } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { markets } from '../data/markets'
 import { MarketItem } from '../components/markets/MarketItem'
@@ -7,15 +7,14 @@ import type { OpenDialog } from '../types/markets'
 
 interface Props {
   index: number
-  select: (index: number) => void
+  select: Dispatch<SetStateAction<number>>
   open: OpenDialog
 }
 export function Gallery({ index, select, open }: Props) {
   const count = markets.length
   const active = markets[index]
-  const items = useRef<HTMLDivElement>(null)
-  const move = (steps: number) => select((index + steps + count) % count)
-  const swipe = useSwipe(move)
+  const move = (steps: number) => select((current) => (current + steps + count) % count)
+  const { rail: items, marker, events } = useSwipe(index, count, select)
   function onKey(event: KeyboardEvent) {
     const next = {
       ArrowRight: (index + 1) % count,
@@ -44,17 +43,17 @@ export function Gallery({ index, select, open }: Props) {
     >
       <div className="eyebrow justify-center">Asset classes</div>
       <h2 id="gallery-heading">Explore our markets</h2>
-      <div className="stage" {...swipe}>
+      <div className="stage">
         <div className="plinth" aria-hidden="true" />
         <button className="circle prev" aria-label="Previous market" onClick={() => move(-1)}>
           <ArrowLeft size={20} />
         </button>
-        <div className="items" ref={items}>
+        <div className="items" ref={items} {...events}>
           {markets.map((market, i) => (
             <MarketItem
               key={market.id}
               market={market}
-              offset={((i - index + count + 3) % count) - 3}
+              active={i === index}
               select={() => select(i)}
             />
           ))}
@@ -64,6 +63,7 @@ export function Gallery({ index, select, open }: Props) {
         </button>
       </div>
       <div className="indicators flex justify-center">
+        <span className="active-dot" ref={marker} aria-hidden="true" />
         {markets.map((m, i) => (
           <button
             key={m.id}
@@ -77,9 +77,9 @@ export function Gallery({ index, select, open }: Props) {
       </div>
       <div className="details wrap">
         <div aria-live="polite" aria-atomic="true">
-          <div key={active.id} className="detail-copy">
+          <div className="detail-copy">
             <h3>{active.name}</h3>
-            <p>{active.description}</p>
+            <p key={active.id}>{active.description}</p>
             <ul className="flex flex-wrap gap-2">
               {active.instruments.map((i) => (
                 <li key={i.symbol}>{i.symbol}</li>

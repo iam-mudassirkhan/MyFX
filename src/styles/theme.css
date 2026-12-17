@@ -24,7 +24,19 @@
   --header: 78px;
   --gutter: 6%;
   --page: 1520px;
-  --button-fill: linear-gradient(115deg, #e5232f, #cf111f);
+  --button-fill: linear-gradient(180deg, #ef3445 0%, #cd0d22 34%, #ab0117 74%, #d91a2f);
+  --glass: linear-gradient(180deg, #303033 0%, #151517 14%, #080809 43%, #040405 68%, #121214);
+  --rim: linear-gradient(
+    122deg,
+    #fafbff 0%,
+    #56565d 10%,
+    #38383e 35%,
+    #919197 63%,
+    #39393e 84%,
+    #bdbec4
+  );
+  --polish: inset 0 1px 3px #ffffff45, inset 0 -1px 4px #ffffff24, 0 5px 12px #0009;
+  --silver: linear-gradient(177deg, #fff 25%, #e5e5e8 56%, #aaaab0 98%);
   --ease: cubic-bezier(0.21, 0.74, 0.3, 1);
 }
 html {
@@ -81,11 +93,11 @@ a {
   font-size: 14px;
   letter-spacing: -0.015em;
   height: 48px;
-  border-radius: 9px;
+  border-radius: 12px;
   padding: 0 23px;
   color: white;
   transition:
-    background-color 0.25s,
+    filter 0.24s,
     border-color 0.25s,
     transform 0.25s,
     box-shadow 0.25s;
@@ -93,13 +105,18 @@ a {
 .primary {
   background: var(--button-fill);
   box-shadow:
-    inset 0 1px 0 #ffffff24,
-    0 3px 16px #bc06131a;
+    inset 0 1px 1px #ffffff8a,
+    inset 0 0 0 1px #ff4756bb,
+    inset 0 -2px 5px #fc1a36,
+    0 0 18px #e10e2226;
 }
 .outline-btn,
 .circle {
-  border: 1px solid #ffffff47;
-  background: #0b0b0d66;
+  border: 1px solid transparent;
+  background:
+    var(--glass) padding-box,
+    var(--rim) border-box;
+  box-shadow: var(--polish);
 }
 .circle {
   height: 44px;
@@ -132,19 +149,18 @@ a {
 @media (hover: hover) {
   .btn:hover,
   .circle:hover {
-    transform: translateY(-2px);
+    filter: brightness(1.15);
   }
   .primary:hover {
     box-shadow:
-      inset 0 1px 0 #ffffff36,
-      0 6px 26px #ec182c42;
+      inset 0 1px 2px #ffffff94,
+      inset 0 0 0 1px #ff626d,
+      inset 0 -2px 6px #fc1a36,
+      0 3px 20px #ec182c3a;
   }
   .primary:hover svg,
   .next:hover svg {
     transform: translateX(3px);
-  }
-  .hero .primary:hover svg {
-    transform: translateY(3px);
   }
   header .primary:hover svg {
     transform: translate(2px, -2px);
@@ -154,8 +170,9 @@ a {
   }
   .outline-btn:hover,
   .circle:hover {
-    background-color: #ffffff13;
-    border-color: #ffffff8c;
+    box-shadow:
+      inset 0 1px 4px #ffffff52,
+      inset 0 -2px 5px #ffffff34;
   }
 }
 .btn:active,

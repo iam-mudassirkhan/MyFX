@@ -1,5 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronDown, Menu } from 'lucide-react'
+import {
+  ArrowUpRight,
+  ChartNoAxesColumnIncreasing,
+  Layers3,
+  UserRound,
+  Monitor,
+  Handshake,
+  GraduationCap,
+  Info,
+  ChevronDown,
+  Menu,
+  type LucideIcon,
+} from 'lucide-react'
 import { markets } from '../../data/markets'
 import type { DialogView, OpenDialog } from '../../types/markets'
 import { Brand } from '../ui/Brand'
@@ -10,6 +22,7 @@ interface Entry {
   view: DialogView
 }
 interface Group {
+  Icon: LucideIcon
   label: string
   items?: Entry[]
   view?: DialogView
@@ -18,6 +31,7 @@ interface Group {
 const groups: Group[] = [
   {
     label: 'Trading',
+    Icon: ChartNoAxesColumnIncreasing,
     items: [
       { label: 'Browse instruments', view: { type: 'instruments' } },
       { label: 'My watchlist', view: { type: 'instruments', watchlist: true } },
@@ -26,10 +40,12 @@ const groups: Group[] = [
   },
   {
     label: 'Markets',
+    Icon: Layers3,
     items: markets.map((m) => ({ label: m.name, view: { type: 'instruments', market: m.id } })),
   },
   {
     label: 'Accounts',
+    Icon: UserRound,
     items: [
       { label: 'Login', view: { type: 'login' } },
       { label: 'Open Account', view: { type: 'account' } },
@@ -37,14 +53,15 @@ const groups: Group[] = [
   },
   {
     label: 'Platforms',
+    Icon: Monitor,
     items: [
       { label: 'Web platform', view: { type: 'platform' } },
       { label: 'Price explorer', view: { type: 'instruments' } },
     ],
   },
-  { label: 'Partners', view: { type: 'partners' } },
-  { label: 'Academy', view: { type: 'academy' } },
-  { label: 'About Us', view: { type: 'about' } },
+  { label: 'Partners', Icon: Handshake, view: { type: 'partners' } },
+  { label: 'Academy', Icon: GraduationCap, view: { type: 'academy' } },
+  { label: 'About Us', Icon: Info, view: { type: 'about' } },
 ]
 
 export function Header({ open, select }: { open: OpenDialog; select: (index: number) => void }) {
@@ -98,8 +115,9 @@ export function Header({ open, select }: { open: OpenDialog; select: (index: num
                 group.view ? launch(group.view) : setExpanded(active ? '' : group.label)
               }
             >
+              <group.Icon className="nav-icon" size={16} strokeWidth={1.75} />
               {group.label}
-              {group.items && <ChevronDown size={14} />}
+              {group.items && <ChevronDown className="chevron" size={13} />}
             </button>
             {active && (
               <div className="dropdown">

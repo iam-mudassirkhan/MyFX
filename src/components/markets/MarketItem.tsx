@@ -1,41 +1,39 @@
 import type { PointerEvent } from 'react'
 import type { MarketCategory } from '../../types/markets'
 
-function tilt(event: PointerEvent<HTMLButtonElement>) {
-  if (event.pointerType !== 'mouse') return
+function light(event: PointerEvent<HTMLButtonElement>) {
+  if (event.pointerType !== 'mouse' || event.buttons !== 0) return
   const el = event.currentTarget
   const rect = el.getBoundingClientRect()
-  const x = (event.clientX - rect.left) / rect.width,
-    y = (event.clientY - rect.top) / rect.height
-  el.style.setProperty('--rx', (0.5 - y) * 10 + 'deg')
-  el.style.setProperty('--ry', (x - 0.5) * 15 + 'deg')
+  const x = (event.clientX - rect.left) / rect.width
+  const y = (event.clientY - rect.top) / rect.height
+  el.style.setProperty('--rx', (0.5 - y) * 5 + 'deg')
+  el.style.setProperty('--ry', (x - 0.5) * 7 + 'deg')
   el.style.setProperty('--x', x * 100 + '%')
   el.style.setProperty('--y', y * 100 + '%')
 }
 
-export function MarketItem({
-  market,
-  offset,
-  select,
-}: {
+interface Props {
   market: MarketCategory
-  offset: number
+  active: boolean
   select: () => void
-}) {
+}
+export function MarketItem({ market, active, select }: Props) {
   return (
     <button
       className="market-item"
-      data-position={offset}
-      aria-pressed={offset === 0}
-      tabIndex={offset === 0 ? 0 : -1}
-      onPointerMove={tilt}
+      aria-pressed={active}
+      tabIndex={active ? 0 : -1}
+      onPointerMove={light}
       onClick={select}
     >
-      <span className="model">
-        <img src={market.image} alt="" draggable="false" />
-        <img className="reflection" src={market.image} alt="" draggable="false" />
+      <span className="card-glass">
+        <span className="model">
+          <img src={market.image} alt="" draggable="false" />
+        </span>
+        <span className="market-label">{market.name}</span>
       </span>
-      <span className="market-label">{market.name}</span>
+      <span className="market-ring" aria-hidden="true" />
     </button>
   )
 }

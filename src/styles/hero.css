@@ -1,0 +1,314 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: clamp(380px, 30.4vw, 510px);
+  padding-block: 32px 39px;
+  background: #000;
+}
+.studio {
+  position: absolute;
+  z-index: -2;
+  inset: 0 -3%;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(to right, transparent 24%, #000 59%),
+    linear-gradient(transparent, #000 18%, #000 83%, transparent);
+  mask-composite: intersect;
+}
+.studio::before,
+.studio::after {
+  content: '';
+  position: absolute;
+  width: 126%;
+  height: 175%;
+  right: -9%;
+  bottom: 36%;
+  border-radius: 50%;
+  transform: rotate(-9deg);
+  box-shadow:
+    0 1px 1px #aaafb98f,
+    0 10px 29px #75777d24,
+    inset 0 -12px 35px #dbe3ff1a;
+  background: linear-gradient(169deg, transparent 78%, #19191b 95%, #77797d 105%);
+  mask-image: linear-gradient(104deg, transparent 62%, #000 93%);
+}
+.studio::after {
+  bottom: 20%;
+  right: -14%;
+  transform: rotate(-11deg);
+  background: linear-gradient(162deg, transparent 84%, #35363b 98%, #d5d6dc 108%);
+  mask-image: linear-gradient(102deg, transparent 71%, #000 89%);
+  opacity: 0.8;
+}
+.fox {
+  position: absolute;
+  left: calc(50% + min(23vw, 390px));
+  height: 99%;
+  aspect-ratio: 1199/1312;
+  top: 1%;
+  mix-blend-mode: lighten;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: -1;
+  isolation: isolate;
+  mask-image:
+    linear-gradient(#000 87%, transparent 100%),
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
+}
+.hero-image,
+.fox-light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fox-light {
+  background: url('../assets/fox.jpeg') center/contain no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.68;
+  mask-image: linear-gradient(113deg, transparent 41%, white 49%, #ffffff55 52%, transparent 58%);
+  mask-size: 340% 100%;
+  mask-position: 0% 50%;
+}
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 490;
+  font-size: 14px;
+  color: #c2c2ca;
+}
+.crumb span:first-of-type {
+  color: #6f6f75;
+}
+.crumb a:hover {
+  color: #fff;
+}
+.crumb [aria-current] {
+  color: var(--color-highlight);
+}
+h1 {
+  font-size: clamp(48px, 4.65vw, 82px);
+  line-height: 1.025;
+  letter-spacing: -0.054em;
+  font-weight: 780;
+  text-transform: uppercase;
+  margin: 19px 0 16px;
+}
+h1 span,
+.gallery h2 {
+  display: block;
+  width: fit-content;
+  background: var(--silver);
+  color: transparent;
+  background-clip: text;
+  padding-right: 0.035em;
+}
+h1 span:last-child {
+  background-image: linear-gradient(178deg, #ff626b -10%, #ff2036 42%, #c6021a 87%);
+}
+.hero p {
+  font-size: clamp(16px, 1.16vw, 20px);
+  max-width: 28em;
+  line-height: 1.52;
+  color: #bcbcc3;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.hero-actions {
+  margin-top: 28px;
+  gap: 17px;
+}
+.glass-action {
+  position: relative;
+  overflow: hidden;
+  height: 51px;
+  padding: 0 14px 0 21px;
+  gap: 12px;
+  border-radius: 36px;
+  border: 1px solid transparent;
+  background:
+    var(--glass) padding-box,
+    var(--rim) border-box;
+  box-shadow: var(--polish);
+  font-weight: 570;
+}
+.glass-action span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 25px;
+  color: #080808;
+  margin-left: 12px;
+  border-radius: 30px;
+  background: linear-gradient(179deg, #fff 10%, #ddd 56%, #acaeb4 98%);
+  box-shadow:
+    inset 0 -1px 3px #ffffffb5,
+    0 2px 8px #0009;
+}
+.glass-action:before {
+  content: '';
+  position: absolute;
+  inset: auto 12% 0 12%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #b7000e, #ffc7be, #c40012, transparent);
+  box-shadow: 0 0 9px #dd0c24;
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+.glass-action:first-child:before {
+  opacity: 0.68;
+}
+.glass-action:hover:before,
+.glass-action:focus-visible:before {
+  opacity: 1;
+}
+.glass-action:hover span svg {
+  transform: translateX(3px);
+}
+@media (min-width: 1100px) and (max-height: 850px) {
+  .hero {
+    min-height: 350px;
+    padding-block: 24px 29px;
+  }
+  h1 {
+    font-size: clamp(48px, 4.4vw, 68px);
+    margin: 14px 0;
+  }
+  .hero-actions {
+    margin-top: 21px;
+  }
+}
+@media (max-width: 1099px) {
+  .hero {
+    min-height: 355px;
+  }
+  .fox {
+    left: 76%;
+  }
+  .hero-actions {
+    gap: 12px;
+  }
+  .glass-action {
+    font-size: 13px;
+    padding-inline: 15px 11px;
+    gap: 8px;
+    height: 46px;
+  }
+  .glass-action span {
+    margin-left: 4px;
+    width: 33px;
+    height: 23px;
+  }
+  .hero p {
+    max-width: 44vw;
+  }
+  h1 {
+    font-size: 5.4vw;
+  }
+}
+@media (max-width: 900px) {
+  .glass-action > svg {
+    display: none;
+  }
+  .fox {
+    height: min(98%, 49vw);
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .hero {
+    padding-block: 28px;
+  }
+  .hero p {
+    font-size: 15px;
+    max-width: 46vw;
+  }
+}
+@media (max-width: 700px) {
+  .hero {
+    display: block;
+    --art-height: clamp(246px, 70vw, 340px);
+    padding: 24px 0 var(--art-height);
+  }
+  .fox {
+    left: 50%;
+    top: auto;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: auto;
+    height: var(--art-height);
+  }
+  .studio {
+    top: auto;
+    height: var(--art-height);
+    mask-image: linear-gradient(transparent, #000 24%, #000 80%, transparent);
+  }
+  .studio::before,
+  .studio::after {
+    width: 180%;
+  }
+  .hero .wrap {
+    text-align: center;
+    padding-bottom: 12px;
+  }
+  .crumb {
+    font-size: 12px;
+    justify-content: center;
+    gap: 7px;
+  }
+  h1 {
+    font-size: clamp(30px, 9.2vw, 52px);
+    margin: 13px auto 12px;
+    line-height: 1.06;
+  }
+  h1 span {
+    margin-inline: auto;
+  }
+  .hero p {
+    max-width: 365px;
+    margin: auto;
+    font-size: 14px;
+  }
+  .hero-actions {
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .glass-action {
+    font-size: clamp(11px, 3.2vw, 15px);
+    gap: 6px;
+    padding: 0 10px 0 13px;
+    height: 44px;
+  }
+  .glass-action span {
+    margin-left: 0;
+    width: 28px;
+    height: 20px;
+  }
+  .glass-action span svg {
+    width: 15px;
+  }
+}
+@media (max-width: 350px) {
+  .glass-action {
+    padding: 0 7px 0 9px;
+    gap: 4px;
+  }
+  .glass-action span {
+    width: 23px;
+    flex-shrink: 0;
+  }
+  .hero-actions {
+    gap: 8px;
+  }
+}
+@media (forced-colors: active) {
+  h1 span,
+  .gallery h2 {
+    color: CanvasText;
+  }
+}

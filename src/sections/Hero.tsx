@@ -1,31 +1,48 @@
 import { useLayoutEffect, useRef } from 'react'
-import { ArrowDown, LayoutGrid } from 'lucide-react'
+import { ArrowRight, ChartNoAxesColumnIncreasing, Layers3 } from 'lucide-react'
 import gsap from 'gsap'
-import hero from '../assets/hero.webp'
+import fox from '../assets/fox.jpeg'
 import type { OpenDialog } from '../types/markets'
 
 export function Hero({ open }: { open: OpenDialog }) {
   const section = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
+    const hero = section.current!
     const mm = gsap.matchMedia()
     mm.add(
       '(prefers-reduced-motion: no-preference)',
       () => {
-        gsap.from('.reveal', {
-          y: 16,
-          opacity: 0,
-          duration: 0.64,
-          stagger: 0.085,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        })
-        gsap.from('.hero-image', {
-          scale: 1.045,
-          opacity: 0.45,
-          duration: 1.45,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-        })
+        // Move the studio light across the existing facets without moving the sculpture.
+        const light = hero.querySelector<HTMLElement>('.fox-light')!
+        const rig = hero.querySelector<HTMLElement>('.studio')!
+        const sweep = gsap.fromTo(
+          light,
+          { maskPosition: '100% 50%' },
+          {
+            maskPosition: '0% 50%',
+            ease: 'sine.inOut',
+            duration: 1.9,
+            paused: true,
+          },
+        )
+        const start = () => sweep.play()
+        const image = hero.querySelector('img')!
+        if (image.complete) start()
+        else image.addEventListener('load', start, { once: true })
+        const track = gsap.quickTo(rig, 'xPercent', { duration: 0.8, ease: 'power2.out' })
+        const move = (e: PointerEvent) => {
+          if (e.pointerType !== 'mouse') return
+          const box = hero.getBoundingClientRect()
+          track(((e.clientX - box.left) / box.width - 0.5) * 3)
+        }
+        const reset = () => track(0)
+        hero.addEventListener('pointermove', move)
+        hero.addEventListener('pointerleave', reset)
+        return () => {
+          image.removeEventListener('load', start)
+          hero.removeEventListener('pointermove', move)
+          hero.removeEventListener('pointerleave', reset)
+        }
       },
       section,
     )
@@ -33,24 +50,40 @@ export function Hero({ open }: { open: OpenDialog }) {
   }, [])
   return (
     <section className="hero" ref={section} aria-labelledby="main-title">
-      <img className="hero-image" src={hero} alt="" fetchPriority="high" />
+      <div className="studio" aria-hidden="true" />
+      <div className="fox" aria-hidden="true">
+        <img
+          className="hero-image"
+          src={fox}
+          width={1199}
+          height={1312}
+          alt=""
+          fetchPriority="high"
+        />
+        <span className="fox-light" />
+      </div>
       <div className="wrap relative">
-        <div className="eyebrow reveal">Markets</div>
+        <nav aria-label="Breadcrumb" className="crumb">
+          <a href="#top">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Markets</span>
+        </nav>
         <h1 id="main-title">
-          <span className="block reveal">Global markets.</span>
-          <span className="block reveal">
-            One platform<span className="period">.</span>
-          </span>
+          <span>Global markets.</span> <span>One platform.</span>
         </h1>
-        <p className="reveal">
-          Explore forex, commodities, precious metals, indices, shares and crypto in one place.
-        </p>
-        <div className="hero-actions flex items-center reveal">
-          <a className="btn primary" href="#markets">
-            Explore Markets <ArrowDown size={17} />
+        <p>Explore forex, commodities, precious metals, indices, shares and crypto in one place.</p>
+        <div className="hero-actions flex items-center">
+          <a className="btn glass-action" href="#markets">
+            <ChartNoAxesColumnIncreasing size={20} /> Explore Markets{' '}
+            <span>
+              <ArrowRight size={18} />
+            </span>
           </a>
-          <button className="btn outline-btn" onClick={() => open({ type: 'instruments' })}>
-            <LayoutGrid size={16} /> Browse Instruments
+          <button className="btn glass-action" onClick={() => open({ type: 'instruments' })}>
+            <Layers3 size={19} /> Browse Instruments{' '}
+            <span>
+              <ArrowRight size={18} />
+            </span>
           </button>
         </div>
       </div>

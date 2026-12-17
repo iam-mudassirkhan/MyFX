@@ -1,12 +1,12 @@
 # Artwork
 
-Generated with built-in ImageGen and optimized locally for web delivery. All output files reside in src/assets.
+## fox.jpeg
 
-## hero.webp
-
-Use case: ads-marketing. Generate a photorealistic cinematic wide 2.25:1 horizontal banner background for a luxury financial website. No text, no logo, no interface. Dramatic hero shot of one powerful, muscular, charging Wall Street bull sculpture in blackened polished gunmetal bronze, in motion facing left and a little toward camera, head lowered, fierce eye, elegant sharp long curved horns pointing upward. Hyper detailed real metal, breathtaking silver specular contours in powerful shoulders and face, subtle hammered imperfections, very dark charcoal blacks and silver tones, vivid crimson red rim lighting along upper back and right side, tiny red reflection in eye. Powerful beauty, expensive look, luxury car campaign quality. Tight crop on its head, neck and muscular shoulders with the body running out through the RIGHT edge, bottom cropped before feet. Composition critical: the bull's nose at 36% from left and 73% down, its entire head including BOTH horn tips contained comfortably inside frame with top margin. Back silhouetted against a dim red atmospheric haze on the right. Left third is almost pure black fading in, no objects. Background mostly black, with a subtle faint professional red and gray candlestick price chart faintly glowing in the distant background spanning behind the horns, tiny red particles, recedes into shadows. Deep blacks, exquisite high contrast, sharp, understated, dramatic studio photography. No gold, no bronze colors, no letters, no numbers, no fantasy, no flames, no streaks, no cartoon.
+The current banner uses the supplied Banner image.jpeg at its original resolution. The earlier hero.webp is an unused concept.
 
 ## Market renders
+
+Generated with built-in ImageGen and optimized locally for web delivery. All files reside in src/assets.
 
 ### metals.webp
 
