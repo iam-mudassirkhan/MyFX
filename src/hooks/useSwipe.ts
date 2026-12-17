@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, type PointerEvent, type MouseEvent } from 'react'
 import gsap from 'gsap'
 import { CustomEase } from 'gsap/CustomEase'
+import { turntablePose } from '../components/markets/turntable'
 
 gsap.registerPlugin(CustomEase)
-const glide = CustomEase.create('marketGlide', '0.27,0.12,0.18,1')
+const glide = CustomEase.create('marketGlide', '0.36,0.08,0.24,1')
 
 type Drag = {
   id: number
@@ -11,6 +12,7 @@ type Drag = {
   y: number
   start: number
   width: number
+  direction: number
   time: number
   moved: boolean
 }
@@ -22,6 +24,7 @@ function distance(delta: number, count: number) {
 
 export function useSwipe(index: number, count: number, select: (index: number) => void) {
   const rail = useRef<HTMLDivElement>(null)
+  const base = useRef<SVGGElement>(null)
   const marker = useRef<HTMLSpanElement>(null)
   const motion = useRef({ position: index, marker: index })
   const drag = useRef<Drag | null>(null)
@@ -32,6 +35,8 @@ export function useSwipe(index: number, count: number, select: (index: number) =
 
   useLayoutEffect(() => {
     const cards = Array.from(rail.current!.querySelectorAll<HTMLElement>('.market-item'))
+    const lights = cards.map((card) => card.querySelector<HTMLElement>('.market-ring')!)
+    const platform = base.current!
     const cursor = marker.current!
     const compact = matchMedia('(max-width:700px)')
     const reduced = matchMedia('(prefers-reduced-motion:reduce)')
@@ -40,22 +45,22 @@ export function useSwipe(index: number, count: number, select: (index: number) =
     let dragging = false
     function draw() {
       const mobile = compact.matches
+      // The projected disc rotates about its own axis. Its outline stays fixed.
+      platform.setAttribute('transform', 'rotate(' + (state.position * 360) / count + ')')
+      const cardToRadius = mobile ? (0.36 * 0.94) / 0.485 : (0.1985 * 0.86) / 0.448
+      const height = mobile ? 0.44 : 0.9
       cards.forEach((card, i) => {
-        const offset = distance(i - state.position, count)
-        const depth = Math.abs(offset)
-        const near = Math.min(1, depth)
-        const far = Math.max(0, depth - 1)
-        const side = Math.sign(offset)
-        // Keep the gaps even as the cards turn away from the centre.
-        const x = side * (near * (mobile ? 89 : 97) + far * 82)
-        const scale = 1 - near * (mobile ? 0.32 : 0.17) - far * 0.055
-        const opacity = 1 - Math.min(1, Math.max(0, depth - (mobile ? 1 : 2)) * 1.65)
-        const y = -depth * 3.1
-        const angle = -side * (near * 7 + far * 6)
+        const { x, y, scale, angle, rear } = turntablePose(i - state.position, mobile)
         card.style.transform = `translate3d(${x}%,${y}%,0) scale(${scale}) perspective(900px) rotateY(${angle}deg)`
-        card.style.opacity = String(opacity)
-        card.style.visibility = opacity === 0 ? 'hidden' : 'visible'
-        card.style.zIndex = String(Math.round(100 - depth * 20))
+        card.style.zIndex = String(Math.round(100 * scale - rear * 40))
+        card.style.opacity = String(1 - rear * (mobile ? 0.05 : 0.55))
+
+        // Keep each highlight on the silver lip until its seat turns away.
+        const radius = Math.abs(x / 100) * cardToRadius
+        const rimDrop = (mobile ? 2.2 : 4.4) * radius ** 3.5
+        const lift = ((mobile ? 2.5 : 5) - rimDrop - y * height) / (scale * height)
+        lights[i].style.opacity = String(Math.max(0, 1 - rear * 2))
+        lights[i].style.transform = 'translateY(' + (lift - 50) + '%)'
       })
       cursor.style.transform = 'translate3d(' + state.marker * 100 + '%,0,0)'
     }
@@ -63,7 +68,8 @@ export function useSwipe(index: number, count: number, select: (index: number) =
       const release = dragging || gsap.isTweening(state)
       dragging = false
       target = to
-      const delta = distance(to - state.position, count)
+      const shortest = distance(to - state.position, count)
+      const delta = shortest === -count / 2 ? -shortest : shortest
       gsap.killTweensOf(state)
       if (reduced.matches || Math.abs(delta) < 0.001) {
         state.position = state.position + delta
@@ -74,7 +80,7 @@ export function useSwipe(index: number, count: number, select: (index: number) =
       gsap.to(state, {
         position: state.position + delta,
         marker: to,
-        duration: release ? 0.37 : 0.46 + Math.min(Math.abs(delta), 3) * 0.09,
+        duration: release ? 0.42 : 0.5 + Math.min(Math.abs(delta), 3) * 0.22,
         ease: release ? 'power2.out' : glide,
         onUpdate: draw,
       })
@@ -107,13 +113,19 @@ export function useSwipe(index: number, count: number, select: (index: number) =
   function down(event: PointerEvent<HTMLDivElement>) {
     suppress.current = false
     if (!event.isPrimary || event.button !== 0) return
-    const width = event.currentTarget.querySelector<HTMLElement>('.market-item')!.offsetWidth
+    const rail = event.currentTarget
+    const width = rail.querySelector<HTMLElement>('.market-item')!.offsetWidth
+    // On a turntable the back row travels the other way under the finger.
+    const bounds = rail.getBoundingClientRect()
+    const onRear =
+      matchMedia('(max-width:700px)').matches && event.clientY < bounds.top + bounds.height * 0.45
     drag.current = {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
       start: motion.current.position,
       width,
+      direction: onRear ? -1 : 1,
       time: event.timeStamp,
       moved: false,
     }
@@ -137,7 +149,7 @@ export function useSwipe(index: number, count: number, select: (index: number) =
       suppress.current = true
       event.currentTarget.dataset.dragging = 'true'
     }
-    controller.current?.seek(d.start + Math.max(-1, Math.min(1, dx / d.width)))
+    controller.current?.seek(d.start + Math.max(-1, Math.min(1, (dx * d.direction) / d.width)))
   }
   function end(event: PointerEvent<HTMLDivElement>) {
     // Touch starts with implicit capture on the button. Its release bubbles when the rail takes over.
@@ -150,7 +162,7 @@ export function useSwipe(index: number, count: number, select: (index: number) =
     const dx = d.x - event.clientX
     const flick = Math.abs(dx) > 16 && Math.abs(dx) / (event.timeStamp - d.time) > 0.42
     const commit = event.type === 'pointerup' && (flick || Math.abs(dx) > d.width * 0.22)
-    if (commit) select((index + Math.sign(dx) + count) % count)
+    if (commit) select((index + Math.sign(dx) * d.direction + count) % count)
     else controller.current?.settle(index)
   }
   function click(event: MouseEvent) {
@@ -159,6 +171,7 @@ export function useSwipe(index: number, count: number, select: (index: number) =
   }
   return {
     rail,
+    base,
     marker,
     events: {
       onPointerDown: down,

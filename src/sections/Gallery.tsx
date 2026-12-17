@@ -15,7 +15,7 @@ export function Gallery({ index, select, open }: Props) {
   const count = markets.length
   const active = markets[index]
   const move = (steps: number) => select((current) => (current + steps + count) % count)
-  const { rail: items, marker, events } = useSwipe(index, count, select)
+  const { rail: items, marker, base, events } = useSwipe(index, count, select)
   function onKey(event: KeyboardEvent) {
     const next = {
       ArrowRight: (index + 1) % count,
@@ -45,7 +45,18 @@ export function Gallery({ index, select, open }: Props) {
       <div className="eyebrow justify-center">Asset classes</div>
       <h2 id="gallery-heading">Explore our markets</h2>
       <div className="stage">
-        <div className="plinth" aria-hidden="true" />
+        <div className="plinth" aria-hidden="true">
+          <svg className="turntable" viewBox="-100 -100 200 200" preserveAspectRatio="none">
+            <g ref={base}>
+              {markets.map((market, i) => (
+                <g key={market.id} transform={`rotate(${(360 * i) / count})`}>
+                  <path d="M0 0 L-9 99 Q0 101 9 99 Z" fill="#ffffff10" />
+                  <path d="M-11 99 Q0 101 11 99" fill="none" stroke="#ffffff64" strokeWidth="2" />
+                </g>
+              ))}
+            </g>
+          </svg>
+        </div>
         <button className="circle prev" aria-label="Previous market" onClick={() => move(-1)}>
           <BorderLight />
           <ArrowLeft size={20} />

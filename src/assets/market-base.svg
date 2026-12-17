@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 80" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="wall">
+      <stop stop-color="#68696c"/>
+      <stop offset=".004" stop-color="#28282a"/>
+      <stop offset=".018" stop-color="#101012"/>
+      <stop offset=".065" stop-color="#050505"/>
+      <stop offset=".17" stop-color="#121214"/>
+      <stop offset=".3" stop-color="#070709"/>
+      <stop offset=".5" stop-color="#111113"/>
+      <stop offset=".7" stop-color="#070709"/>
+      <stop offset=".83" stop-color="#121214"/>
+      <stop offset=".935" stop-color="#050505"/>
+      <stop offset=".982" stop-color="#101012"/>
+      <stop offset=".996" stop-color="#28282a"/>
+      <stop offset="1" stop-color="#68696c"/>
+    </linearGradient>
+    <radialGradient id="lacquer" cx=".5" cy=".5" r=".55">
+      <stop stop-color="#040405"/>
+      <stop offset=".76" stop-color="#080809"/>
+      <stop offset=".94" stop-color="#0b0b0c"/>
+      <stop offset=".987" stop-color="#111113"/>
+      <stop offset="1" stop-color="#1e1e20"/>
+    </radialGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#fff"/>
+      <stop offset=".04" stop-color="#c1c1c6"/>
+      <stop offset=".15" stop-color="#fff"/>
+      <stop offset=".36" stop-color="#aaaab0"/>
+      <stop offset=".5" stop-color="#dddde0"/>
+      <stop offset=".64" stop-color="#aaaab0"/>
+      <stop offset=".85" stop-color="#fff"/>
+      <stop offset=".96" stop-color="#c1c1c6"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <path id="edge" d="M1 32C1 58 83 60 520 60S1039 58 1039 32"/>
+  </defs>
+  <path fill="url(#wall)" d="M1 32V45C1 71 83 73 520 73S1039 71 1039 45V32Z"/>
+  <use href="#edge" y="13" fill="none" stroke="#343437" stroke-opacity=".55"/>
+  <path fill="url(#lacquer)" stroke="#505055" stroke-width=".8"
+    d="M1 32C1 4 83 2 520 2S1039 4 1039 32S957 60 520 60S1 58 1 32Z"/>
+  <g fill="none">
+    <use href="#edge" stroke="#fff" stroke-width="4" opacity=".055"/>
+    <use href="#edge" stroke="url(#rim)" stroke-width="1.35"/>
+  </g>
+</svg>
