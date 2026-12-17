@@ -69,7 +69,7 @@ export function Hero({ open }: { open: OpenDialog }) {
           <span aria-current="page">Markets</span>
         </nav>
         <h1 id="main-title">
-          <span>Global markets.</span> <span>One platform.</span>
+          <span>GLOBAL MARKETS.</span> <span>INFINITE POSSIBILITIES.</span>
         </h1>
         <p>Explore forex, commodities, precious metals, indices, shares and crypto in one place.</p>
         <div className="hero-actions flex items-center">

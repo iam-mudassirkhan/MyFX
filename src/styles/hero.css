@@ -92,11 +92,11 @@
   color: var(--color-highlight);
 }
 h1 {
-  font-size: clamp(48px, 4.65vw, 82px);
-  line-height: 1.025;
-  letter-spacing: -0.054em;
-  font-weight: 780;
-  text-transform: uppercase;
+  font-size: min(4.08vw, 72px);
+  line-height: 1.01;
+  letter-spacing: -0.006em;
+  word-spacing: 0.06em;
+  font-weight: 845;
   margin: 19px 0 16px;
 }
 h1 span,
@@ -108,8 +108,12 @@ h1 span,
   background-clip: text;
   padding-right: 0.035em;
 }
+h1 span:first-child {
+  background-image: linear-gradient(#fff 28%, #d6d6d6 54%, #9a9a9a 87%);
+}
 h1 span:last-child {
-  background-image: linear-gradient(178deg, #ff626b -10%, #ff2036 42%, #c6021a 87%);
+  letter-spacing: 0.016em;
+  background-image: linear-gradient(#ff1a35 20%, #ea182f 46%, #ae061b 87%);
 }
 .hero p {
   font-size: clamp(16px, 1.16vw, 20px);
@@ -176,8 +180,7 @@ h1 span:last-child {
     padding-block: 24px 29px;
   }
   h1 {
-    font-size: clamp(48px, 4.4vw, 68px);
-    margin: 14px 0;
+    margin: 18px 0 10px;
   }
   .hero-actions {
     margin-top: 21px;
@@ -208,7 +211,7 @@ h1 span:last-child {
     max-width: 44vw;
   }
   h1 {
-    font-size: 5.4vw;
+    font-size: 3.92vw;
   }
 }
 @media (max-width: 900px) {
@@ -261,7 +264,7 @@ h1 span:last-child {
     gap: 7px;
   }
   h1 {
-    font-size: clamp(30px, 9.2vw, 52px);
+    font-size: min(6.9vw, 46px);
     margin: 13px auto 12px;
     line-height: 1.06;
   }
