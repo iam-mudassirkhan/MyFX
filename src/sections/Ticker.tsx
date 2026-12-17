@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pause, Play } from 'lucide-react'
+// import { Pause, Play } from 'lucide-react'
 import { ticker } from '../data/markets'
 import { Quote } from '../components/markets/Quote'
 
