@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type Dispatch, type SetStateAction } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { BorderLight } from '../components/ui/BorderLight'
 import { markets } from '../data/markets'
 import { MarketItem } from '../components/markets/MarketItem'
 import { useSwipe } from '../hooks/useSwipe'
@@ -46,6 +47,7 @@ export function Gallery({ index, select, open }: Props) {
       <div className="stage">
         <div className="plinth" aria-hidden="true" />
         <button className="circle prev" aria-label="Previous market" onClick={() => move(-1)}>
+          <BorderLight />
           <ArrowLeft size={20} />
         </button>
         <div className="items" ref={items} {...events}>
@@ -59,6 +61,7 @@ export function Gallery({ index, select, open }: Props) {
           ))}
         </div>
         <button className="circle next" aria-label="Next market" onClick={() => move(1)}>
+          <BorderLight />
           <ArrowRight size={20} />
         </button>
       </div>

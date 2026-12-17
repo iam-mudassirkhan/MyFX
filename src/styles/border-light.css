@@ -1,0 +1,47 @@
+.border-light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  stroke-width: 1.9px;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px #ff234e) drop-shadow(0 0 4px #ff002b99);
+  transition: opacity 0.18s ease-out;
+}
+.border-light rect {
+  width: 100%;
+  height: 100%;
+  rx: 50%;
+  ry: 50%;
+}
+@keyframes trace-edge {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Pausing preserves the light's position while it fades out. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .border-light {
+    animation: trace-edge 1.4s linear infinite paused;
+  }
+  .stage .circle:focus-visible .border-light {
+    opacity: 1;
+    animation-play-state: running;
+  }
+  @media (hover: hover) {
+    .stage .circle:hover .border-light {
+      opacity: 1;
+      animation-play-state: running;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .border-light {
+    display: none;
+  }
+}

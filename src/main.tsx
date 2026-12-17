@@ -6,6 +6,7 @@ import './styles/hero.css'
 import './styles/markets.css'
 import './styles/gallery.css'
 import './styles/dialog.css'
+import './styles/border-light.css'
 import { MarketsPage } from './pages/MarketsPage'
 import { brand } from './data/brand'
 

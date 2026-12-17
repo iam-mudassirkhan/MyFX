@@ -133,6 +133,13 @@
     border-color 0.24s;
   pointer-events: none;
 }
+.market-item:focus-visible {
+  outline: none;
+}
+.market-item:focus-visible .card-glass {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
 .card-glass:before,
 .card-glass:after {
   content: '';

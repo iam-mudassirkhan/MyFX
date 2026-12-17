@@ -67,12 +67,28 @@
   height: 100%;
 }
 .fox-light {
-  background: url('../assets/fox.jpeg') center/contain no-repeat;
+  --light-x: 0.5;
+  --light-y: 0.38;
+  opacity: 0;
   mix-blend-mode: screen;
-  opacity: 0.68;
-  mask-image: linear-gradient(113deg, transparent 41%, white 49%, #ffffff55 52%, transparent 58%);
-  mask-size: 340% 100%;
-  mask-position: 0% 50%;
+  background: url('../assets/fox.jpeg') center/100% 100% no-repeat;
+  mask-image: radial-gradient(
+    ellipse 32% 33% at calc(18% + var(--light-x) * 62%) calc(4% + var(--light-y) * 80%),
+    #000 3%,
+    #000b 35%,
+    #0003 72%,
+    transparent
+  );
+}
+.fox-light svg {
+  width: 100%;
+  height: 100%;
+}
+.facet-left {
+  opacity: calc(0.55 - var(--light-x) * 0.5);
+}
+.facet-right {
+  opacity: calc(0.05 + var(--light-x) * 0.5);
 }
 .crumb {
   display: flex;

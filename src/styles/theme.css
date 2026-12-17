@@ -124,8 +124,8 @@ a {
   padding: 0;
   border-radius: 50%;
 }
-.btn svg,
-.circle svg {
+.btn .lucide,
+.circle .lucide {
   transition: transform 0.32s var(--ease);
 }
 .eyebrow {
@@ -158,14 +158,14 @@ a {
       inset 0 -2px 6px #fc1a36,
       0 3px 20px #ec182c3a;
   }
-  .primary:hover svg,
-  .next:hover svg {
+  .primary:hover .lucide,
+  .next:hover .lucide {
     transform: translateX(3px);
   }
-  header .primary:hover svg {
+  header .primary:hover .lucide {
     transform: translate(2px, -2px);
   }
-  .prev:hover svg {
+  .prev:hover .lucide {
     transform: translateX(-3px);
   }
   .outline-btn:hover,
