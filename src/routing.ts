@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 export const forexPath = '/markets/forex'
+export const preciousMetalsPath = '/markets/precious-metals'
 const routeChange = 'foxnance:navigate'
 
 function subscribe(notify: () => void) {

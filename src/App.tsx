@@ -2,10 +2,16 @@ import { useLayoutEffect, useState } from 'react'
 import { SiteHeader, SiteFooter } from './components/home/Navigation'
 import { Homepage } from './pages/Homepage'
 import { ForexPage } from './pages/ForexPage'
+import { PreciousMetalsPage } from './pages/PreciousMetalsPage'
 import { SiteLink } from './components/ui/SiteLink'
-import { forexPath, usePagePath } from './routing'
+import { forexPath, preciousMetalsPath, usePagePath } from './routing'
 import { Modal } from './components/ui/Modal'
 import { accounts, deposit, type Preview } from './data/homepage'
+
+const instrumentPages = new Map([
+  [forexPath, <ForexPage />],
+  [preciousMetalsPath, <PreciousMetalsPage />],
+])
 
 export function App() {
   const path = usePagePath()
@@ -15,10 +21,10 @@ export function App() {
     else window.scrollTo({ top: 0, behavior: 'instant' })
   }, [path])
 
-  return <Site key={path} forex={path === forexPath} />
+  return <Site key={path} path={path} />
 }
 
-function Site({ forex }: { forex: boolean }) {
+function Site({ path }: { path: string }) {
   const [info, open] = useState<Preview | null>(null)
   const close = () => open(null)
   return (
@@ -27,7 +33,7 @@ function Site({ forex }: { forex: boolean }) {
         Skip to content
       </a>
       <SiteHeader open={open} />
-      <main id="main">{forex ? <ForexPage /> : <Homepage open={open} />}</main>
+      <main id="main">{instrumentPages.get(path) ?? <Homepage open={open} />}</main>
       <SiteFooter open={open} />
       {info && (
         <Modal onClose={close}>

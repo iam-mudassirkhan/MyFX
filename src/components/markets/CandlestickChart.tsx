@@ -19,7 +19,7 @@ export function CandlestickChart({ symbol, candles }: ChartProps) {
       aria-label={symbol + ' illustrative candlestick chart'}
     >
       <desc>
-        {candles.length} example periods. White candles indicate a rise, red candles a fall. Thin
+        {candles.length} example periods for {symbol}. White candles indicate a rise, red candles a fall. Thin
         wicks mark highs and lows. No live data.
       </desc>
       {Array.from({ length: 5 }, (_, i) => (

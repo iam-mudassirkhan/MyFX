@@ -86,6 +86,12 @@
   padding: 10px 5px;
   height: 51px;
 }
+/* The approved desktop chart starts at the same height for two or three rows. */
+@media (min-width: 1024px) {
+  .instrument-page .fx-section:has(.instrument-table tbody tr:nth-child(2):last-child) {
+    padding-bottom: 51px;
+  }
+}
 @media (min-width: 761px) {
   .instrument-table :is(th, td):nth-child(2) {
     padding-left: 15px;

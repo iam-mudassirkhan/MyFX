@@ -1,4 +1,4 @@
-import { forexPath } from '../routing'
+import { forexPath, preciousMetalsPath } from '../routing'
 import type { MarketId } from '../types/markets'
 
 export interface Preview {
@@ -67,6 +67,7 @@ const markets: (Omit<Feature, 'body'> & { art: MarketId })[] = [
     title: 'Precious Metals',
     description: 'Gold & silver CFDs',
     art: 'metals',
+    path: preciousMetalsPath,
     items: ['XAU/USD', 'XAG/USD'],
   },
   {

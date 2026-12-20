@@ -1,5 +1,5 @@
 import { SiteLink } from '../ui/SiteLink'
-import { forexPath, usePagePath } from '../../routing'
+import { usePagePath } from '../../routing'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ChevronDown } from 'lucide-react'
 import { Modal } from '../ui/Modal'
@@ -77,7 +77,7 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
               <>
                 <button
                   aria-current={
-                    section === 'markets' && path === forexPath ? 'location' : undefined
+                    links.some((link) => link.info.path === path) ? 'location' : undefined
                   }
                   aria-expanded={active}
                   onClick={() => setExpanded(active ? '' : section)}
