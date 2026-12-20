@@ -4,14 +4,28 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 
 ## Implementation checklist in reference order
 
-- [ ] Header, seven navigation groups, Login and Open Account
-- [ ] Hero, original animated scene, Start Trading and Explore Markets
-- [ ] Six illustrative prices and visible non-live label
-- [ ] Explore our markets, six cards in two rows
-- [ ] Trading accounts, four minimums and comparison
-- [ ] Trade your way, MT5 and WebTrader
-- [ ] IB & Partnerships, interlocking rings
-- [ ] Foxnance Academy, books
-- [ ] Tools & resources, three cards
-- [ ] About us banner
-- [ ] Footer, trading, resources, company and staging risk copy
+- [x] Header, seven navigation groups, Login and Open Account
+- [x] Hero, original animated scene, Start Trading and Explore Markets
+- [x] Six illustrative prices and visible non-live label
+- [x] Explore our markets, six cards in two rows
+- [x] Trading accounts, four minimums and comparison
+- [x] Trade your way, MT5 and WebTrader
+- [x] IB & Partnerships, interlocking rings
+- [x] Foxnance Academy, books
+- [x] Tools & resources, three cards
+- [x] About us banner
+- [x] Footer, trading, resources, company and staging risk copy
+
+## 2026-12-20 | Phase 1 complete for local review
+
+- Checked the supplied 23-page archive, original video, poster, platform artwork and extra JPEGs. Retained React, TypeScript, Tailwind and Vite. The old demo remains at /demo.html in development.
+- Implemented the ordered checklist and compared screenshots. The desktop capture is 1440 × 4512. The fox lockup follows the provided logo reference. Eligibility wording is explicit. Mobile stacks the video after the CTAs. The MP4 in dist matches the original SHA-256.
+- Production build, ESLint, TypeScript and npm run test:home passed. Headless Chrome 159 verified widths 320, 375, 390, 430, 641, 701, 768, 900, 1024, 1120, 1280, 1440 and 1920. No horizontal overflow or unexpected console errors. Desktop and mobile axe scans reported zero violations. Covered touch drawer, keyboard and focus return, section links, preview dialogs, account comparison, image decode, playback, pause, reduced motion and simulated media failure.
+- Last unthrottled local production sample, fresh Chrome contexts, 1440 × 900 and emulated touch 390 × 844. LCP was 1032 and 284 ms respectively, both on the hero poster. Observed CLS was zero for both. Longest sampled interaction event was 136 ms on both. Measurements precede forced full-page capture. An earlier capture-first run showed about 20 s LCP, which did not reproduce in isolated page-load tests. Event Timing is a lab proxy only. No field INP, real-device, Safari, Firefox, CDN or load-test data.
+- Screenshots are private in .tools/qa. No push, public deployment or Phase 2 work.
+
+## Open dependencies
+
+- Use the isolated staging artwork listed in DESIGN_SYSTEM.md until individual source assets arrive. Request a clean higher-resolution landscape video and a vector mark if available.
+- Confirm final company information, contacts, trading terms, risk disclosures, legal documents and destination URLs before publication. The current warning is preview copy. Keep noindex and private asset handling in place.
+- Production publishing requires explicit approval and a secure way to provision the ignored assets. Homepage review is available locally without these decisions.

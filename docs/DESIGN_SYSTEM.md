@@ -1,0 +1,18 @@
+# Foxnance homepage design
+
+Use 01_Foxnance_Homepage.png as the primary desktop reference. Reconcile its plain wordmark with the fox lockup in Figma node 15-2 and logo_2.jpeg. The mobile composition is an adaptation.
+
+## Shared rules
+
+- src/styles/foxnance.css scopes tokens under .fx. Canvas #000, hero #111, text #fff, secondary #b9b9bb, accent #ff253e, links #ff4256. Limit red to accents, selected words and actions. Local Arial and bundled Inter use regular and bold weights.
+- Frame up to 1240 px, gutters up to 100 px, gaps 20 px, section rhythm 57 px. Display up to 64 px, section titles 40 px, card titles 24 px and copy 20 px. Use tabular quote figures.
+- home-cards.css defines market, account, platform, partnership and education treatments. Cards use 22 px corners, one-pixel edges, a restrained lower reflection and a 3 px pointer lift. Use solid red, charcoal, outlined or dark buttons with 10 px corners, 220 ms transitions and white keyboard outlines.
+- home-nav.css handles navigation, drawer and footer. Navigation switches below 1120 px. Grids simplify at 1000 px and stack at 640 px. The hero stacks at 700 px. Shared theme and dialog styles provide base typography, controls and reduced motion. Native dialogs restore focus.
+- Components receive typed content from src/data/homepage.ts. Keep business terms there. Keep authentication and provider connections out of the presentation layer.
+
+## Private assets
+
+- The 464 × 688 MP4 contains earlier MyFX interface text above the fox. Copy it unchanged. Show the lower 464 × 278 region via bottom-aligned cover and a reserved aspect ratio. Use the same scene from the supplied still as the poster. A landscape master would increase desktop detail. Reduced motion waits for manual playback.
+- The mark is a transparent derivative of logo_2.jpeg. An approved SVG is preferable when supplied. The two device images are WebP derivatives of the separate MT5 and WebTrader PNGs.
+- Temporary illustration-only crops come from the supplied mockups. Markets use pages 03–08. Mini account emblems use 01. Rings and books use 14 and 15. Tools use 16, the indices graphic and 02. Replace these with standalone masters when available. Never render a whole page image.
+- Separate Partner, Academy and About Us JPEGs differ from the homepage composition. Retain privately for later review. Do not substitute them for the rings, books or text-only About banner.

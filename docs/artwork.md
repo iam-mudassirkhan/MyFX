@@ -1,4 +1,6 @@
-# Artwork
+# MyFX demo artwork
+
+This inventory applies only to the previous local demo. Foxnance media is documented in DESIGN_SYSTEM.md.
 
 ## fox.jpeg
 
