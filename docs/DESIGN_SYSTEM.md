@@ -20,3 +20,9 @@ Use 01_Foxnance_Homepage.png as the primary desktop reference. Reconcile its pla
 ## Forex
 
 Use the shared header, footer, Section headings and glossy panel treatment. The desktop Forex hero uses a lossless 586 × 370 WebP crop of the coin artwork from page 03. Run the private media preparation step to regenerate it. The chart uses fixed relative OHLC values from src/data/forex.ts and responsive SVG. Keep the chart static and explicitly illustrative.
+
+## Responsive checks for public pages
+
+- Use the shared fluid wrapper with a 1240px cap. Size art proportionally and reserve the intrinsic aspect ratio. Let content grow, allow translated labels to wrap and prefer logical spacing. Keep text outside images. Fix overflow at the element, never by hiding it on the page.
+- Check 320–2560 CSS px, both sides of breakpoints and both orientations. At 1120px the full navigation must fit. Below that width keep mobile controls at least 44px tall and the menu target 44px square. Check text enlargement separately from browser zoom at 125%, 150% and 200%.
+- Check keyboard focus, Escape, touch, reduced motion and accessible names. Inspect SVG, glossy borders and art at DPR 1, 2 and 3. Record actual browser engines and distinguish emulation from physical iOS and Android checks.

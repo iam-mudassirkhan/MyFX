@@ -1,6 +1,6 @@
 # Foxnance progress
 
-Current scope is Phase 2.2, Precious Metals only. No later market pages are authorized.
+Current scope is Phase 2.3, Indices only. No later market pages are authorized.
 
 ## Phase 1 | Foxnance homepage
 
@@ -65,3 +65,13 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 - Desktop chart spacing accounts for the two-row table. Branding and footer spacing follow the current shared site. Inspected desktop, tablet and phone screenshots in .tools/qa. No other market pages or services were added.
 - ESLint, TypeScript, production build, test:home, test:forex and test:metals passed. Chrome 159 tested both instrument pages at 320, 375, 390, 768, 1024, 1440 and 1920 px. Verified direct loads, refresh, back/forward, desktop keyboard and touch menus, active states, cards, links, table content, chart, metadata, and no homepage video requests. No overflow, unexpected console errors or axe violations. Homepage playback, reduced motion and media failure checks passed across the regression suite.
 - No blocking issues for local review. Physical devices, non-Chromium engines and hosted routes remain unverified. No push or deployment.
+
+## 2026-12-20 | Phase 2.3 | Indices complete for local review
+
+- Added /markets/indices, reachable from the Markets menu and homepage card. Reused InstrumentPageLayout, InstrumentHero, InstrumentOverviewTable, CandlestickChart, header, footer and existing styles. US 500, NAS 100 and GER 40 are examples with conditions pending. US 500 uses the same 35 illustrative candles as the approved Forex chart. Explore accounts still opens /#accounts.
+- No standalone master was supplied. The 1440 × 1750 page 05 PNG matches the ZIP copy. The 586 × 370 crop at (754, 105) was encoded locally as lossless WebP (123,136 bytes). At 1440px the artwork matched the reference region pixel for pixel. No resizing, sharpening or recreation. DPR 2 and 3 preserve the composition but source detail is limited. Restore private media with scripts/prepare-media.cjs. The shared fox mark, font rendering, surface gradients and slightly taller footer differ from the mockup.
+- Verified all 16 requested widths in Chrome, plus 244 dynamically resized widths from 320 to 2560px including breakpoint neighbors. Inspected captures in .tools/qa/indices-<width>.png. Verified 844 × 390 landscape and desktop Chrome zoom at 125%, 150% and 200%. At 320px with text enlarged to 125%, the header crowded the menu. Allowed the logo to shrink and the CTA to wrap, and reserved a 44px square menu target. Retested without overflow.
+- ESLint, TypeScript, production build, test:home, test:forex, test:metals and test:indices passed. Verified keyboard and touch menus, focus and Escape, active states, direct entry and refresh, history, cards, logo, accounts link, chart labels, semantic rows and staging noindex. No unexpected console or HTTP errors, axe violations or homepage video on instrument pages. Homepage playback, fallback and reduced motion passed.
+- Local production build, Chrome 159, loopback without throttling, three fresh contexts per size. Median LCP was 284ms at 1440 × 900 DPR 1 and 272ms at 390 × 844 DPR 3. CLS was 0. The longest observed menu event durations were 128ms and 112ms respectively. Field INP and production performance remain unmeasured.
+- Additional Windows Playwright checks passed in Chrome 159, Edge 159, Firefox 162 and WebKit 27.2. Covered desktop and touch navigation between the three markets, keyboard focus, reduced motion, SVG bounds, header and table layout, DPR 2 and 3, landscape, resizing and enlarged text. No script or network errors in these checks. WebKit engine coverage does not establish iOS Safari compatibility.
+- Physical phones, native Safari, hosted routing and final trading conditions remain unverified. No public deployment, push, new dependencies or additional pages.
