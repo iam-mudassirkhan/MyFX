@@ -40,3 +40,8 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 
 - Replaced the rings and books with optimized copies of the supplied fox JPEGs. The Academy portrait faces the copy through a CSS mirror and soft mask. The originals remain untouched. Keep the source JPEGs together with the logo for local preparation.
 - Reviewed desktop, tablet and mobile screenshots in Chrome. Lint, typecheck, build and test:home passed across 13 viewport widths. Keyboard, touch, reduced motion and video failure checks passed. Physical phones and Safari remain untested.
+
+## 2026-12-20 | Hero playback controls
+
+- Removed the homepage video overlay button, including its hover state. Playback stays muted and looped. With reduced motion or blocked autoplay the initial view stays on the poster. No separate manual playback control remains.
+- Lint, typecheck, production build and test:home passed. Inspected Chrome screenshots at 1440, 768 and 390 px. Verified motion preference changes, touch, keyboard and video failure. Physical device testing remains outstanding.

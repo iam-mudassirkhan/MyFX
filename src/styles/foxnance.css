@@ -200,30 +200,6 @@
   pointer-events: none;
   background: linear-gradient(90deg, #111, transparent 12%), linear-gradient(#111, transparent 16%);
 }
-.fx-motion {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  width: 44px;
-  height: 44px;
-  background: #0009;
-  border: 1px solid #fff5;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  z-index: 1;
-}
-@media (hover: hover) {
-  .fx-motion {
-    opacity: 0;
-    transition: opacity var(--motion);
-  }
-  .fx-scene:hover .fx-motion,
-  .fx-motion:focus-visible,
-  .fx-motion[aria-label='Play animation'] {
-    opacity: 1;
-  }
-}
 .fx-prices {
   border-top: var(--stroke);
   font-variant-numeric: tabular-nums;
