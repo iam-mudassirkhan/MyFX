@@ -1,5 +1,11 @@
 node_modules/
 .tools/
+# Private client originals and locally prepared homepage media
+/client-references/
+/public/foxnance/
+.env
+.env.*
+!.env.example
 npm.cmd
 dist/
 *.local
