@@ -3,12 +3,12 @@
 const sharp = require('sharp')
 const fs = require('node:fs')
 const path = require('node:path')
-const [source, logo] = process.argv.slice(2)
+const prepareHero = require('./prepare-hero.cjs')
+const [source, logo, video] = process.argv.slice(2)
 if (!source || !logo) throw new Error('Supply the extracted directory and path to logo_2.jpeg')
 const out = path.resolve(__dirname, '../public/foxnance')
 const asset = (group, name) =>
   path.join(source, fs.existsSync(path.join(source, group)) ? group : '', name)
-const hero = (name) => asset('Original hero', name)
 const page = (name) => asset('Website pages', name + '.png')
 const webp = (input, name) =>
   input
@@ -17,16 +17,7 @@ const webp = (input, name) =>
 
 async function prepare() {
   fs.mkdirSync(out, { recursive: true })
-  fs.copyFileSync(hero('Original_Approved_Hero.mp4'), path.join(out, 'scene.mp4'))
-  await webp(
-    sharp(hero('Original_Video_Hero_Reference.png')).extract({
-      left: 0,
-      top: 410,
-      width: 464,
-      height: 278,
-    }),
-    'poster',
-  )
+  await prepareHero(video)
   for (const id of ['mt5-desktop', 'webtrader-devices']) {
     await webp(sharp(asset('Platform artwork', id + '.png')), id)
   }

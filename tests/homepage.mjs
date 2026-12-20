@@ -40,10 +40,10 @@ async function load(browser, options, fail = false) {
   const page = await context.newPage()
   await page.addInitScript(observeVitals)
   page.setDefaultTimeout(10000)
-  if (fail) await page.route('**/scene.mp4', (route) => route.abort())
+  if (fail) await page.route('**/fox-hero.mp4', (route) => route.abort())
   page.on('pageerror', (err) => errors.push(err.message))
   page.on('console', (msg) => {
-    if (msg.type() === 'error' && !(fail && msg.location().url.endsWith('/scene.mp4')))
+    if (msg.type() === 'error' && !(fail && msg.location().url.endsWith('/fox-hero.mp4')))
       errors.push([msg.text(), msg.location().url])
   })
   await page.goto(url, { waitUntil: 'load', timeout: 45000 })
@@ -60,7 +60,7 @@ async function load(browser, options, fail = false) {
           paint: performance.getEntriesByType('paint').map((p) => p.startTime),
           media: performance
             .getEntriesByType('resource')
-            .filter((e) => e.name.includes('scene.mp4'))
+            .filter((e) => e.name.includes('fox-hero.mp4'))
             .map((e) => [e.startTime, e.duration]),
         }
       }),
@@ -92,6 +92,18 @@ async function layout(page, width, name) {
   console.log('Layout', width, result)
   assert.equal(result[0], width)
   assert.deepEqual(result[1], [])
+  assert(
+    await page
+      .locator('.fx-scene video')
+      .evaluate(
+        (video) =>
+          video.videoWidth === 1024 &&
+          video.videoHeight === 576 &&
+          video.clientWidth <= video.videoWidth &&
+          video.clientHeight <= video.videoHeight,
+      ),
+    'Expected the full-resolution landscape video without upscaling',
+  )
   if (name) await page.screenshot({ path: out + '/' + name + '.png', fullPage: true })
 }
 async function verify(browser) {

@@ -21,11 +21,17 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 - Checked the supplied 23-page archive, original video, poster, platform artwork and extra JPEGs. Retained React, TypeScript, Tailwind and Vite. The old demo remains at /demo.html in development.
 - Implemented the ordered checklist and compared screenshots. The desktop capture is 1440 × 4512. The fox lockup follows the provided logo reference. Eligibility wording is explicit. Mobile stacks the video after the CTAs. The MP4 in dist matches the original SHA-256.
 - Production build, ESLint, TypeScript and npm run test:home passed. Headless Chrome 159 verified widths 320, 375, 390, 430, 641, 701, 768, 900, 1024, 1120, 1280, 1440 and 1920. No horizontal overflow or unexpected console errors. Desktop and mobile axe scans reported zero violations. Covered touch drawer, keyboard and focus return, section links, preview dialogs, account comparison, image decode, playback, pause, reduced motion and simulated media failure.
-- Last unthrottled local production sample, fresh Chrome contexts, 1440 × 900 and emulated touch 390 × 844. LCP was 1032 and 284 ms respectively, both on the hero poster. Observed CLS was zero for both. Longest sampled interaction event was 136 ms on both. Measurements precede forced full-page capture. An earlier capture-first run showed about 20 s LCP, which did not reproduce in isolated page-load tests. Event Timing is a lab proxy only. No field INP, real-device, Safari, Firefox, CDN or load-test data.
+- Initial unthrottled local production sample, fresh Chrome contexts, 1440 × 900 and emulated touch 390 × 844. LCP was 1032 and 284 ms respectively, both on the hero poster. Observed CLS was zero for both. Longest sampled interaction event was 136 ms on both. Measurements precede forced full-page capture. An earlier capture-first run showed about 20 s LCP, which did not reproduce in isolated page-load tests. Event Timing is a lab proxy only. No field INP, real-device, Safari, Firefox, CDN or load-test data.
 - Screenshots are private in .tools/qa. No push, public deployment or Phase 2 work.
 
 ## Open dependencies
 
-- Use the isolated staging artwork listed in DESIGN_SYSTEM.md until individual source assets arrive. Request a clean higher-resolution landscape video and a vector mark if available.
+- Use the isolated staging artwork listed in DESIGN_SYSTEM.md until individual source assets arrive. Request a vector mark if available.
 - Confirm final company information, contacts, trading terms, risk disclosures, legal documents and destination URLs before publication. The current warning is preview copy. Keep noindex and private asset handling in place.
 - Production publishing requires explicit approval and a secure way to provision the ignored assets. Homepage review is available locally without these decisions.
+
+## 2026-12-20 | Client landscape hero update
+
+- Replaced the portrait recording with the separate 60 s, 1024 × 576 client MP4. The production file has the same SHA-256 as the source. Poster captured from 30 s. The right-hand crop retains the fox and chart, with the width capped at native resolution.
+- Lint, typecheck, build and test:home passed. Chrome verified playback, fallback, reduced motion, 13 widths without CSS upscaling, and screenshots at 1440, 768 and 390 px. Source detail is limited to 1024 × 576 on high-density displays. Physical phones and other browsers remain untested.
+- Local production LCP for desktop / emulated mobile was 956 / 304 ms. CLS was zero. The longest sampled events were 200 / 128 ms. No deployment or client media committed.

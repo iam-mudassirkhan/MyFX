@@ -12,7 +12,7 @@ Use 01_Foxnance_Homepage.png as the primary desktop reference. Reconcile its pla
 
 ## Private assets
 
-- The 464 × 688 MP4 contains earlier MyFX interface text above the fox. Copy it unchanged. Show the lower 464 × 278 region via bottom-aligned cover and a reserved aspect ratio. Use the same scene from the supplied still as the poster. A landscape master would increase desktop detail. Reduced motion waits for manual playback.
+- The separate 1024 × 576 landscape MP4 supersedes the portrait clip in the ZIP. Copy it unchanged. Keep the fox and chart on the right within the 684 × 410 hero frame. Cap the rendered width at the source width and use identical framing for the poster from the middle of the clip. Reduced motion waits for manual playback.
 - The mark is a transparent derivative of logo_2.jpeg. An approved SVG is preferable when supplied. The two device images are WebP derivatives of the separate MT5 and WebTrader PNGs.
 - Temporary illustration-only crops come from the supplied mockups. Markets use pages 03–08. Mini account emblems use 01. Rings and books use 14 and 15. Tools use 16, the indices graphic and 02. Replace these with standalone masters when available. Never render a whole page image.
 - Separate Partner, Academy and About Us JPEGs differ from the homepage composition. Retain privately for later review. Do not substitute them for the rings, books or text-only About banner.

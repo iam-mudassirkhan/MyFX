@@ -8,7 +8,7 @@ export function HeroVideo() {
   function play() {
     const video = ref.current
     if (!video) return
-    if (!video.hasAttribute('src')) video.src = '/foxnance/scene.mp4'
+    if (!video.hasAttribute('src')) video.src = '/foxnance/fox-hero.mp4'
     video.muted = true
     void video.play().catch(() => setPlaying(false))
   }
@@ -26,9 +26,9 @@ export function HeroVideo() {
   return (
     <div className="fx-scene">
       <img
-        src="/foxnance/poster.webp"
-        width="464"
-        height="278"
+        src="/foxnance/fox-hero.webp"
+        width="1024"
+        height="576"
         fetchPriority="high"
         alt="Metallic fox beside a candlestick chart"
       />
@@ -42,7 +42,7 @@ export function HeroVideo() {
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onError={() => setFailed(true)}
-        poster="/foxnance/poster.webp"
+        poster="/foxnance/fox-hero.webp"
         hidden={failed}
       />
       {!failed && (

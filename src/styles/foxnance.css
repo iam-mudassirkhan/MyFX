@@ -178,23 +178,20 @@
   width: calc(100% + var(--gutter) + 32px);
   margin-left: -32px;
   margin-top: 24px;
-  aspect-ratio: 464/278;
+  aspect-ratio: 684/410;
   overflow: hidden;
   background: #111;
 }
 .fx-scene img,
 .fx-scene video {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: auto;
+  inset: 0 0 0 auto;
+  /* Frame the fox and chart on the right without enlarging the source. */
+  width: min(150%, 1024px);
   max-width: none;
-}
-.fx-scene video {
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: right 25%;
 }
 .fx-scene:after {
   content: '';
