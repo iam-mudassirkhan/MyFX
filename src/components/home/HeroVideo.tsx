@@ -7,14 +7,22 @@ export function HeroVideo() {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const video = ref.current!
     const sync = () => {
+      video.autoplay = !motion.matches
       if (motion.matches) {
         video.pause()
         return
       }
-      if (!video.hasAttribute('src')) video.src = '/foxnance/fox-hero.mp4'
+
+      video.defaultMuted = true
       video.muted = true
+      if (!video.hasAttribute('src')) {
+        video.src = '/foxnance/fox-hero.mp4'
+        return
+      }
+
+      // Resume when reduced motion is turned off after the source has been loaded.
       void video.play().catch(() => {
-        if (!motion.matches) setFailed(true)
+        // Keep the poster if the browser blocks playback.
       })
     }
     sync()
@@ -36,7 +44,7 @@ export function HeroVideo() {
         muted
         playsInline
         loop
-        preload="none"
+        preload="metadata"
         onError={() => setFailed(true)}
         poster="/foxnance/fox-hero.webp"
         hidden={failed}

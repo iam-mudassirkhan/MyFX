@@ -106,6 +106,50 @@ async function layout(page, width, name) {
   )
   if (name) await page.screenshot({ path: out + '/' + name + '.png', fullPage: true })
 }
+async function verifyHeadlines(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  const start = new Date()
+  await page.clock.install({ time: start })
+  await page.clock.pauseAt(new Date(start.getTime() + 1000))
+  await page.goto(url)
+  await page.evaluate(() => document.fonts.ready)
+  const active = page.locator('.fx-headline-lines > [aria-hidden="false"]')
+  const original = 'Global markets.\nInfinite possibilities.'
+  assert.equal(await active.innerText(), original)
+  // Verify that every variant fits the same layout, even on the narrowest phone.
+  await page.setViewportSize({ width: 320, height: 844 })
+  const actionTop = () =>
+    page.locator('.fx-actions').evaluate((el) => el.getBoundingClientRect().top)
+  const initialTop = await actionTop()
+  await page.clock.runFor(4000)
+  assert.equal(await active.innerText(), original)
+  const remainingHeadlines = [
+    'One platform.\nSix asset classes.',
+    'Explore markets.\nFind your focus.',
+    'Market insights.\nA wider view.',
+    'Trading tools.\nMake your next move.',
+    original,
+  ]
+  for (const [index, line] of remainingHeadlines.entries()) {
+    await page.clock.runFor(index === 0 ? 1000 : 5000)
+    assert.equal(await active.innerText(), line)
+    assert.equal(await actionTop(), initialTop)
+  }
+
+  await page.getByRole('button', { name: 'Pause headline rotation' }).press('Enter')
+  await page.clock.runFor(6000)
+  assert.equal(await active.innerText(), original)
+  await page.getByRole('button', { name: 'Resume headline rotation' }).press('Enter')
+  await page.clock.runFor(5000)
+  assert.equal(await active.innerText(), 'One platform.\nSix asset classes.')
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.getByRole('button', { name: 'Pause headline rotation' }).waitFor({ state: 'hidden' })
+  await page.clock.runFor(6000)
+  assert.equal(await active.innerText(), original)
+  await page.context().close()
+}
+
 async function verify(browser) {
   console.log('Chrome', browser.version())
   const p = await load(browser, { viewport: { width: 1440, height: 900 } })
@@ -117,7 +161,7 @@ async function verify(browser) {
   assert.equal(await p.locator('#markets article').count(), 6)
   await p.waitForFunction(() => {
     const v = document.querySelector('video')
-    return v.currentTime > 0.2 && !v.paused && v.muted && v.loop && v.playsInline
+    return v.currentTime > 0.2 && !v.paused && v.autoplay && v.muted && v.loop && v.playsInline
   })
   await p.waitForTimeout(500)
   const button = (name) => p.getByRole('button', { name, exact: true })
@@ -201,6 +245,7 @@ async function verify(browser) {
   await m.context().close()
   const reduced = await load(browser, { ...mobile, reducedMotion: 'reduce' })
   assert.equal(await reduced.locator('video').getAttribute('src'), null)
+  assert.equal(await reduced.locator('video').getAttribute('autoplay'), null)
   assert.equal(await reduced.locator('.fx-scene button, .fx-scene video[controls]').count(), 0)
   assert(await reduced.locator('video').evaluate((video) => video.paused))
   await reduced.context().close()
@@ -221,6 +266,7 @@ let browser
 try {
   browser = await chromium.launch({ channel: 'chrome' })
   await verify(browser)
+  await verifyHeadlines(browser)
 } finally {
   await browser?.close()
   await server.close()

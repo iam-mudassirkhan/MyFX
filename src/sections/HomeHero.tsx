@@ -1,3 +1,4 @@
+import { HeroHeadline } from '../components/home/HeroHeadline'
 import { HeroVideo } from '../components/home/HeroVideo'
 import { quotes } from '../data/homepage'
 
@@ -7,12 +8,7 @@ export function HomeHero() {
       <section className="fx-hero" aria-labelledby="main-title">
         <div className="fx-wrap">
           <div className="fx-intro">
-            <div className="fx-kicker">Beyond expectations</div>
-            <h1 id="main-title">
-              Global markets.
-              <br />
-              <span>Infinite possibilities.</span>
-            </h1>
+            <HeroHeadline />
             <p>Trade global markets with confidence and clarity.</p>
             <div className="fx-actions flex">
               <a href="#accounts" className="fx-button fx-primary">

@@ -75,3 +75,9 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 - Local production build, Chrome 159, loopback without throttling, three fresh contexts per size. Median LCP was 284ms at 1440 × 900 DPR 1 and 272ms at 390 × 844 DPR 3. CLS was 0. The longest observed menu event durations were 128ms and 112ms respectively. Field INP and production performance remain unmeasured.
 - Additional Windows Playwright checks passed in Chrome 159, Edge 159, Firefox 162 and WebKit 27.2. Covered desktop and touch navigation between the three markets, keyboard focus, reduced motion, SVG bounds, header and table layout, DPR 2 and 3, landscape, resizing and enlarged text. No script or network errors in these checks. WebKit engine coverage does not establish iOS Safari compatibility.
 - Physical phones, native Safari, hosted routing and final trading conditions remain unverified. No public deployment, push, new dependencies or additional pages.
+
+## Homepage headline rotation
+
+- Added five two-line headlines that rotate together every five seconds. Both lines fade together. Includes keyboard-accessible pause and resume, with the original headline shown for reduced motion.
+- The hero uses native muted inline autoplay and keeps the poster when playback fails or reduced motion is enabled. Vercel served the existing MP4 with HTTP 206 and played in Chrome desktop and mobile emulation. The native autoplay change was verified on the local production build.
+- Lint, typecheck, production build and test:home passed. Reviewed Chrome captures at 390, 768 and 1440px. Verified the complete rotation, fixed CTA position at 320px, keyboard pause and resume, and reduced motion. Browser verification was local in Chrome.

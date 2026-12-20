@@ -22,6 +22,14 @@ export interface Account {
   accent?: boolean
 }
 
+export const heroHeadlines = [
+  { title: 'Global markets.', accent: 'Infinite possibilities.' },
+  { title: 'One platform.', accent: 'Six asset classes.' },
+  { title: 'Explore markets.', accent: 'Find your focus.' },
+  { title: 'Market insights.', accent: 'A wider view.' },
+  { title: 'Trading tools.', accent: 'Make your next move.' },
+] as const
+
 export const accounts: Account[] = [
   { title: 'Fox Start', art: 'start', minimum: 10 },
   { title: 'Fox Edge', art: 'edge', minimum: 100, accent: true },
