@@ -56,10 +56,15 @@ async function prepare() {
     calculator: '16_Foxnance_Tools_and_Resources',
     insights: '02_Foxnance_Markets',
   }
+  const heroFiles = {
+    forex: 'forex-coins.webp',
+    metals: 'precious-metals-hero.webp',
+    indices: 'indices-hero.webp',
+  }
   for (const [name, id] of Object.entries(illustrations)) {
     const illustration = sharp(page(id)).extract({ left: 754, top: 105, width: 586, height: 370 })
-    if (name === 'forex' || name === 'metals') {
-      const hero = name === 'metals' ? 'precious-metals-hero.webp' : 'forex-coins.webp'
+    const hero = heroFiles[name]
+    if (hero) {
       await illustration.clone().webp({ lossless: true, effort: 6 }).toFile(path.join(out, hero))
     }
     await webp(illustration.resize(420), name)

@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/markets/forex", "destination": "/index.html" },
-    { "source": "/markets/precious-metals", "destination": "/index.html" }
+    { "source": "/markets/precious-metals", "destination": "/index.html" },
+    { "source": "/markets/indices", "destination": "/index.html" }
   ]
 }

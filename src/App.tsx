@@ -3,14 +3,16 @@ import { SiteHeader, SiteFooter } from './components/home/Navigation'
 import { Homepage } from './pages/Homepage'
 import { ForexPage } from './pages/ForexPage'
 import { PreciousMetalsPage } from './pages/PreciousMetalsPage'
+import { IndicesPage } from './pages/IndicesPage'
 import { SiteLink } from './components/ui/SiteLink'
-import { forexPath, preciousMetalsPath, usePagePath } from './routing'
+import { forexPath, preciousMetalsPath, indicesPath, usePagePath } from './routing'
 import { Modal } from './components/ui/Modal'
 import { accounts, deposit, type Preview } from './data/homepage'
 
 const instrumentPages = new Map([
   [forexPath, <ForexPage />],
   [preciousMetalsPath, <PreciousMetalsPage />],
+  [indicesPath, <IndicesPage />],
 ])
 
 export function App() {
