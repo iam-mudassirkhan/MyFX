@@ -1,6 +1,10 @@
-# Phase 1 | Foxnance homepage
+# Foxnance progress
 
-Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505 px. The Figma node 15-2 matches logo_2.jpeg. Only the homepage is authorized.
+Current scope is Phase 2.1, Forex only. The homepage and Forex page are complete for local review.
+
+## Phase 1 | Foxnance homepage
+
+Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505 px. The Figma node 15-2 matches logo_2.jpeg.
 
 ## Implementation checklist in reference order
 
@@ -45,3 +49,11 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 
 - Removed the homepage video overlay button, including its hover state. Playback stays muted and looped. With reduced motion or blocked autoplay the initial view stays on the poster. No separate manual playback control remains.
 - Lint, typecheck, production build and test:home passed. Inspected Chrome screenshots at 1440, 768 and 390 px. Verified motion preference changes, touch, keyboard and video failure. Physical device testing remains outstanding.
+
+## 2026-12-20 | Phase 2.1 | Forex complete for local review
+
+- Added /markets/forex to the desktop and mobile Markets menus and the homepage Forex card. Shared the existing site header, previews, section headings and footer. The breadcrumb and account CTA target the existing homepage sections. Other destinations remain previews.
+- Compared the rendered page to 03_Foxnance_Forex.png. The shared fox logo and footer spacing follow the current homepage. The 586 × 370 coin illustration is a lossless, private crop because a separate master was unavailable. Restore it with scripts/prepare-media.cjs on a fresh checkout.
+- Added semantic instrument rows, 35 deterministic illustrative SVG candles, route metadata and a Vercel rewrite for future hosting. No live services or other inner pages. No push or deployment.
+- Lint, typecheck, build, test:home and test:forex passed. Chrome 159 tested Forex widths 320, 375, 390, 768, 1024, 1440 and 1920. Verified direct entry and refresh without fox media requests, keyboard and touch navigation, history, logo, card, footer, account CTA, chart and artwork. No overflow, unexpected console errors or axe violations. Inspected screenshots under .tools/qa. The existing homepage passed 13 widths including playback, reduced motion and fallback.
+- Browser checks used local Chrome with mobile emulation. Physical devices, other browser engines and hosted routing remain unverified. Staging stays noindex.

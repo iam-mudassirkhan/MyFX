@@ -1,6 +1,6 @@
-# Foxnance homepage
+# Foxnance website
 
-React 19, TypeScript, Vite 8, Tailwind CSS 4 and Lucide. The homepage uses CSS motion and local media. The earlier MyFX prototype still uses GSAP and is available in development at `/demo.html`. The production entry is `/`. Existing archives in delivery belong to the older prototype.
+React 19, TypeScript, Vite 8, Tailwind CSS 4 and Lucide. The homepage uses CSS motion and local media. The earlier MyFX prototype still uses GSAP and is available in development at `/demo.html`. The public frontend contains the homepage at `/` and Forex at `/markets/forex`. Vite serves both paths. Other static hosts need a fallback to `/index.html` for the Forex URL. See vercel.json. Existing archives in delivery belong to the older prototype.
 
 ## Local work
 
@@ -37,9 +37,10 @@ npm run lint
 npm run typecheck
 npm run build
 npm run test:home
+npm run test:forex
 npm run preview -- --host 127.0.0.1
 ```
 
-The browser test starts the built site temporarily on loopback port 4183, uses installed Chrome, and saves screenshots in `.tools/qa`. Run it again after rebuilding. It reports local performance samples and runs axe checks. See [progress](docs/PROGRESS.md) for coverage and limitations.
+The browser tests serve the built site temporarily on loopback ports 4183 and 4184, use installed Chrome, and save screenshots in `.tools/qa`. Run both after rebuilding. They check navigation, layout, accessibility and homepage media. See [progress](docs/PROGRESS.md) for coverage and limitations.
 
 [Requirements](docs/REQUIREMENTS.md) · [Design](docs/DESIGN_SYSTEM.md) · [Roadmap](docs/ROADMAP.md)

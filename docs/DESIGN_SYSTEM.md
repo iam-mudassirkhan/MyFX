@@ -16,3 +16,7 @@ Use 01_Foxnance_Homepage.png as the primary desktop reference. Reconcile its pla
 - The mark is a transparent derivative of logo_2.jpeg. An approved SVG is preferable when supplied. The two device images are WebP derivatives of the separate MT5 and WebTrader PNGs.
 - Temporary illustration-only crops come from the supplied mockups. Markets use pages 03–08. Mini account emblems use 01. Tools use 16, the indices graphic and 02. Replace these with standalone masters when available. Never render a whole page image.
 - Use the separate Partner.jpeg and Academy.jpeg fox portraits in place of the initial rings and books. Fit the portraits with soft masks and face Academy toward its copy on desktop. Keep the About banner text-only.
+
+## Forex
+
+Use the shared header, footer, Section headings and glossy panel treatment. The desktop Forex hero uses a lossless 586 × 370 WebP crop of the coin artwork from page 03. Run the private media preparation step to regenerate it. The chart uses fixed relative OHLC values from src/data/forex.ts and responsive SVG. Keep the chart static and explicitly illustrative.

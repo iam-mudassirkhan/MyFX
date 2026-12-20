@@ -191,7 +191,7 @@ async function verify(browser) {
   assert.equal(await m.locator('dialog h2').textContent(), 'MetaTrader 5')
   await m.getByRole('button', { name: 'Close' }).tap()
   await m.locator('.fx-toggle').tap()
-  await m.locator('dialog a[href="#academy"]').tap()
+  await m.locator('dialog a[href="/#academy"]').tap()
   await m.waitForURL(url + '#academy')
   await m.waitForTimeout(600)
   console.log('Mobile, localhost lab', await m.evaluate(() => window.metrics))
