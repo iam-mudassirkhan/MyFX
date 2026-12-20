@@ -1,0 +1,213 @@
+import { createRequire } from 'node:module'
+import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
+import { preview } from 'vite'
+
+// Keep the browser tooling separate from the shipping website.
+const requireTool = createRequire(new URL('../.tools/package.json', import.meta.url))
+const { chromium } = requireTool('playwright-core')
+const { AxeBuilder } = requireTool('@axe-core/playwright')
+const url = 'http://127.0.0.1:4183/'
+const errors = []
+const violations = []
+const out = '.tools/qa'
+mkdirSync(out, { recursive: true })
+
+function observeVitals() {
+  const metrics = (window.metrics = { lcp: 0, cls: 0, maxEventMs: 0 })
+  for (const type of ['largest-contentful-paint', 'layout-shift', 'event']) {
+    new PerformanceObserver((list) => {
+      for (const item of list.getEntries()) {
+        if (type === 'largest-contentful-paint') {
+          metrics.lcp = item.startTime
+          metrics.element = item.element?.currentSrc?.split('/').pop() || item.element?.tagName
+        }
+        if (type === 'layout-shift' && !item.hadRecentInput) metrics.cls += item.value
+        if (type === 'event' && item.interactionId && item.duration > metrics.maxEventMs) {
+          metrics.maxEventMs = item.duration
+          metrics.slowest =
+            item.name +
+            ' ' +
+            (item.target?.getAttribute('aria-label') || item.target?.textContent?.slice(0, 20))
+        }
+      }
+    }).observe({ type, buffered: true, ...(type === 'event' ? { durationThreshold: 16 } : {}) })
+  }
+}
+
+async function load(browser, options, fail = false) {
+  const context = await browser.newContext(options)
+  const page = await context.newPage()
+  await page.addInitScript(observeVitals)
+  page.setDefaultTimeout(10000)
+  if (fail) await page.route('**/scene.mp4', (route) => route.abort())
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && !(fail && msg.location().url.endsWith('/scene.mp4')))
+      errors.push([msg.text(), msg.location().url])
+  })
+  await page.goto(url, { waitUntil: 'load', timeout: 45000 })
+  await page.locator('h1').waitFor()
+  if (!fail && !options.reducedMotion)
+    console.log(
+      'Navigation',
+      await page.evaluate(() => {
+        const nav = performance.getEntriesByType('navigation')[0]
+        return {
+          response: nav.responseStart,
+          interactive: nav.domInteractive,
+          load: nav.loadEventEnd,
+          paint: performance.getEntriesByType('paint').map((p) => p.startTime),
+          media: performance
+            .getEntriesByType('resource')
+            .filter((e) => e.name.includes('scene.mp4'))
+            .map((e) => [e.startTime, e.duration]),
+        }
+      }),
+    )
+  return page
+}
+async function audit(page) {
+  const report = await new AxeBuilder({ page }).analyze()
+  for (const v of report.violations)
+    violations.push([v.id, v.nodes.map((n) => n.target), v.nodes[0].failureSummary])
+}
+async function layout(page, width, name) {
+  await page.evaluate(() =>
+    Promise.all(
+      [...document.images].map((i) => {
+        i.loading = 'eager'
+        return i.decode()
+      }),
+    ),
+  )
+  const result = await page.evaluate(() => {
+    const root = document.documentElement
+    const cropped = [...document.querySelectorAll('h1,h2,h3,p,article,button,a,li')].filter(
+      (el) =>
+        el.clientWidth && el.scrollWidth > el.clientWidth + 1 && !el.classList.contains('skip'),
+    )
+    return [root.scrollWidth, cropped.map((el) => el.className + ' ' + el.textContent.slice(0, 30))]
+  })
+  console.log('Layout', width, result)
+  assert.equal(result[0], width)
+  assert.deepEqual(result[1], [])
+  if (name) await page.screenshot({ path: out + '/' + name + '.png', fullPage: true })
+}
+async function verify(browser) {
+  console.log('Chrome', browser.version())
+  const p = await load(browser, { viewport: { width: 1440, height: 900 } })
+  assert.equal(await p.locator('h1').count(), 1)
+  assert.deepEqual(
+    await p.locator('.fx-content section').evaluateAll((nodes) => nodes.map((n) => n.id)),
+    ['markets', 'accounts', 'platforms', 'partners', 'academy', 'tools', 'about'],
+  )
+  assert.equal(await p.locator('#markets article').count(), 6)
+  await p.waitForFunction(() => {
+    const v = document.querySelector('video')
+    return v.currentTime > 0.2 && !v.paused && v.muted && v.loop && v.playsInline
+  })
+  await p.waitForTimeout(500)
+  const button = (name) => p.getByRole('button', { name, exact: true })
+  await button('Pause animation').click()
+  assert(await p.locator('video').evaluate((v) => v.paused))
+  await button('Play animation').click()
+  await button('Pause animation').waitFor()
+  await button('Markets').focus()
+  await p.keyboard.press('ArrowDown')
+  await p.waitForFunction(() => document.activeElement.textContent === 'Markets overview')
+  await p.keyboard.press('Escape')
+  assert(await button('Markets').evaluate((el) => el === document.activeElement))
+  await button('Login').click()
+  await p.locator('dialog[open]').waitFor()
+  assert.equal(await p.locator('dialog input').count(), 0)
+  await p.keyboard.press('Escape')
+  assert(await button('Login').evaluate((el) => el === document.activeElement))
+  await button('Open Account').click()
+  assert.deepEqual(await p.locator('tbody td:first-of-type').allTextContents(), [
+    '$10',
+    '$100',
+    '$500',
+    '$2,000',
+  ])
+  await button('Close').click()
+  await p.waitForTimeout(350)
+  console.log('Desktop, localhost lab', await p.evaluate(() => window.metrics))
+  await p.mouse.move(1, 1)
+  await layout(p, 1440, 'desktop')
+  await audit(p)
+  await button('Company').click()
+  await button('Legal documents').first().click()
+  await p.locator('dialog[open]').waitFor()
+  await p.keyboard.press('Escape')
+  assert(await button('Company').evaluate((el) => el === document.activeElement))
+  for (const [text, id] of [
+    ['Explore Markets', 'markets'],
+    ['Start Trading', 'accounts'],
+  ]) {
+    await p.getByRole('link', { name: text, exact: true }).click()
+    await p.waitForURL(url + '#' + id)
+  }
+  await button('Compare all accounts').click()
+  assert.equal(await p.locator('tbody tr').count(), 4)
+  await p.keyboard.press('Escape')
+  for (const control of await p.locator('.fx-card button, footer button').all()) {
+    await control.click()
+    await p.locator('dialog[open] h2').waitFor()
+    await p.keyboard.press('Escape')
+  }
+  await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  for (const width of [320, 375, 430, 641, 701, 768, 900, 1024, 1120, 1280, 1920]) {
+    await p.setViewportSize({ width, height: 900 })
+    await layout(p, width, width === 768 ? 'tablet' : undefined)
+    if (width === 320) {
+      await button('Open Account').click()
+      assert(await p.locator('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth))
+      await p.keyboard.press('Escape')
+    }
+  }
+  await p.context().close()
+  const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+  const m = await load(browser, mobile)
+  await m.waitForFunction(() => document.querySelector('video').currentTime > 0.2)
+  await m.waitForTimeout(500)
+  await m.locator('.fx-toggle').tap()
+  await m.getByRole('button', { name: 'Platforms', exact: true }).tap()
+  await m.getByRole('button', { name: 'MetaTrader 5' }).tap()
+  assert.equal(await m.locator('dialog h2').textContent(), 'MetaTrader 5')
+  await m.getByRole('button', { name: 'Close' }).tap()
+  await m.locator('.fx-toggle').tap()
+  await m.locator('dialog a[href="#academy"]').tap()
+  await m.waitForURL(url + '#academy')
+  await m.waitForTimeout(600)
+  console.log('Mobile, localhost lab', await m.evaluate(() => window.metrics))
+  await m.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await layout(m, 390, 'mobile')
+  await audit(m)
+  await m.context().close()
+  const reduced = await load(browser, { ...mobile, reducedMotion: 'reduce' })
+  assert.equal(await reduced.locator('video').getAttribute('src'), null)
+  await reduced.locator('.fx-motion').tap()
+  await reduced.waitForFunction(() => document.querySelector('video').currentTime > 0)
+  await reduced.context().close()
+  const failed = await load(browser, mobile, true)
+  await failed.waitForFunction(
+    () => document.querySelector('video').error !== null && !document.querySelector('.fx-motion'),
+  )
+  assert(await failed.locator('.fx-scene img').evaluate((img) => img.naturalWidth > 0))
+  await failed.context().close()
+  console.log('Console errors', errors, 'Accessibility violations', JSON.stringify(violations))
+  assert.deepEqual(errors, [])
+  assert.equal(violations.length, 0)
+}
+const server = await preview({
+  preview: { host: '127.0.0.1', port: 4183, strictPort: true, open: false },
+})
+let browser
+try {
+  browser = await chromium.launch({ channel: 'chrome' })
+  await verify(browser)
+} finally {
+  await browser?.close()
+  await server.close()
+}
