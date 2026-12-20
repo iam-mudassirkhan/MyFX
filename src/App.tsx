@@ -1,0 +1,73 @@
+import { useLayoutEffect, useState } from 'react'
+import { SiteHeader, SiteFooter } from './components/home/Navigation'
+import { Homepage } from './pages/Homepage'
+import { ForexPage } from './pages/ForexPage'
+import { SiteLink } from './components/ui/SiteLink'
+import { forexPath, usePagePath } from './routing'
+import { Modal } from './components/ui/Modal'
+import { accounts, deposit, type Preview } from './data/homepage'
+
+export function App() {
+  const path = usePagePath()
+  useLayoutEffect(() => {
+    const target = location.hash && document.getElementById(location.hash.slice(1))
+    if (target) target.scrollIntoView({ behavior: 'instant' })
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [path])
+
+  return <Site key={path} forex={path === forexPath} />
+}
+
+function Site({ forex }: { forex: boolean }) {
+  const [info, open] = useState<Preview | null>(null)
+  const close = () => open(null)
+  return (
+    <div className="fx" id="top">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <SiteHeader open={open} />
+      <main id="main">{forex ? <ForexPage /> : <Homepage open={open} />}</main>
+      <SiteFooter open={open} />
+      {info && (
+        <Modal onClose={close}>
+          <div className="fx-kicker">Website preview</div>
+          <h2 id="dialog-heading">{info.title}</h2>
+          <p>{info.body}</p>
+          {info.items && (
+            <ul className="fx-list">
+              {info.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
+          {info.compare && (
+            <table className="fx-table">
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th>Min. deposit</th>
+                  <th>Leverage</th>
+                </tr>
+              </thead>
+              <tbody>
+                {accounts.map((account) => (
+                  <tr key={account.art}>
+                    <th scope="row">{account.title}</th>
+                    <td>{deposit(account)}</td>
+                    <td>Up to 1:500</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {info.next && (
+            <SiteLink className="fx-button fx-secondary" href={'/#' + info.next} onClick={close}>
+              Explore {info.next}
+            </SiteLink>
+          )}
+        </Modal>
+      )}
+    </div>
+  )
+}

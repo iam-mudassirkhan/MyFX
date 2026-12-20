@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { Section } from '../components/ui/Section'
+import { SiteLink } from '../components/ui/SiteLink'
 import {
   about,
   accounts,
@@ -16,25 +17,6 @@ import {
 } from '../data/homepage'
 
 type Props = { open: OpenPreview }
-function Section({
-  id,
-  title,
-  subtitle,
-  children,
-}: {
-  id: string
-  title: string
-  subtitle: string
-  children: ReactNode
-}) {
-  return (
-    <section className="fx-section" id={id} aria-labelledby={id + '-title'}>
-      <h2 id={id + '-title'}>{title}</h2>
-      <p className="fx-sub">{subtitle}</p>
-      {children}
-    </section>
-  )
-}
 
 function MarketCard({ entry, open, tool = false }: Props & { entry: Feature; tool?: boolean }) {
   return (
@@ -49,13 +31,23 @@ function MarketCard({ entry, open, tool = false }: Props & { entry: Feature; too
       />
       <h3 className={entry.accent ? 'fx-red' : ''}>{entry.title}</h3>
       <p>{entry.description}</p>
-      <button
-        className="fx-link"
-        aria-label={(tool ? 'Explore tools for ' : 'Explore market for ') + entry.title}
-        onClick={() => open(entry)}
-      >
-        {tool ? 'Explore tools' : 'Explore market'}
-      </button>
+      {entry.path ? (
+        <SiteLink
+          className="fx-link"
+          href={entry.path}
+          aria-label={'Explore market for ' + entry.title}
+        >
+          Explore market
+        </SiteLink>
+      ) : (
+        <button
+          className="fx-link"
+          aria-label={(tool ? 'Explore tools for ' : 'Explore market for ') + entry.title}
+          onClick={() => open(entry)}
+        >
+          {tool ? 'Explore tools' : 'Explore market'}
+        </button>
+      )}
     </article>
   )
 }

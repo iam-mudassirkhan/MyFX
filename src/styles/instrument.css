@@ -1,0 +1,219 @@
+.instrument-page {
+  --title: clamp(30px, 2.64vw, 38px);
+  --section-space: clamp(48px, 5.3vw, 76px);
+  --muted: #c5c5c5;
+  padding-bottom: clamp(56px, 6vw, 86px);
+}
+.instrument-hero {
+  display: grid;
+  grid-template-columns: 1fr 47.26%;
+  align-items: center;
+  padding-block: 13px 55px;
+  margin-bottom: clamp(38px, 3.55vw, 51px);
+  border-bottom: 1px solid #101010;
+}
+.instrument-hero > div {
+  padding-top: 14px;
+}
+.instrument-hero img {
+  width: 100%;
+  height: auto;
+}
+.instrument-hero .fx-kicker {
+  gap: 4px;
+  color: #eee;
+  font-weight: 500;
+}
+.instrument-hero .fx-kicker::before {
+  margin-right: 7px;
+  transform: translateY(3px);
+}
+.instrument-hero .fx-kicker a:hover {
+  color: var(--link);
+}
+.instrument-hero h1 {
+  margin: 21px 0 17px;
+  font-size: clamp(40px, 4.3vw, 62px);
+  line-height: 1.09;
+}
+.instrument-hero h1 span {
+  color: #ed243c;
+}
+.instrument-hero p {
+  font-size: clamp(18px, 1.6vw, 23px);
+  color: #d0d0d0;
+  text-wrap: balance;
+}
+.instrument-hero .fx-button {
+  margin-top: 29px;
+  padding-inline: 22px;
+  border-radius: 13px;
+  background: linear-gradient(#c4213b, #9d0e24);
+}
+.instrument-page .fx-section > h2 {
+  gap: 13px;
+  letter-spacing: normal;
+}
+.instrument-page .fx-sub {
+  font-size: clamp(16px, 1.32vw, 19px);
+  margin-bottom: 16px;
+  text-wrap: pretty;
+}
+.instrument-page .fx-card {
+  --gloss: linear-gradient(178deg, #0e0e0e, #050505 14%, #000 46%, #000 89%, #090505);
+  transform: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.instrument-page .fx-card:after {
+  inset-inline: 1.7%;
+}
+.instrument-table {
+  padding: 0 14px 6px;
+}
+.instrument-table table {
+  table-layout: fixed;
+  width: 100%;
+  text-align: left;
+  color: var(--muted);
+  font-size: clamp(15px, 1.18vw, 17px);
+}
+.instrument-table th {
+  color: white;
+  font-weight: var(--bold);
+}
+.instrument-table :is(th, td) {
+  padding: 10px 5px;
+  height: 51px;
+}
+@media (min-width: 761px) {
+  .instrument-table :is(th, td):nth-child(2) {
+    padding-left: 15px;
+  }
+  .instrument-table :is(th, td):last-child {
+    padding-left: 25px;
+  }
+}
+.instrument-table tbody tr {
+  border-top: 1px solid #0d0d0d;
+}
+.instrument-chart {
+  padding-inline: 19px;
+}
+.instrument-chart figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4% 0 2px;
+  height: 57px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.instrument-chart strong {
+  color: white;
+  font-size: 19px;
+}
+.instrument-chart svg {
+  display: block;
+  width: 100%;
+  height: clamp(190px, 17.7vw, 255px);
+}
+.instrument-chart line {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2;
+}
+.instrument-chart .chart-grid {
+  stroke-width: 1;
+  stroke: #121212;
+}
+.candle-up {
+  color: #ddd;
+}
+.candle-down {
+  color: #bd1630;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .instrument-hero img {
+    animation: coins-in 420ms var(--ease);
+  }
+  @keyframes coins-in {
+    from {
+      opacity: 0.55;
+      transform: translateY(4px);
+    }
+  }
+}
+@media (max-width: 1000px) {
+  .instrument-hero {
+    padding-block: 20px 34px;
+  }
+  .instrument-hero h1 {
+    margin-block: 16px 12px;
+  }
+  .instrument-hero .fx-button {
+    margin-top: 20px;
+  }
+  .instrument-chart line {
+    stroke-width: 1;
+  }
+}
+@media (max-width: 760px) {
+  .instrument-page {
+    --title: clamp(24px, 6.4vw, 30px);
+    --section-space: 42px;
+  }
+  .instrument-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 16px;
+    margin-bottom: 32px;
+  }
+  .instrument-hero img {
+    align-self: center;
+    max-width: 440px;
+    margin-top: 8px;
+  }
+  .instrument-hero h1 {
+    font-size: clamp(34px, 10.8vw, 52px);
+  }
+  .instrument-hero p {
+    font-size: 17px;
+  }
+  .instrument-page .fx-section > h2 {
+    gap: 9px;
+  }
+  .instrument-page .fx-sub {
+    margin-top: 9px;
+    line-height: 1.45;
+  }
+  .instrument-table {
+    padding: 0 7px 4px;
+  }
+  .instrument-table table {
+    font-size: clamp(13px, 3.6vw, 15px);
+  }
+  .instrument-table :is(th, td) {
+    padding: 12px 3px;
+  }
+  .instrument-table tr > :nth-child(2) {
+    width: 24%;
+  }
+  .instrument-table tr > :last-child {
+    width: 43%;
+  }
+  .instrument-chart {
+    padding-inline: 10px;
+  }
+  .instrument-chart figcaption {
+    height: 48px;
+    font-size: 13px;
+    padding-inline: 3px;
+  }
+  .instrument-chart strong {
+    font-size: 16px;
+  }
+  .instrument-chart svg {
+    height: clamp(148px, 38vw, 190px);
+  }
+}

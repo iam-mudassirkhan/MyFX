@@ -56,12 +56,17 @@
   transform-origin: left;
   transition: transform var(--motion);
 }
-.fx-group > :is(button, a):is(:hover, [aria-expanded='true'], :focus-visible):after {
+.fx-group
+  > :is(button, a):is(:hover, [aria-expanded='true'], [aria-current], :focus-visible):after {
   transform: scaleX(1);
 }
 .fx-navigation :is(a, button):hover,
 .fx-navigation [aria-expanded='true'] {
   color: white;
+}
+.fx-group > button[aria-current] {
+  color: white;
+  font-weight: var(--bold);
 }
 .fx-options {
   position: absolute;
@@ -93,7 +98,8 @@
   font-size: 15px;
   text-align: left;
 }
-.fx-options a {
+.fx-options a:first-child,
+.fx-options a[aria-current] {
   font-weight: 600;
   color: white;
 }

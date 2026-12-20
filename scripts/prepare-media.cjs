@@ -58,6 +58,9 @@ async function prepare() {
   }
   for (const [name, id] of Object.entries(illustrations)) {
     const illustration = sharp(page(id)).extract({ left: 754, top: 105, width: 586, height: 370 })
+    if (name === 'forex') {
+      await illustration.clone().webp({ lossless: true }).toFile(path.join(out, 'forex-coins.webp'))
+    }
     await webp(illustration.resize(420), name)
   }
   for (const [index, name] of ['start', 'edge', 'prime', 'raw'].entries()) {

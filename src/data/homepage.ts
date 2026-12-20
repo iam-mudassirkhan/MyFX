@@ -1,3 +1,4 @@
+import { forexPath } from '../routing'
 import type { MarketId } from '../types/markets'
 
 export interface Preview {
@@ -6,6 +7,7 @@ export interface Preview {
   items?: readonly string[]
   compare?: boolean
   next?: string
+  path?: string
 }
 export type OpenPreview = (info: Preview) => void
 export interface Feature extends Preview {
@@ -57,6 +59,7 @@ const markets: (Omit<Feature, 'body'> & { art: MarketId })[] = [
     title: 'Forex',
     description: 'Major & minor currency pairs',
     art: 'forex',
+    path: forexPath,
     accent: true,
     items: ['EUR/USD', 'GBP/USD', 'USD/JPY'],
   },

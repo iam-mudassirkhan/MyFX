@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/markets/forex", "destination": "/index.html" }]
+}

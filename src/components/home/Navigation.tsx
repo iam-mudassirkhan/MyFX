@@ -1,3 +1,5 @@
+import { SiteLink } from '../ui/SiteLink'
+import { forexPath, usePagePath } from '../../routing'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ChevronDown } from 'lucide-react'
 import { Modal } from '../ui/Modal'
@@ -29,13 +31,14 @@ const groups: Group[] = [
 
 function Logo() {
   return (
-    <a className="fx-logo" href="#top" aria-label="Foxnance homepage">
+    <SiteLink className="fx-logo" href="/" aria-label="Foxnance homepage">
       <img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" />
-    </a>
+    </SiteLink>
   )
 }
 
 function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
+  const path = usePagePath()
   const [expanded, setExpanded] = useState('')
   const ref = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -73,6 +76,9 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
             {links ? (
               <>
                 <button
+                  aria-current={
+                    section === 'markets' && path === forexPath ? 'location' : undefined
+                  }
                   aria-expanded={active}
                   onClick={() => setExpanded(active ? '' : section)}
                   onKeyDown={(e) => {
@@ -89,30 +95,41 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
                 </button>
                 {active && (
                   <div className="fx-options">
-                    <a href={'#' + section} onClick={follow}>
+                    <SiteLink href={'/#' + section} onClick={follow}>
                       {label} overview
-                    </a>
-                    {links.map((link) => (
-                      <button
-                        key={link.label}
-                        onClick={() => {
-                          ref.current
-                            ?.querySelector<HTMLButtonElement>('[aria-expanded=true]')
-                            ?.focus()
-                          follow()
-                          open(link.info)
-                        }}
-                      >
-                        {link.label}
-                      </button>
-                    ))}
+                    </SiteLink>
+                    {links.map((link) =>
+                      link.info.path ? (
+                        <SiteLink
+                          key={link.label}
+                          href={link.info.path}
+                          aria-current={path === link.info.path ? 'page' : undefined}
+                          onClick={follow}
+                        >
+                          {link.label}
+                        </SiteLink>
+                      ) : (
+                        <button
+                          key={link.label}
+                          onClick={() => {
+                            ref.current
+                              ?.querySelector<HTMLButtonElement>('[aria-expanded=true]')
+                              ?.focus()
+                            follow()
+                            open(link.info)
+                          }}
+                        >
+                          {link.label}
+                        </button>
+                      ),
+                    )}
                   </div>
                 )}
               </>
             ) : (
-              <a href={'#' + section} onClick={follow}>
+              <SiteLink href={'/#' + section} onClick={follow}>
                 {label}
-              </a>
+              </SiteLink>
             )}
           </div>
         )
@@ -198,9 +215,9 @@ export function SiteFooter({ open }: { open: OpenPreview }) {
                     {link.label}
                   </button>
                 ) : (
-                  <a key={link.label} href={'#' + link.section}>
+                  <SiteLink key={link.label} href={'/#' + link.section}>
                     {link.label}
-                  </a>
+                  </SiteLink>
                 ),
               )}
             </nav>
