@@ -133,14 +133,14 @@ function Spotlight({
           {entry.cta}
         </button>
       </div>
-      <img
-        className="fx-art"
-        alt=""
-        src={'/foxnance/' + entry.art + '.webp'}
-        loading="lazy"
-        width="586"
-        height="370"
-      />
+      <div className="fx-portrait" aria-hidden="true">
+        <img
+          alt=""
+          src={'/foxnance/' + entry.art + '.webp?v=fox'}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
     </article>
   )
 }

@@ -10,8 +10,8 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 - [x] Explore our markets, six cards in two rows
 - [x] Trading accounts, four minimums and comparison
 - [x] Trade your way, MT5 and WebTrader
-- [x] IB & Partnerships, interlocking rings
-- [x] Foxnance Academy, books
+- [x] IB & Partnerships, Partner fox
+- [x] Foxnance Academy, Academy fox
 - [x] Tools & resources, three cards
 - [x] About us banner
 - [x] Footer, trading, resources, company and staging risk copy
@@ -35,3 +35,8 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 - Replaced the portrait recording with the separate 60 s, 1024 × 576 client MP4. The production file has the same SHA-256 as the source. Poster captured from 30 s. The right-hand crop retains the fox and chart, with the width capped at native resolution.
 - Lint, typecheck, build and test:home passed. Chrome verified playback, fallback, reduced motion, 13 widths without CSS upscaling, and screenshots at 1440, 768 and 390 px. Source detail is limited to 1024 × 576 on high-density displays. Physical phones and other browsers remain untested.
 - Local production LCP for desktop / emulated mobile was 956 / 304 ms. CLS was zero. The longest sampled events were 200 / 128 ms. No deployment or client media committed.
+
+## 2026-12-20 | Partner and Academy portraits
+
+- Replaced the rings and books with optimized copies of the supplied fox JPEGs. The Academy portrait faces the copy through a CSS mirror and soft mask. The originals remain untouched. Keep the source JPEGs together with the logo for local preparation.
+- Reviewed desktop, tablet and mobile screenshots in Chrome. Lint, typecheck, build and test:home passed across 13 viewport widths. Keyboard, touch, reduced motion and video failure checks passed. Physical phones and Safari remain untested.

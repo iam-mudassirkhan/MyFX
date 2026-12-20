@@ -4,7 +4,7 @@ const sharp = require('sharp')
 const fs = require('node:fs')
 const path = require('node:path')
 const prepareHero = require('./prepare-hero.cjs')
-const [source, logo, video] = process.argv.slice(2)
+const [source, logo, video, portraits = path.dirname(logo || '.')] = process.argv.slice(2)
 if (!source || !logo) throw new Error('Supply the extracted directory and path to logo_2.jpeg')
 const out = path.resolve(__dirname, '../public/foxnance')
 const asset = (group, name) =>
@@ -18,6 +18,12 @@ const webp = (input, name) =>
 async function prepare() {
   fs.mkdirSync(out, { recursive: true })
   await prepareHero(video)
+  for (const [file, name] of [
+    ['Partner.jpeg', 'partnership'],
+    ['Academy.jpeg', 'academy'],
+  ]) {
+    await webp(sharp(path.join(portraits, file)), name)
+  }
   for (const id of ['mt5-desktop', 'webtrader-devices']) {
     await webp(sharp(asset('Platform artwork', id + '.png')), id)
   }
@@ -47,15 +53,12 @@ async function prepare() {
     commodities: '06_Foxnance_Commodities',
     shares: '07_Foxnance_Shares_CFDs',
     crypto: '08_Foxnance_Cryptocurrency_CFDs',
-    partnership: '14_Foxnance_IB_and_Partnerships',
-    academy: '15_Foxnance_Academy',
     calculator: '16_Foxnance_Tools_and_Resources',
     insights: '02_Foxnance_Markets',
   }
   for (const [name, id] of Object.entries(illustrations)) {
     const illustration = sharp(page(id)).extract({ left: 754, top: 105, width: 586, height: 370 })
-    if (name !== 'partnership' && name !== 'academy') illustration.resize(420)
-    await webp(illustration, name)
+    await webp(illustration.resize(420), name)
   }
   for (const [index, name] of ['start', 'edge', 'prime', 'raw'].entries()) {
     await webp(

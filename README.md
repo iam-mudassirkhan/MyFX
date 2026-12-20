@@ -21,7 +21,7 @@ The quantities below are tool versions used locally. Keep utilities separate fro
 npm install --prefix .tools --no-save sharp@0.35.6 playwright-core@1.66.0 @axe-core/playwright@4.14.1
 ```
 
-Restore the authorized private `public/foxnance` directory or extract the supplied archive outside the served project. Pass the extracted folder, separate logo JPEG and latest landscape MP4 to the preparation script. The archive’s older portrait clip is superseded. In PowerShell run
+Restore the authorized private `public/foxnance` directory or extract the supplied archive outside the served project. Pass the extracted folder, separate logo JPEG and latest landscape MP4 to the preparation script. Keep Partner.jpeg and Academy.jpeg alongside the logo or supply their directory as a fourth argument. The archive’s older portrait clip is superseded. In PowerShell run
 
 ```powershell
 $env:NODE_PATH = (Resolve-Path .tools/node_modules).Path

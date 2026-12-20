@@ -217,14 +217,59 @@
   padding: 0 30px;
   min-height: 360px;
 }
-.fx-feature > div {
+.fx-feature > div:first-child {
   padding-block: 34px;
 }
-.fx-feature .fx-art {
-  width: 100%;
+.fx-portrait {
+  position: relative;
+  align-self: stretch;
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 70% at 50% 52%, #87122280, transparent);
 }
-.fx-reverse .fx-art {
+.fx-portrait:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle closest-side at 50% 54%,
+    transparent 94%,
+    #ee50653d 94.5%,
+    transparent 95% 106%,
+    #ff718329 106.5%,
+    transparent 107%
+  );
+  mask-image: linear-gradient(transparent, black 33% 65%, transparent);
+}
+.fx-portrait img {
+  position: absolute;
+  top: -14%;
+  left: 50%;
+  translate: -50% 0;
+  height: 164%;
+  width: auto;
+  max-width: none;
+  mask-image:
+    linear-gradient(transparent 11%, black 16% 59%, transparent 69%),
+    linear-gradient(90deg, transparent 6%, black 24% 76%, transparent 94%);
+  mask-composite: intersect;
+  transition: transform 650ms var(--ease);
+}
+.fx-reverse .fx-portrait {
   grid-area: 1/1;
+}
+.fx-reverse .fx-portrait img {
+  /* Face the headline and blend the original portrait into the black panel. */
+  scale: -1 1;
+  top: -3%;
+  height: 106%;
+  mask-image: url('../assets/academy-mask.svg'), linear-gradient(black 79%, transparent 98%);
+  mask-size: 100% 100%;
+  filter: saturate(0.83);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fx-feature:hover .fx-portrait img {
+    transform: scale(1.025);
+  }
 }
 .fx-feature h3 {
   font-size: var(--title);
@@ -364,6 +409,11 @@
     padding-bottom: 74px;
   }
 }
+@media (min-width: 761px) and (max-width: 940px) {
+  .fx-reverse .fx-portrait {
+    translate: -28px 0;
+  }
+}
 @media (max-width: 760px) {
   .fx-feature,
   .fx-about {
@@ -373,12 +423,12 @@
     grid-template-columns: 1fr;
     min-height: 0;
   }
-  .fx-feature .fx-art {
+  .fx-feature .fx-portrait {
     grid-area: 1/1;
-    max-width: 420px;
-    margin: auto;
+    height: clamp(200px, 64vw, 310px);
+    margin: -22px -22px 12px;
   }
-  .fx-feature > div {
+  .fx-feature > div:first-child {
     padding: 0;
   }
   .fx-about {
