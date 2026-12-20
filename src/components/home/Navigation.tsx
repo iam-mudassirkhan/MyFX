@@ -1,0 +1,219 @@
+import { useEffect, useRef, useState } from 'react'
+import { Menu, ChevronDown } from 'lucide-react'
+import { Modal } from '../ui/Modal'
+import {
+  categories,
+  comparison,
+  conditions,
+  platforms,
+  company,
+  tools,
+  login,
+  register,
+  type OpenPreview,
+  type Preview,
+} from '../../data/homepage'
+
+type Link = { label: string; section: string } | { label: string; info: Preview }
+type Group = { label: string; section: string; links?: { label: string; info: Preview }[] }
+const previews = (entries: Preview[]) => entries.map((info) => ({ label: info.title, info }))
+const groups: Group[] = [
+  { label: 'Markets', section: 'markets', links: previews(categories) },
+  { label: 'Accounts', section: 'accounts', links: previews([comparison, conditions]) },
+  { label: 'Platforms', section: 'platforms', links: previews(platforms) },
+  { label: 'IB & Partnerships', section: 'partners' },
+  { label: 'Academy', section: 'academy' },
+  { label: 'Tools', section: 'tools', links: previews(tools) },
+  { label: 'Company', section: 'about', links: previews(company) },
+]
+
+function Logo() {
+  return (
+    <a className="fx-logo" href="#top" aria-label="Foxnance homepage">
+      <img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" />
+    </a>
+  )
+}
+
+function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
+  const [expanded, setExpanded] = useState('')
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!expanded) return
+    function dismiss(e: PointerEvent) {
+      if (!ref.current?.contains(e.target as Node)) setExpanded('')
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [expanded])
+  function follow() {
+    setExpanded('')
+    close()
+  }
+  return (
+    <nav
+      aria-label="Main"
+      ref={ref}
+      className="fx-navigation"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setExpanded('')
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && expanded) {
+          e.preventDefault()
+          ref.current?.querySelector<HTMLButtonElement>('[aria-expanded=true]')?.focus()
+          setExpanded('')
+        }
+      }}
+    >
+      {groups.map(({ label, section, links }) => {
+        const active = expanded === section
+        return (
+          <div className="fx-group" key={section}>
+            {links ? (
+              <>
+                <button
+                  aria-expanded={active}
+                  onClick={() => setExpanded(active ? '' : section)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown') {
+                      e.preventDefault()
+                      setExpanded(section)
+                      const parent = e.currentTarget.parentElement
+                      requestAnimationFrame(() => parent?.querySelector('a')?.focus())
+                    }
+                  }}
+                >
+                  {label}
+                  <ChevronDown size={14} />
+                </button>
+                {active && (
+                  <div className="fx-options">
+                    <a href={'#' + section} onClick={follow}>
+                      {label} overview
+                    </a>
+                    {links.map((link) => (
+                      <button
+                        key={link.label}
+                        onClick={() => {
+                          ref.current
+                            ?.querySelector<HTMLButtonElement>('[aria-expanded=true]')
+                            ?.focus()
+                          follow()
+                          open(link.info)
+                        }}
+                      >
+                        {link.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <a href={'#' + section} onClick={follow}>
+                {label}
+              </a>
+            )}
+          </div>
+        )
+      })}
+    </nav>
+  )
+}
+
+export function SiteHeader({ open }: { open: OpenPreview }) {
+  const [drawer, setDrawer] = useState(false)
+  const close = () => setDrawer(false)
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1120px)')
+    desktop.addEventListener('change', close)
+    return () => desktop.removeEventListener('change', close)
+  }, [])
+  return (
+    <header className="fx-header">
+      <div className="fx-wrap flex items-center">
+        <Logo />
+        <button
+          className="fx-toggle"
+          aria-label="Open menu"
+          aria-expanded={drawer}
+          onClick={() => setDrawer(true)}
+        >
+          <Menu size={19} />
+        </button>
+        <Navigation open={open} close={close} />
+        <button className="fx-login" onClick={() => open(login)}>
+          Login
+        </button>
+        <button className="fx-button fx-primary" onClick={() => open(register)}>
+          Open Account
+        </button>
+      </div>
+      {drawer && (
+        <Modal drawer onClose={close}>
+          <h2 id="dialog-heading">Menu</h2>
+          <Navigation open={open} close={close} />
+        </Modal>
+      )}
+    </header>
+  )
+}
+
+const footerLinks: { heading: string; links: Link[] }[] = [
+  {
+    heading: 'Trading',
+    links: [
+      { label: 'Markets', section: 'markets' },
+      { label: 'Accounts', section: 'accounts' },
+      { label: 'Trading conditions', info: conditions },
+      { label: 'Platforms', section: 'platforms' },
+    ],
+  },
+  {
+    heading: 'Resources',
+    links: [
+      { label: 'IB & Partnerships', section: 'partners' },
+      { label: 'Academy', section: 'academy' },
+      { label: 'Trading tools', section: 'tools' },
+      { label: 'Market analysis', info: tools[2] },
+    ],
+  },
+  { heading: 'Company', links: previews(company) },
+]
+export function SiteFooter({ open }: { open: OpenPreview }) {
+  return (
+    <footer className="fx-footer">
+      <div className="fx-wrap">
+        <div className="fx-footer-grid">
+          <div>
+            <Logo />
+            <p>Beyond Boundaries. Beyond Expectations.</p>
+          </div>
+          {footerLinks.map(({ heading, links }) => (
+            <nav key={heading} aria-label={heading}>
+              <h2>{heading}</h2>
+              {links.map((link) =>
+                'info' in link ? (
+                  <button key={link.label} onClick={() => open(link.info)}>
+                    {link.label}
+                  </button>
+                ) : (
+                  <a key={link.label} href={'#' + link.section}>
+                    {link.label}
+                  </a>
+                ),
+              )}
+            </nav>
+          ))}
+        </div>
+        <div className="fx-risk">
+          <p>
+            Risk warning: Trading leveraged products involves a high risk of loss. This is a design
+            preview. Company details, market data and trading conditions are pending confirmation.
+          </p>
+          <p>&copy; 2026 Foxnance</p>
+        </div>
+      </div>
+    </footer>
+  )
+}

@@ -1,0 +1,256 @@
+.fx-header {
+  background: #000;
+  border-bottom: 1px solid #131313;
+  position: relative;
+  z-index: 5;
+}
+.fx-header > .fx-wrap {
+  min-height: 91px;
+  gap: clamp(15px, 1.9vw, 28px);
+}
+.fx-logo {
+  display: inline-flex;
+  width: 153px;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+}
+.fx-logo img {
+  width: 100%;
+  height: auto;
+}
+.fx-toggle,
+.fx-navigation svg {
+  display: none;
+}
+.fx-navigation {
+  display: flex;
+  gap: clamp(14px, 1.45vw, 22px);
+  margin-inline: auto;
+  font-size: 16px;
+  color: #c4c4c6;
+}
+.fx-group {
+  position: relative;
+}
+.fx-group > button,
+.fx-group > a,
+.fx-login {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  white-space: nowrap;
+  position: relative;
+}
+.fx-group > button:after,
+.fx-group > a:after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--motion);
+}
+.fx-group > :is(button, a):is(:hover, [aria-expanded='true'], :focus-visible):after {
+  transform: scaleX(1);
+}
+.fx-navigation :is(a, button):hover,
+.fx-navigation [aria-expanded='true'] {
+  color: white;
+}
+.fx-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -18px;
+  width: max-content;
+  min-width: 192px;
+  background: linear-gradient(#181819, #090909);
+  padding: 7px;
+  border: 1px solid #323235;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px #000b;
+  animation: fx-enter 0.17s ease-out;
+}
+@keyframes fx-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.fx-options a,
+.fx-options button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-size: 15px;
+  text-align: left;
+}
+.fx-options a {
+  font-weight: 600;
+  color: white;
+}
+.fx-options :is(a, button):hover {
+  background: #ffffff0c;
+}
+.fx-login {
+  font-size: 17px;
+}
+.fx-login:hover,
+.fx-footer nav :is(a, button):hover {
+  color: var(--link);
+}
+.fx-header .fx-button {
+  font-size: 18px;
+  padding-inline: 13px;
+}
+.fx-footer {
+  border-top: 1px solid #171717;
+}
+.fx-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  padding: 28px 0 29px;
+}
+.fx-footer .fx-logo {
+  width: 145px;
+}
+.fx-footer-grid p {
+  margin-top: 12px;
+  max-width: 215px;
+  font-size: 17px;
+}
+.fx-footer h2 {
+  font-size: 20px;
+  margin: 5px 0 12px;
+}
+.fx-footer nav a,
+.fx-footer nav button {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  font-size: 16px;
+  text-align: left;
+}
+.fx-risk {
+  font-size: 14px;
+  border-top: 1px solid #151515;
+  line-height: 1.5;
+  padding: 14px 0;
+}
+.fx-risk p + p {
+  margin-top: 23px;
+}
+@media (max-width: 1299px) {
+  .fx-header > .fx-wrap {
+    gap: 15px;
+    min-height: 80px;
+  }
+  .fx-header .fx-logo {
+    width: 133px;
+  }
+  .fx-navigation {
+    font-size: 15px;
+    gap: 15px;
+  }
+  .fx-header .fx-button {
+    font-size: 16px;
+    min-height: 46px;
+  }
+}
+@media (max-width: 1119px) {
+  .fx-header > .fx-wrap > .fx-navigation {
+    display: none;
+  }
+  .fx-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: #1d1d1d;
+    border: 1px solid #424242;
+    border-radius: 10px;
+  }
+  .fx-login {
+    margin-left: auto;
+  }
+  .fx-navigation {
+    display: block;
+    font-size: 17px;
+  }
+  .fx-navigation svg {
+    display: block;
+  }
+  .fx-group {
+    border-bottom: var(--stroke);
+  }
+  .fx-group > button,
+  .fx-group > a {
+    width: 100%;
+    justify-content: space-between;
+    min-height: 54px;
+  }
+  .fx-options {
+    position: static;
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    margin-bottom: 12px;
+  }
+  .fx-footer nav a,
+  .fx-footer nav button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 700px) {
+  .fx-header > .fx-wrap {
+    min-height: 70px;
+    gap: clamp(4px, 1.8vw, 12px);
+  }
+  .fx-header .fx-logo {
+    width: clamp(92px, 26vw, 133px);
+  }
+  .fx-toggle {
+    background: none;
+    border: none;
+    width: 36px;
+  }
+  .fx-login {
+    font-size: 14px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .fx-header .fx-button {
+    min-height: 44px;
+    font-size: clamp(12px, 3.25vw, 15px);
+    padding-inline: clamp(7px, 2.2vw, 12px);
+    white-space: nowrap;
+  }
+  .fx-footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 14px;
+  }
+  .fx-footer nav a,
+  .fx-footer nav button,
+  .fx-footer-grid p {
+    font-size: 15px;
+  }
+  .fx-footer .fx-logo {
+    width: min(130px, 100%);
+  }
+  .fx-footer h2 {
+    font-size: 18px;
+  }
+  .fx-risk {
+    font-size: 13px;
+  }
+}

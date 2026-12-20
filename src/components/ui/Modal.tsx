@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 
 export function Modal({
@@ -11,7 +11,8 @@ export function Modal({
   drawer?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  // Close while still attached so the browser restores focus to the trigger.
+  useLayoutEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
     const previous = document.body.style.overflow

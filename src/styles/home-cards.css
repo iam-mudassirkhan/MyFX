@@ -1,0 +1,469 @@
+.fx-content {
+  padding-top: 41px;
+  padding-bottom: 124px;
+}
+.fx-section + .fx-section,
+.fx-about {
+  margin-top: var(--section-space);
+}
+.fx-section > h2 {
+  font-size: var(--title);
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  letter-spacing: -0.013em;
+}
+.fx-section > h2:before {
+  content: '';
+  width: 5px;
+  height: 0.83em;
+  background: var(--red);
+  border-radius: 3px;
+  flex: none;
+}
+.fx-section > h2:after {
+  content: '';
+  width: 19%;
+  height: 1px;
+  background: linear-gradient(90deg, #ac0f21, transparent);
+  margin-left: auto;
+  flex: none;
+}
+.fx-sub {
+  font-size: var(--copy);
+  margin: 5px 0 17px 18px;
+  line-height: 1.3;
+}
+.fx-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+.fx-three {
+  --columns: 3;
+}
+.fx-four {
+  --columns: 4;
+}
+.fx-two {
+  --columns: 2;
+}
+.fx-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--round);
+  border: 1px solid transparent;
+  background:
+    var(--gloss) padding-box,
+    linear-gradient(165deg, #575757, #171717 22%, #1b1b1b 75%, #67202a) border-box;
+  transition:
+    transform var(--motion),
+    box-shadow var(--motion),
+    border-color var(--motion);
+}
+.fx-card:before,
+.fx-card:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+}
+.fx-card:before {
+  background:
+    linear-gradient(11deg, transparent 54%, #ffffff05 54.2%, transparent 77%),
+    radial-gradient(ellipse 68% 12% at 64% 103%, #a71d2ba3, transparent);
+}
+.fx-card:after {
+  inset: 0 5%;
+  border-top: 1px solid #ffffff30;
+  border-bottom: 1px solid #d52b3950;
+}
+.fx-card h3 {
+  font-size: var(--card-title);
+}
+.fx-card p {
+  font-size: clamp(16px, 1.25vw, 18px);
+}
+.fx-art {
+  display: block;
+  pointer-events: none;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse 60% 60% at center, black 65%, transparent 100%);
+  transition: transform 0.48s var(--ease);
+}
+.fx-market,
+.fx-account,
+.fx-platform {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.fx-market {
+  min-height: 220px;
+  padding: 54px 22px 18px;
+}
+.fx-market .fx-art {
+  position: absolute;
+  width: 54%;
+  height: auto;
+  right: 2.5%;
+  top: 12%;
+  z-index: -1;
+}
+.fx-market h3,
+.fx-market p {
+  width: 55%;
+}
+.fx-market p {
+  margin: 10px 0 14px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.fx-link {
+  color: var(--link);
+  font-size: 16px;
+  font-weight: var(--bold);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: auto;
+}
+.fx-card .fx-link:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.fx-account {
+  min-height: 325px;
+  padding: 54px 22px 9px;
+}
+.fx-account .fx-art {
+  position: absolute;
+  width: 45%;
+  top: 3%;
+  right: 3%;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, #000 15%);
+}
+.fx-account strong {
+  font-size: clamp(34px, 2.92vw, 42px);
+  margin-top: 54px;
+}
+.fx-account p {
+  font-size: 16px;
+  margin-bottom: 18px;
+}
+.fx-leverage {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 16px;
+  border-top: 1px solid #1c1c1c;
+  padding: 16px 0 3px;
+  margin-top: auto;
+}
+.fx-leverage b {
+  color: white;
+}
+.fx-account .fx-link {
+  margin-top: 4px;
+}
+.fx-compare {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 20px;
+}
+.fx-compare p {
+  font-size: 14px;
+}
+.fx-compare button {
+  white-space: nowrap;
+}
+.fx-platform {
+  min-height: 468px;
+  padding: 0 27px 24px;
+}
+.fx-platform img {
+  width: min(100%, 489px);
+  height: auto;
+  align-self: center;
+  filter: contrast(1.32) brightness(0.91);
+  mask-image:
+    linear-gradient(90deg, transparent, black 18% 82%, transparent),
+    linear-gradient(transparent, black 8% 85%, transparent);
+  mask-composite: intersect;
+}
+.fx-platform h3 {
+  font-size: clamp(26px, 2.1vw, 30px);
+}
+.fx-platform p {
+  font-size: var(--copy);
+  margin: 10px 0 16px;
+}
+.fx-platform button {
+  margin-top: auto;
+}
+.fx-feature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 0 30px;
+  min-height: 360px;
+}
+.fx-feature > div {
+  padding-block: 34px;
+}
+.fx-feature .fx-art {
+  width: 100%;
+}
+.fx-reverse .fx-art {
+  grid-area: 1/1;
+}
+.fx-feature h3 {
+  font-size: var(--title);
+  line-height: 1.11;
+}
+.fx-feature p {
+  max-width: 500px;
+  margin: 16px 0 58px;
+  font-size: var(--copy);
+  line-height: 1.45;
+}
+.fx-feature button {
+  padding-inline: 24px;
+}
+#tools .fx-market {
+  min-height: 210px;
+}
+#tools .fx-market h3 {
+  font-size: clamp(19px, 1.6vw, 23px);
+  width: 68%;
+}
+#tools .fx-art {
+  width: 41%;
+  top: 9%;
+}
+.fx-about {
+  padding: 27px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.fx-about h2 {
+  font-size: clamp(25px, 2.36vw, 34px);
+}
+.fx-about p {
+  margin-top: 8px;
+}
+.fx-about button {
+  min-width: 178px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fx-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px #a4051717;
+    border-color: #74303b;
+  }
+  .fx-card:hover .fx-art {
+    transform: scale(1.032);
+  }
+  .fx-card:hover .fx-link {
+    color: #ff8291;
+  }
+}
+@media (max-width: 1200px) {
+  .fx-market,
+  .fx-account {
+    padding-inline: 18px;
+  }
+  .fx-market {
+    min-height: 200px;
+    padding-block: 40px 10px;
+  }
+  .fx-market h3 {
+    width: 62%;
+  }
+  .fx-market .fx-art {
+    width: 49%;
+    right: 1%;
+  }
+  .fx-account {
+    min-height: 300px;
+    padding-top: 40px;
+  }
+  .fx-account .fx-art {
+    width: 41%;
+    top: 4%;
+  }
+  .fx-account h3 {
+    font-size: 20px;
+  }
+  .fx-leverage,
+  .fx-account p {
+    font-size: 15px;
+  }
+  .fx-feature p {
+    margin-bottom: 36px;
+  }
+  .fx-feature {
+    min-height: 300px;
+  }
+  .fx-platform {
+    min-height: 0;
+  }
+}
+@media (max-width: 1000px) {
+  .fx-four {
+    --columns: 2;
+  }
+  .fx-account {
+    min-height: 260px;
+    padding-top: 32px;
+  }
+  .fx-account .fx-art {
+    width: 34%;
+    max-width: 150px;
+    top: 5%;
+    right: 5%;
+  }
+  .fx-account strong {
+    margin-top: 26px;
+  }
+  .fx-account h3 {
+    font-size: 23px;
+  }
+  .fx-three {
+    --columns: 2;
+  }
+  #tools .fx-market {
+    min-height: 180px;
+  }
+  #tools .fx-market:last-child {
+    grid-column: 1/-1;
+  }
+  #tools .fx-market:last-child .fx-art {
+    width: auto;
+    height: 90%;
+    top: 4%;
+  }
+  .fx-feature {
+    padding-inline: 22px;
+  }
+  .fx-feature p {
+    margin-bottom: 26px;
+  }
+  .fx-content {
+    padding-bottom: 74px;
+  }
+}
+@media (max-width: 760px) {
+  .fx-feature,
+  .fx-about {
+    padding: 22px;
+  }
+  .fx-feature {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .fx-feature .fx-art {
+    grid-area: 1/1;
+    max-width: 420px;
+    margin: auto;
+  }
+  .fx-feature > div {
+    padding: 0;
+  }
+  .fx-about {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .fx-about button {
+    min-width: 135px;
+  }
+  .fx-section > h2:after {
+    display: none;
+  }
+  .fx-section > h2 {
+    gap: 11px;
+  }
+  .fx-sub {
+    margin-left: 0;
+  }
+  .fx-compare {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .fx-market {
+    padding: 30px 15px 10px;
+    min-height: 180px;
+  }
+  .fx-market .fx-art {
+    width: 48%;
+    top: 15%;
+  }
+  .fx-platform {
+    padding: 0 18px 20px;
+  }
+  .fx-platform h3 {
+    font-size: 23px;
+  }
+}
+@media (max-width: 640px) {
+  .fx-content {
+    padding-top: 32px;
+    padding-bottom: 58px;
+  }
+  .fx-grid {
+    --columns: 1;
+  }
+  .fx-market,
+  #tools .fx-market {
+    min-height: 175px;
+    padding: 34px 18px 8px;
+  }
+  .fx-market .fx-art,
+  #tools .fx-market .fx-art,
+  #tools .fx-market:last-child .fx-art {
+    width: 46%;
+    height: 82%;
+    top: 6%;
+    right: 1%;
+  }
+  #tools .fx-market h3 {
+    width: 57%;
+  }
+  .fx-account {
+    min-height: 240px;
+    padding: 24px 20px 10px;
+  }
+  .fx-account .fx-art {
+    width: 39%;
+  }
+  .fx-account p {
+    margin-bottom: 12px;
+  }
+  .fx-account strong {
+    margin-top: 22px;
+  }
+  .fx-leverage {
+    padding-top: 12px;
+  }
+  .fx-platform .fx-art {
+    max-width: 453px;
+  }
+  .fx-link {
+    font-size: 15px;
+  }
+  .fx-feature h3 {
+    font-size: 27px;
+  }
+}

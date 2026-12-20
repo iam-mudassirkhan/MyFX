@@ -7,6 +7,9 @@
   src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
 }
 @theme {
+  --breakpoint-fx-nav: 70rem;
+  --breakpoint-fx-tablet: 56.25rem;
+  --breakpoint-fx-phone: 40rem;
   --font-sans: Inter, Arial, sans-serif;
   --color-base: #000;
   --color-secondary: #0a0a0c;

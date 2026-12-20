@@ -1,0 +1,449 @@
+/* Public site tokens. The legacy demo retains its own selectors. */
+@import './home-cards.css';
+@import './home-nav.css';
+.fx {
+  --canvas: #000;
+  --surface: #111;
+  --text: #fff;
+  --muted: #b9b9bb;
+  --red: #ff253e;
+  --link: #ff4256;
+  --hairline: #232326;
+  --stroke: 1px solid var(--hairline);
+  --frame: 1240px;
+  --gutter: clamp(28px, 6.945vw, 100px);
+  --gap: 20px;
+  --section-space: 57px;
+  --round: 22px;
+  --control-radius: 10px;
+  --title: clamp(32px, 2.78vw, 40px);
+  --copy: clamp(16px, 1.39vw, 20px);
+  --display: clamp(40px, 4.45vw, 64px);
+  --card-title: clamp(21px, 1.67vw, 24px);
+  --bold: 700;
+  --motion: 220ms cubic-bezier(0.22, 0.75, 0.28, 1);
+  --gloss: linear-gradient(172deg, #101010 0%, #060606 22%, #000 44%, #000 82%, #0d0708 100%);
+  --button-red: linear-gradient(180deg, #ce2039, #aa0b22);
+  color: var(--text);
+  background: var(--canvas);
+  font-family: Arial, var(--font-sans);
+  line-height: 1.4;
+}
+.fx-wrap {
+  width: min(var(--frame), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+.fx h1,
+.fx h2,
+.fx h3,
+.fx strong,
+.fx b {
+  font-weight: var(--bold);
+  line-height: 1.16;
+}
+.fx p {
+  color: var(--muted);
+}
+.fx-red {
+  color: var(--red);
+}
+.fx a,
+.fx button {
+  transition:
+    color var(--motion),
+    background-color var(--motion),
+    border-color var(--motion),
+    box-shadow var(--motion),
+    transform var(--motion);
+}
+.fx :focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+.fx-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 52px;
+  padding: 10px 20px;
+  border-radius: var(--control-radius);
+  border: 1px solid #414144;
+  background: #080808;
+  color: white;
+  font-weight: var(--bold);
+  font-size: var(--copy);
+  line-height: 1.2;
+  text-align: center;
+}
+.fx-primary {
+  background: var(--button-red);
+  border-color: #e33750;
+  box-shadow: inset 0 1px 0 #ffffff2e;
+}
+.fx-secondary {
+  background: linear-gradient(#303030, #1b1b1b);
+  border-color: #535353;
+}
+.fx-outline {
+  color: var(--link);
+  border-color: #c31b31;
+  background: #050505;
+}
+.fx-dark {
+  border-color: #323232;
+  background: linear-gradient(#0e0e0e, #040404);
+}
+.fx-button:active {
+  transform: translateY(1px);
+}
+.fx-button:focus-visible,
+.fx-card:focus-within {
+  border-color: #ff6576;
+}
+@media (hover: hover) {
+  .fx-button:hover {
+    transform: translateY(-2px);
+    border-color: #aaa;
+    box-shadow:
+      0 6px 15px #0006,
+      inset 0 1px 0 #ffffff38;
+  }
+  .fx-primary:hover,
+  .fx-outline:hover {
+    border-color: #ff5368;
+    box-shadow:
+      0 5px 19px #c8142e36,
+      inset 0 1px 0 #ffffff45;
+  }
+  .fx-outline:hover {
+    background: #1b0609;
+    color: #ff7282;
+  }
+}
+.fx-hero {
+  background: var(--surface);
+  overflow: hidden;
+}
+.fx-hero > .fx-wrap {
+  min-height: clamp(390px, 34.445vw, 496px);
+  display: grid;
+  grid-template-columns: 55.5% 44.5%;
+  align-items: center;
+}
+.fx-intro {
+  position: relative;
+  z-index: 1;
+  padding-block: 42px;
+  pointer-events: none;
+}
+.fx-intro > * {
+  pointer-events: auto;
+  width: fit-content;
+  max-width: 100%;
+}
+.fx-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-transform: uppercase;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--bold);
+  color: #ccc;
+}
+.fx-kicker:before {
+  content: '';
+  width: 26px;
+  height: 3px;
+  background: var(--red);
+}
+.fx-hero h1 {
+  font-size: var(--display);
+  line-height: 1.08;
+  margin: 32px 0 26px;
+  letter-spacing: -0.013em;
+}
+.fx-hero h1 span {
+  color: #ed1f37;
+}
+.fx-hero p {
+  font-size: clamp(18px, 1.6vw, 23px);
+}
+.fx-actions {
+  margin-top: 44px;
+  gap: 16px;
+}
+.fx-scene {
+  position: relative;
+  width: calc(100% + var(--gutter) + 32px);
+  margin-left: -32px;
+  margin-top: 24px;
+  aspect-ratio: 464/278;
+  overflow: hidden;
+  background: #111;
+}
+.fx-scene img,
+.fx-scene video {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+.fx-scene video {
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+.fx-scene:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #111, transparent 12%), linear-gradient(#111, transparent 16%);
+}
+.fx-motion {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 44px;
+  height: 44px;
+  background: #0009;
+  border: 1px solid #fff5;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+@media (hover: hover) {
+  .fx-motion {
+    opacity: 0;
+    transition: opacity var(--motion);
+  }
+  .fx-scene:hover .fx-motion,
+  .fx-motion:focus-visible,
+  .fx-motion[aria-label='Play animation'] {
+    opacity: 1;
+  }
+}
+.fx-prices {
+  border-top: var(--stroke);
+  font-variant-numeric: tabular-nums;
+}
+.fx-prices ul {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  min-height: 82px;
+  align-items: center;
+  gap: 20px;
+}
+.fx-prices li {
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.fx-prices li > span {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 8px;
+  color: #e2e2e4;
+}
+.fx-prices strong {
+  font-size: var(--copy);
+}
+.fx-prices small {
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: clamp(6px, 1.3vw, 19px);
+}
+.fx-prices .fx-down {
+  color: var(--link);
+}
+.fx-prices p {
+  padding-top: 12px;
+  border-top: 1px solid #161616;
+  text-align: right;
+  padding-right: 5%;
+  font-size: 14px;
+}
+.fx dialog::backdrop {
+  background: #000c;
+  backdrop-filter: none;
+}
+.fx dialog {
+  color: white;
+  font-family: var(--font-sans);
+}
+.fx dialog .close {
+  width: 44px;
+  height: 44px;
+  top: 10px;
+  right: 10px;
+}
+.fx dialog .fx-button {
+  margin-top: 24px;
+  font-size: 16px;
+  min-height: 44px;
+}
+.fx-list {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.fx-list li {
+  background: #ffffff08;
+  border: var(--stroke);
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+.fx-table {
+  width: 100%;
+  margin-top: 20px;
+  font-size: clamp(12px, 3.2vw, 15px);
+  font-variant-numeric: tabular-nums;
+}
+.fx-table th,
+.fx-table td {
+  padding: 12px 0;
+  border-top: 1px solid #333;
+  text-align: left;
+}
+.fx-table :last-child:is(td, th) {
+  text-align: right;
+}
+@media (max-width: 1200px) {
+  .fx {
+    --gutter: 4.4vw;
+    --gap: 16px;
+    --round: 18px;
+  }
+  .fx-hero > .fx-wrap {
+    grid-template-columns: 54% 46%;
+  }
+  .fx-hero h1 {
+    font-size: 4.58vw;
+    margin: 24px 0 20px;
+  }
+  .fx-actions {
+    margin-top: 32px;
+  }
+  .fx-prices ul {
+    gap: 8px;
+  }
+  .fx-prices small {
+    margin-left: 7px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .fx {
+    --title: 30px;
+    --section-space: 48px;
+    --gap: 14px;
+  }
+  .fx-hero > .fx-wrap {
+    min-height: 330px;
+  }
+  .fx-button {
+    min-height: 46px;
+    padding: 10px 15px;
+  }
+  .fx-kicker {
+    font-size: 12px;
+  }
+  .fx-hero p {
+    max-width: 94%;
+    font-size: 16px;
+  }
+  .fx-actions {
+    gap: 10px;
+    margin-top: 25px;
+  }
+  .fx-scene {
+    margin-top: 0;
+  }
+  .fx-prices ul {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 18px 0;
+    gap: 18px;
+  }
+  .fx-prices li > span {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+  .fx-prices p {
+    padding: 9px 0 0;
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  .fx {
+    --gutter: 5.2vw;
+    --section-space: 40px;
+    --title: clamp(25px, 6.5vw, 30px);
+    --round: 16px;
+  }
+  .fx-hero > .fx-wrap {
+    display: block;
+  }
+  .fx-intro {
+    padding: 44px 0 18px;
+  }
+  .fx-hero h1 {
+    font-size: clamp(30px, 9.05vw, 55px);
+    margin: 20px 0 18px;
+    letter-spacing: -0.028em;
+  }
+  .fx-kicker {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    gap: 9px;
+  }
+  .fx-kicker:before {
+    width: 20px;
+    height: 2px;
+  }
+  .fx-hero p {
+    font-size: clamp(14px, 3.85vw, 18px);
+    max-width: 100%;
+  }
+  .fx-actions {
+    margin-top: 26px;
+    gap: 12px;
+  }
+  .fx-actions .fx-button {
+    font-size: clamp(14px, 3.7vw, 17px);
+    padding-inline: clamp(10px, 3.5vw, 20px);
+  }
+  .fx-scene {
+    width: 100vw;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .fx-scene:after {
+    background: linear-gradient(#111, transparent 15%);
+  }
+  .fx-prices ul {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px 10px;
+  }
+  .fx-prices small {
+    font-size: 11px;
+  }
+  .fx-prices strong {
+    font-size: clamp(14px, 4vw, 17px);
+  }
+  .fx-prices p {
+    text-align: left;
+  }
+  .fx dialog h2 {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx button,
+  .fx .fx-card,
+  .fx .fx-art {
+    transform: none !important;
+  }
+}
