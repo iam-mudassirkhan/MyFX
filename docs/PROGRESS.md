@@ -1,6 +1,6 @@
 # Foxnance progress
 
-Current scope is Phase 2.1, Forex only. The homepage and Forex page are complete for local review.
+Current scope is Phase 2.2, Precious Metals only. No later market pages are authorized.
 
 ## Phase 1 | Foxnance homepage
 
@@ -57,3 +57,11 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 - Added semantic instrument rows, 35 deterministic illustrative SVG candles, route metadata and a Vercel rewrite for future hosting. No live services or other inner pages. No push or deployment.
 - Lint, typecheck, build, test:home and test:forex passed. Chrome 159 tested Forex widths 320, 375, 390, 768, 1024, 1440 and 1920. Verified direct entry and refresh without fox media requests, keyboard and touch navigation, history, logo, card, footer, account CTA, chart and artwork. No overflow, unexpected console errors or axe violations. Inspected screenshots under .tools/qa. The existing homepage passed 13 widths including playback, reduced motion and fallback.
 - Browser checks used local Chrome with mobile emulation. Physical devices, other browser engines and hosted routing remain unverified. Staging stays noindex.
+
+## 2026-12-20 | Phase 2.2 | Precious Metals complete for local review
+
+- Connected /markets/precious-metals to the Markets dropdown and homepage card. Reused the shared header, footer, navigation, headings, buttons, InstrumentHero, InstrumentOverviewTable and CandlestickChart through InstrumentPageLayout. The CTA opens /#accounts. XAU/USD and XAG/USD are the only rows. The illustrative XAU/USD chart follows the same 35-candle pattern as the Forex reference.
+- The supplied PNG and ZIP copy of page 04 match at 1440 × 1750. No standalone silver-bar master was included. Prepared public/foxnance/precious-metals-hero.webp locally from a 586 × 370 crop at x754, y105. The lossless 72,886-byte WebP retains the approved texture without resizing, sharpening or generation. The artwork in the 1440px Chrome capture matched the source region pixel for pixel. High-density detail is limited to that source. Use scripts/prepare-media.cjs for private media restoration.
+- Desktop chart spacing accounts for the two-row table. Branding and footer spacing follow the current shared site. Inspected desktop, tablet and phone screenshots in .tools/qa. No other market pages or services were added.
+- ESLint, TypeScript, production build, test:home, test:forex and test:metals passed. Chrome 159 tested both instrument pages at 320, 375, 390, 768, 1024, 1440 and 1920 px. Verified direct loads, refresh, back/forward, desktop keyboard and touch menus, active states, cards, links, table content, chart, metadata, and no homepage video requests. No overflow, unexpected console errors or axe violations. Homepage playback, reduced motion and media failure checks passed across the regression suite.
+- No blocking issues for local review. Physical devices, non-Chromium engines and hosted routes remain unverified. No push or deployment.

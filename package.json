@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "test:home": "node tests/homepage.mjs",
     "test:forex": "node tests/forex.mjs",
+    "test:metals": "node tests/precious-metals.mjs",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint src vite.config.ts",
     "preview": "vite preview"
