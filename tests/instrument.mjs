@@ -17,6 +17,9 @@ export async function testInstrument({
   meta,
   artwork,
   alternate,
+  title,
+  mobileWidths = [320, 375, 390],
+  desktopWidths = [1920, 1024, 768, 1440],
 }) {
   const home = 'http://127.0.0.1:' + port + '/'
   const instrument = home + 'markets/' + slug
@@ -35,6 +38,9 @@ export async function testInstrument({
     p.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(msg.text())
     })
+    p.on('response', (response) => {
+      if (response.status() >= 400) errors.push([response.url(), response.status()])
+    })
     const requests = []
     p.on('request', (req) => requests.push(req.url()))
     await p.goto(instrument)
@@ -47,7 +53,8 @@ export async function testInstrument({
       requests.filter((url) => url.includes('fox-hero')),
       [],
     )
-    assert((await p.title()).startsWith(name + ' |'))
+    if (title) assert.equal(await p.title(), title)
+    else assert((await p.title()).startsWith(name + ' |'))
     assert.equal(await p.locator('h1').innerText(), name + '\nTrade globally.')
     assert.equal(await p.locator('.instrument-hero p').innerText(), description)
     assert.equal(
@@ -82,7 +89,7 @@ export async function testInstrument({
     const scan = await new AxeBuilder({ page: p }).analyze()
     for (const v of scan.violations)
       errors.push([v.id, v.nodes.map((n) => n.target), v.nodes[0].failureSummary])
-    for (const width of mobile ? [320, 375, 390] : [1920, 1024, 768, 1440]) {
+    for (const width of mobile ? mobileWidths : desktopWidths) {
       await p.setViewportSize({ width, height: mobile ? 844 : 900 })
       const problems = await p.evaluate(() => {
         const img = document.querySelector('.instrument-hero img')
@@ -99,6 +106,23 @@ export async function testInstrument({
       console.log(name, 'layout', width, problems)
       assert.deepEqual(problems, [])
       await p.screenshot({ path: out + '/' + slug + '-' + width + '.png', fullPage: true })
+    }
+    if (mobile) {
+      await p.setViewportSize({ width: 320, height: 700 })
+      const headerFits = await p.locator('header .fx-wrap').evaluate((header) => {
+        // Exercise enlarged text independently of the viewport and the user's browser defaults.
+        const buttons = header.querySelectorAll('button:not(.fx-toggle)')
+        for (const button of buttons) {
+          button.style.fontSize = parseFloat(getComputedStyle(button).fontSize) * 1.25 + 'px'
+        }
+        const menu = header.querySelector('.fx-toggle').getBoundingClientRect()
+        const fits =
+          header.scrollWidth <= header.clientWidth + 1 && menu.width >= 44 && menu.height >= 44
+        for (const button of buttons) button.style.removeProperty('font-size')
+        return fits
+      })
+      assert(headerFits, 'Mobile controls must fit with 125% text')
+      await p.setViewportSize({ width: 390, height: 844 })
     }
     await p.evaluate(() => {
       window.instrumentNavigationCheck = true
@@ -126,9 +150,9 @@ export async function testInstrument({
     await p.goBack()
     await checkRoute(instrument)
     await menu()
-    await p.getByRole('button', { name: 'Indices', exact: true }).click()
+    await p.getByRole('button', { name: 'Commodities', exact: true }).click()
     await p.locator('dialog[open] h2').waitFor()
-    assert.equal(await p.locator('dialog h2').textContent(), 'Indices')
+    assert.equal(await p.locator('dialog h2').textContent(), 'Commodities')
     await p.keyboard.press('Escape')
     await checkRoute(instrument)
     await p.locator('footer a[href="/#platforms"]').click()
