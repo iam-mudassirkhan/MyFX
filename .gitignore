@@ -7,6 +7,7 @@ node_modules/
 !/public/foxnance/shares-cfds-hero.webp
 !/public/foxnance/crypto-cfds-hero.webp
 !/public/foxnance/accounts-hero.webp
+!/public/foxnance/home-v2/
 .env
 .env.*
 !.env.example
