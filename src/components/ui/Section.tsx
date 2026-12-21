@@ -8,13 +8,13 @@ export function Section({
 }: {
   id: string
   title: string
-  subtitle: string
+  subtitle?: string
   children: ReactNode
 }) {
   return (
     <section className="fx-section" id={id} aria-labelledby={id + '-title'}>
       <h2 id={id + '-title'}>{title}</h2>
-      <p className="fx-sub">{subtitle}</p>
+      {subtitle && <p className="fx-sub">{subtitle}</p>}
       {children}
     </section>
   )

@@ -1,5 +1,5 @@
 import { SiteLink } from '../ui/SiteLink'
-import { usePagePath } from '../../routing'
+import { partnershipsPath, usePagePath } from '../../routing'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ChevronDown } from 'lucide-react'
 import { Modal } from '../ui/Modal'
@@ -12,18 +12,19 @@ import {
   tools,
   login,
   register,
+  partnership,
   type OpenPreview,
   type Preview,
 } from '../../data/homepage'
 
 type Link = { label: string; section: string } | { label: string; info: Preview }
-type Group = { label: string; section: string; links?: { label: string; info: Preview }[] }
+type Group = { label: string; section: string; path?: string; links?: { label: string; info: Preview }[] }
 const previews = (entries: Preview[]) => entries.map((info) => ({ label: info.title, info }))
 const groups: Group[] = [
   { label: 'Markets', section: 'markets', links: previews(categories) },
   { label: 'Accounts', section: 'accounts', links: previews([comparison, conditions]) },
   { label: 'Platforms', section: 'platforms', links: previews(platforms) },
-  { label: 'IB & Partnerships', section: 'partners' },
+  { label: 'IB & Partnerships', section: 'partners', path: partnershipsPath },
   { label: 'Academy', section: 'academy' },
   { label: 'Tools', section: 'tools', links: previews(tools) },
   { label: 'Company', section: 'about', links: previews(company) },
@@ -72,7 +73,7 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
         }
       }}
     >
-      {groups.map(({ label, section, links }) => {
+      {groups.map(({ label, section, links, path: destination }) => {
         const active = expanded === section
         return (
           <div
@@ -157,7 +158,11 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
                 )}
               </>
             ) : (
-              <SiteLink href={'/#' + section} onClick={follow}>
+              <SiteLink
+                href={destination || '/#' + section}
+                aria-current={destination === path ? 'page' : undefined}
+                onClick={follow}
+              >
                 {label}
               </SiteLink>
             )}
@@ -219,7 +224,7 @@ const footerLinks: { heading: string; links: Link[] }[] = [
   {
     heading: 'Resources',
     links: [
-      { label: 'IB & Partnerships', section: 'partners' },
+      { label: 'IB & Partnerships', info: partnership },
       { label: 'Academy', section: 'academy' },
       { label: 'Trading tools', section: 'tools' },
       { label: 'Market analysis', info: tools[2] },

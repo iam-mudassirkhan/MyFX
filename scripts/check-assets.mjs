@@ -18,6 +18,7 @@ const images = [
   'insights',
   'metals',
   'mt5-desktop',
+  'partnership-marketing',
   'precious-metals-hero',
   'prime',
   'raw',

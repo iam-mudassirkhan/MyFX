@@ -1,0 +1,201 @@
+.partnership-page {
+  --section-space: clamp(44px, 4.4vw, 64px);
+  padding-bottom: clamp(36px, 2.3vw, 44px);
+}
+.fx-group > a[aria-current='page'] {
+  color: white;
+  font-weight: var(--bold);
+}
+
+.partnership-page .instrument-hero {
+  grid-template-columns: minmax(0, 1fr) 47.26%;
+  background: radial-gradient(ellipse 29% 48% at 75% 58%, #170d11, transparent 90%);
+}
+@media (min-width: 1001px) {
+  .partnership-page .instrument-hero {
+    padding-block: 34px 46px;
+  }
+}
+.partnership-page .instrument-hero h1 {
+  font-size: clamp(38px, 4.3vw, 62px);
+}
+.partnership-page .instrument-hero p {
+  text-wrap: wrap;
+  max-width: 590px;
+}
+.partnership-page .instrument-hero img {
+  width: auto;
+  max-width: 100%;
+  height: clamp(280px, 25vw, 360px);
+  justify-self: center;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(90deg, transparent, #000 8% 92%, transparent),
+    linear-gradient(180deg, transparent, #000 3% 96%, transparent);
+  mask-composite: intersect;
+}
+.partnership-page .fx-section > h2 {
+  gap: 13px;
+  letter-spacing: normal;
+}
+.partnership-page #choose-partnership > h2 {
+  margin-bottom: clamp(20px, 2.1vw, 30px);
+}
+.partnership-page .fx-sub {
+  font-size: clamp(16px, 1.32vw, 19px);
+  margin-bottom: 12px;
+}
+.partnership-page .partnership-card,
+.partnership-page .partnership-resource {
+  min-width: 0;
+}
+.partnership-card {
+  display: flex;
+  flex-direction: column;
+}
+.partnership-card-art {
+  height: clamp(132px, 11.6vw, 166px);
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse 42% 95% at 50% 95%, #29111670, transparent 80%);
+}
+.partnership-card-art img {
+  width: clamp(125px, 11vw, 158px);
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(180deg, #000 78%, transparent);
+}
+.partnership-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 10px clamp(18px, 1.7vw, 25px) 4px;
+}
+.partnership-card h3 {
+  font-size: clamp(23px, 2.1vw, 30px);
+}
+.partnership-card p,
+.partnership-resource p {
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.4;
+}
+.partnership-card p {
+  margin-top: 10px;
+  max-width: 520px;
+}
+.partnership-learn {
+  min-height: 44px;
+  color: var(--link);
+  font-size: 18px;
+  font-weight: var(--bold);
+  margin-top: auto;
+  text-align: left;
+}
+.partnership-learn:hover {
+  color: #ff8290;
+}
+.partnership-resource {
+  padding: clamp(16px, 1.5vw, 22px);
+  min-height: 210px;
+}
+.partnership-resource-top {
+  height: 88px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.partnership-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border: 1px solid #ffffff65;
+  border-radius: 15px;
+  background: var(--glass-surface);
+  box-shadow: inset 0 1px 3px #ffffff55, 0 4px 10px #0009;
+  color: white;
+  font-size: 28px;
+  font-weight: var(--bold);
+}
+.partnership-resource-top img {
+  width: min(52%, 160px);
+  height: 84px;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+.partnership-resource-top img.partnership-resource-fox {
+  width: 70px;
+  object-fit: cover;
+  object-position: center top;
+  mask-image: linear-gradient(180deg, #000 76%, transparent);
+}
+.partnership-resource-top img:not(.partnership-resource-fox) {
+  mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent),
+    linear-gradient(180deg, transparent, #000 8% 90%, transparent);
+  mask-composite: intersect;
+}
+.partnership-resource h3 {
+  font-size: clamp(21px, 1.67vw, 24px);
+  margin-bottom: 6px;
+}
+.partnership-banner {
+  margin-top: clamp(30px, 3.2vw, 46px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px clamp(18px, 1.7vw, 25px);
+}
+.partnership-banner h2 {
+  font-size: clamp(22px, 1.95vw, 28px);
+}
+.partnership-banner .fx-button {
+  color: var(--link);
+  border-color: #b83346;
+  border-radius: 13px;
+  flex: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fx .partnership-page .fx-card[data-tilting] {
+    transform: perspective(1200px) translateY(-4px) scale(1.01)
+      rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+  }
+  .fx .partnership-page .partnership-banner[data-tilting] {
+    transform: perspective(1400px) translateY(-2px)
+      rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+  }
+}
+@media (max-width: 900px) {
+  .partnership-page .fx-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .partnership-page .instrument-hero h1 {
+    font-size: clamp(34px, 9vw, 52px);
+  }
+  .partnership-page .instrument-hero img {
+    height: clamp(210px, 64vw, 290px);
+  }
+  .partnership-page .instrument-hero {
+    background: radial-gradient(ellipse 40% 28% at 50% 82%, #170d11, transparent 90%);
+  }
+  .partnership-page :is(.fx-two, .fx-three) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .partnership-resource {
+    min-height: 0;
+  }
+  .partnership-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

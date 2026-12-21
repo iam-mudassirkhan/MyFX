@@ -1,4 +1,4 @@
-import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, compareAccountsPath, tradingConditionsPath, metatrader5Path } from '../routing'
+import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, compareAccountsPath, tradingConditionsPath, metatrader5Path, partnershipsPath } from '../routing'
 import type { MarketId } from '../types/markets'
 import { eligibility } from './tradingAccounts'
 import { webTrader } from './webTrader'
@@ -156,6 +156,7 @@ export const heroMedia = {
 }
 
 export const partnership = {
+  path: partnershipsPath,
   title: 'IB & Partnerships',
   media: {
     src: '/foxnance/home-v2/partnership.webp',

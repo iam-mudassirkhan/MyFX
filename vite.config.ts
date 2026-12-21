@@ -9,12 +9,14 @@ export default defineConfig({
     react(),
     tailwindcss(),
     {
-      name: 'webtrader-static-entry',
+      name: 'public-route-entries',
       apply: 'build',
       async closeBundle() {
-        const directory = resolve('dist/platforms/webtrader')
-        await mkdir(directory, { recursive: true })
-        await copyFile(resolve('dist/index.html'), resolve(directory, 'index.html'))
+        for (const route of ['platforms/webtrader', 'ib-partnerships']) {
+          const directory = resolve('dist', route)
+          await mkdir(directory, { recursive: true })
+          await copyFile(resolve('dist/index.html'), resolve(directory, 'index.html'))
+        }
       },
     },
     {

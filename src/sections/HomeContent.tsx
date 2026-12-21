@@ -82,7 +82,7 @@ function Spotlight({
   entry,
   open,
   reverse = false,
-}: Props & { entry: typeof partnership; reverse?: boolean }) {
+}: Props & { entry: typeof partnership | typeof academy; reverse?: boolean }) {
   return (
     <article className={'fx-card fx-feature' + (reverse ? ' fx-reverse' : '')}>
       <div>
@@ -92,9 +92,15 @@ function Spotlight({
           <span className="fx-red">{entry.lines[1]}</span>
         </h3>
         <p>{entry.description}</p>
-        <button className="fx-button fx-outline" onClick={() => open(entry)}>
-          {entry.cta}
-        </button>
+        {'path' in entry ? (
+          <SiteLink className="fx-button fx-outline" href={entry.path}>
+            {entry.cta}
+          </SiteLink>
+        ) : (
+          <button className="fx-button fx-outline" onClick={() => open(entry)}>
+            {entry.cta}
+          </button>
+        )}
       </div>
       <div className="fx-portrait" aria-hidden="true">
         <img

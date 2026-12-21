@@ -12,6 +12,8 @@ interface Props {
   actionLabel?: string
   artworkWidth?: number
   artworkHeight?: number
+  artworkSrcSet?: string
+  artworkSizes?: string
 }
 
 export function InstrumentHero({
@@ -26,6 +28,8 @@ export function InstrumentHero({
   actionLabel = 'Explore accounts',
   artworkWidth = 586,
   artworkHeight = 370,
+  artworkSrcSet,
+  artworkSizes,
 }: Props) {
   return (
     <section className="instrument-hero" aria-labelledby="instrument-title">
@@ -51,6 +55,8 @@ export function InstrumentHero({
       </div>
       <img
         src={artwork}
+        srcSet={artworkSrcSet}
+        sizes={artworkSizes}
         alt={alt}
         width={artworkWidth}
         height={artworkHeight}
