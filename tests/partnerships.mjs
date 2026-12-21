@@ -20,6 +20,9 @@ try {
   const media = await fetch(base + '/foxnance/partnership-marketing.webp')
   assert.equal(media.status, 200)
   assert.match(media.headers.get('content-type') || '', /^image\/webp/)
+  const rings = await fetch(base + '/foxnance/partnership-rings.webp')
+  assert.equal(rings.status, 200)
+  assert.match(rings.headers.get('content-type') || '', /^image\/webp/)
 
   for (const [engine, options] of [[chromium, { channel: 'chrome' }], [chromium, { channel: 'msedge' }], [firefox, {}], [webkit, {}]]) {
     const browser = await engine.launch(options)
@@ -51,6 +54,7 @@ try {
       assert.deepEqual(videoRequests, [])
       assert.equal(await page.locator('.partnership-card').count(), 2)
       assert.equal(await page.locator('.partnership-resource').count(), 3)
+      assert.equal(await page.locator('.partnership-resource-rings').count(), 1)
 
       for (const name of ['Introducing Brokers', 'Affiliate Partners']) {
         const learn = page.getByRole('button', { name: 'Learn more about ' + name })

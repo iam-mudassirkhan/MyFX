@@ -190,6 +190,8 @@ The headline now rotates automatically every five seconds without a play or paus
 - Three cold Chrome runs with 150 ms latency and 200 KiB/s download throttling measured median local LCP of 1,016 ms at 1440px and 1,000 ms at 390px. CLS was 0 in these runs. Field INP and hosted performance remain unmeasured.
 - Local screenshots are in `.tools/qa/ib-partnerships-*.png`. The approved ring artwork was replaced with the requested Fox. The site keeps its shared logo, navigation and footer styling. No push, deployment or live verification was performed.
 
+- Follow-up for the referral card only. Restored the approved interconnected rings using a lossless 340 × 290 crop of the page 14 reference. The 72,948-byte WebP is validated by the production build. Lint, typecheck, build and the Chrome, Edge, Firefox and WebKit partnership tests passed. The hero and partnership cards retain the Fox.
+
 ## Phase 2.11 | Foxnance Academy
 
 - **Complete for local review.** `/academy` is linked from the shared header, homepage Academy card and footer. The homepage card keeps its Fox artwork and glass presentation. The static route entry supports direct access and refresh.

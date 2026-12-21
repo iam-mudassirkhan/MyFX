@@ -7,6 +7,27 @@
   font-size: clamp(16px, 1.32vw, 19px);
   margin-bottom: 24px;
 }
+.fx .conditions-page .conditions-glass {
+  --glass-panel-surface: var(--glass-surface);
+  --account-panel-reflection: radial-gradient(ellipse 75% 16% at 65% 103%, #c726406e, transparent);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fx .conditions-page .conditions-glass[data-tilting] {
+    transform: perspective(1100px) translateY(-3px)
+      rotateX(calc(var(--card-tilt-x, 0deg) * 0.45))
+      rotateY(calc(var(--card-tilt-y, 0deg) * 0.45));
+    transition:
+      transform 110ms ease-out,
+      box-shadow 300ms ease,
+      border-color 300ms ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx .conditions-page .conditions-glass {
+    transform: none !important;
+    transition: none;
+  }
+}
 .conditions-table {
   padding: 0 14px 6px;
 }

@@ -42,7 +42,7 @@ export const partnershipResources = [
     badge: 'IB',
     name: 'Referral program',
     description: 'Referral link and partner management.',
-    artwork: 'fox',
+    artwork: 'rings',
   },
   {
     id: 'marketing',
@@ -64,4 +64,10 @@ export const marketingArtwork = {
   src: '/foxnance/partnership-marketing.webp',
   width: 160,
   height: 92,
+} as const
+
+export const referralArtwork = {
+  src: '/foxnance/partnership-rings.webp',
+  width: 340,
+  height: 290,
 } as const

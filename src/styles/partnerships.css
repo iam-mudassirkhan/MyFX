@@ -117,13 +117,11 @@
   object-fit: contain;
   mix-blend-mode: screen;
 }
-.partnership-resource-top img.partnership-resource-fox {
-  width: 70px;
-  object-fit: cover;
-  object-position: center top;
-  mask-image: linear-gradient(180deg, #000 76%, transparent);
+.partnership-resource-top img.partnership-resource-rings {
+  width: min(48%, 112px);
+  object-fit: contain;
 }
-.partnership-resource-top img:not(.partnership-resource-fox) {
+.partnership-resource-top img:is(.partnership-resource-rings, .partnership-resource-marketing) {
   mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent),
     linear-gradient(180deg, transparent, #000 8% 90%, transparent);
   mask-composite: intersect;

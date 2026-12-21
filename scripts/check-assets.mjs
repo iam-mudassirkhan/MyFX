@@ -23,6 +23,7 @@ const images = [
   'metals',
   'mt5-desktop',
   'partnership-marketing',
+  'partnership-rings',
   'precious-metals-hero',
   'prime',
   'raw',
