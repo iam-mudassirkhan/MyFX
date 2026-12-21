@@ -111,20 +111,6 @@
   justify-content: space-between;
   gap: 8px;
 }
-.partnership-badge {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 56px;
-  height: 56px;
-  border: 1px solid #ffffff65;
-  border-radius: 15px;
-  background: var(--glass-surface);
-  box-shadow: inset 0 1px 3px #ffffff55, 0 4px 10px #0009;
-  color: white;
-  font-size: 28px;
-  font-weight: var(--bold);
-}
 .partnership-resource-top img {
   width: min(52%, 160px);
   height: 84px;

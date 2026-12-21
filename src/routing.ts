@@ -12,6 +12,7 @@ export const tradingConditionsPath = '/accounts/trading-conditions'
 export const metatrader5Path = '/platforms/metatrader-5'
 export const webTraderPath = '/platforms/webtrader'
 export const partnershipsPath = '/ib-partnerships'
+export const academyPath = '/academy'
 const routeChange = 'foxnance:navigate'
 
 function subscribe(notify: () => void) {

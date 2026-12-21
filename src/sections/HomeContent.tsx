@@ -13,7 +13,7 @@ import {
   type OpenPreview,
 } from '../data/homepage'
 import { AccountCard } from '../components/accounts/AccountCard'
-import { compareAccountsPath } from '../routing'
+import { academyPath, compareAccountsPath } from '../routing'
 import { useCardTilt } from '../hooks/useCardTilt'
 
 type Props = { open: OpenPreview }
@@ -80,9 +80,9 @@ function TradingPlatformCard({ platform, open }: Props & { platform: (typeof pla
 
 function Spotlight({
   entry,
-  open,
   reverse = false,
-}: Props & { entry: typeof partnership | typeof academy; reverse?: boolean }) {
+}: { entry: typeof partnership | typeof academy; reverse?: boolean }) {
+  const isAcademy = entry.path === academyPath
   return (
     <article className={'fx-card fx-feature' + (reverse ? ' fx-reverse' : '')}>
       <div>
@@ -92,14 +92,14 @@ function Spotlight({
           <span className="fx-red">{entry.lines[1]}</span>
         </h3>
         <p>{entry.description}</p>
-        {'path' in entry ? (
+        {isAcademy ? (
+          <SiteLink className="fx-feature-destination" href={entry.path}>
+            <span className="fx-button fx-outline">{entry.cta}</span>
+          </SiteLink>
+        ) : (
           <SiteLink className="fx-button fx-outline" href={entry.path}>
             {entry.cta}
           </SiteLink>
-        ) : (
-          <button className="fx-button fx-outline" onClick={() => open(entry)}>
-            {entry.cta}
-          </button>
         )}
       </div>
       <div className="fx-portrait" aria-hidden="true">
@@ -162,14 +162,14 @@ export function HomeContent({ open }: Props) {
         title={partnership.title}
         subtitle="Build your business with Foxnance."
       >
-        <Spotlight entry={partnership} open={open} />
+        <Spotlight entry={partnership} />
       </Section>
       <Section
         id="academy"
         title={academy.title}
         subtitle="Discover educational resources for every stage of your trading journey."
       >
-        <Spotlight entry={academy} open={open} reverse />
+        <Spotlight entry={academy} reverse />
       </Section>
       <Section
         id="tools"

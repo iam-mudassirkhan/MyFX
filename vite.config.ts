@@ -12,7 +12,7 @@ export default defineConfig({
       name: 'public-route-entries',
       apply: 'build',
       async closeBundle() {
-        for (const route of ['platforms/webtrader', 'ib-partnerships']) {
+        for (const route of ['platforms/webtrader', 'ib-partnerships', 'academy']) {
           const directory = resolve('dist', route)
           await mkdir(directory, { recursive: true })
           await copyFile(resolve('dist/index.html'), resolve(directory, 'index.html'))

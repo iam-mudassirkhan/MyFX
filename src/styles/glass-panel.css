@@ -1,4 +1,19 @@
 /* Wide glass surfaces share the public site's material tokens. */
+.metallic-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border: 1px solid #ffffff65;
+  border-radius: 15px;
+  background: var(--glass-surface);
+  box-shadow: inset 0 1px 3px #ffffff55, 0 4px 10px #0009;
+  color: white;
+  font-size: 28px;
+  font-weight: var(--bold);
+}
+
 .fx .glass-panel {
   position: relative;
   isolation: isolate;

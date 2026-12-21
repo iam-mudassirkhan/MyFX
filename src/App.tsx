@@ -10,7 +10,8 @@ import { CryptoCfdsPage } from './pages/CryptoCfdsPage'
 import { WebTraderPage } from './pages/WebTraderPage'
 import { MetaTrader5Page } from './pages/MetaTrader5Page'
 import { IBPartnershipsPage } from './pages/IBPartnershipsPage'
-import { webTraderPath, partnershipsPath } from './routing'
+import { AcademyPage } from './pages/AcademyPage'
+import { webTraderPath, partnershipsPath, academyPath } from './routing'
 import { SiteLink } from './components/ui/SiteLink'
 import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, usePagePath } from './routing'
 import { Modal } from './components/ui/Modal'
@@ -22,6 +23,7 @@ import { accountsPath, compareAccountsPath, tradingConditionsPath, metatrader5Pa
 import { leverage } from './data/tradingAccounts'
 
 const instrumentPages = new Map([
+  [academyPath, <AcademyPage />],
   [partnershipsPath, <IBPartnershipsPage />],
   [metatrader5Path, <MetaTrader5Page />],
   [webTraderPath, <WebTraderPage />],

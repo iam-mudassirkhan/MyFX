@@ -1,5 +1,5 @@
 import { SiteLink } from '../ui/SiteLink'
-import { partnershipsPath, usePagePath } from '../../routing'
+import { academyPath, partnershipsPath, usePagePath } from '../../routing'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ChevronDown } from 'lucide-react'
 import { Modal } from '../ui/Modal'
@@ -13,6 +13,7 @@ import {
   login,
   register,
   partnership,
+  academy,
   type OpenPreview,
   type Preview,
 } from '../../data/homepage'
@@ -25,7 +26,7 @@ const groups: Group[] = [
   { label: 'Accounts', section: 'accounts', links: previews([comparison, conditions]) },
   { label: 'Platforms', section: 'platforms', links: previews(platforms) },
   { label: 'IB & Partnerships', section: 'partners', path: partnershipsPath },
-  { label: 'Academy', section: 'academy' },
+  { label: 'Academy', section: 'academy', path: academyPath },
   { label: 'Tools', section: 'tools', links: previews(tools) },
   { label: 'Company', section: 'about', links: previews(company) },
 ]
@@ -225,7 +226,7 @@ const footerLinks: { heading: string; links: Link[] }[] = [
     heading: 'Resources',
     links: [
       { label: 'IB & Partnerships', info: partnership },
-      { label: 'Academy', section: 'academy' },
+      { label: 'Academy', info: academy },
       { label: 'Trading tools', section: 'tools' },
       { label: 'Market analysis', info: tools[2] },
     ],

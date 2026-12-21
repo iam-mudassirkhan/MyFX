@@ -189,3 +189,20 @@ The headline now rotates automatically every five seconds without a play or paus
 - All existing regression suites passed. The homepage suite needed an alternate local port because 4183 was occupied. MetaTrader 5 is present and its suite passed. The previous Accounts timeout did not recur in the sequential run. WebTrader passed.
 - Three cold Chrome runs with 150 ms latency and 200 KiB/s download throttling measured median local LCP of 1,016 ms at 1440px and 1,000 ms at 390px. CLS was 0 in these runs. Field INP and hosted performance remain unmeasured.
 - Local screenshots are in `.tools/qa/ib-partnerships-*.png`. The approved ring artwork was replaced with the requested Fox. The site keeps its shared logo, navigation and footer styling. No push, deployment or live verification was performed.
+
+## Phase 2.11 | Foxnance Academy
+
+- **Complete for local review.** `/academy` is linked from the shared header, homepage Academy card and footer. The homepage card keeps its Fox artwork and glass presentation. The static route entry supports direct access and refresh.
+- The hero reuses the homepage Academy Fox, 1280 × 1040 (299,362 bytes) and 640 × 520 (109,506 bytes). The six informational cards reuse GlassPanel, the shared metallic badge, pointer spotlight and perspective tilt. Touch and reduced-motion users retain static glass.
+- The client archive contained no standalone Academy resource artwork. The approved 1440 × 1810 reference supplied lossless crops for books at 430 × 275 (80,704 bytes), risk at 160 × 90 (4,658 bytes), globe at 160 × 90 (8,752 bytes) and psychology at 160 × 90 (5,928 bytes). Technical analysis reuses the 160 × 92, 7,958-byte partnership laptop. Market terminology has no artwork. Source resolution limits high-density detail.
+- Explore learning and Start learning both scroll to the resource section. Articles, videos and learning destinations remain pending client content.
+- Lint, TypeScript, production build and all existing page regression suites passed. The workspace build validated 35 required media files. Academy checks passed Chrome, Edge, Firefox and Windows WebKit, including image decoding and MIME, navigation, history, refresh, keyboard, touch, reduced motion and axe scans.
+- Chrome passed the 244-width sweep. Actual Chrome zoom at 125%, 150% and 200%, DPR 2/3, enlarged text and landscape layouts passed. Physical devices and native Safari remain unverified.
+- Three cold local Chrome runs with 150 ms latency and 200 KiB/s download throttling measured median LCP of 1,100 ms desktop and 1,180 ms mobile. CLS was 0. The longest sampled CTA interaction event was 56 ms. Field INP and hosted performance remain unmeasured.
+- Screenshots are in `.tools/qa/academy-*.png`, including 390, 768, 1366, 1440 and 2560 px, the hero, resources, journey banner, default card and spotlight. Shared navigation and footer retain the existing Foxnance styling.
+- Development and production previews were checked locally. Deployment and live verification are pending owner action. No push or deployment was performed.
+
+## Trading Conditions glass follow-up
+
+- The specifications and risk panels now share the homepage glass surface and pointer lighting. Fine-pointer devices use a restrained tilt. Touch and reduced-motion settings retain static surfaces.
+- Lint, typecheck, build, homepage tests and Trading Conditions tests passed locally across Chrome, Edge, Firefox and Windows WebKit. Physical devices and hosted behavior remain unverified.

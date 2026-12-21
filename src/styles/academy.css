@@ -1,0 +1,136 @@
+.academy-page {
+  --title: clamp(30px, 2.64vw, 38px);
+  --section-space: clamp(44px, 4.4vw, 64px);
+  padding-bottom: clamp(40px, 3.5vw, 52px);
+}
+
+.academy-page .instrument-hero {
+  grid-template-columns: minmax(0, 1fr) 47.26%;
+}
+.academy-page .instrument-hero p {
+  max-width: 590px;
+  text-wrap: wrap;
+}
+.academy-page .instrument-hero img {
+  width: auto;
+  max-width: 100%;
+  height: clamp(280px, 25vw, 360px);
+  justify-self: center;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(90deg, transparent, #000 5% 95%, transparent),
+    linear-gradient(180deg, transparent, #000 3% 95%, transparent);
+  mask-composite: intersect;
+}
+@media (min-width: 1001px) {
+  .academy-page .instrument-hero {
+    padding-block: 34px 46px;
+  }
+}
+.academy-page .fx-section > h2 {
+  gap: 13px;
+  letter-spacing: normal;
+}
+.academy-page .fx-sub {
+  font-size: clamp(16px, 1.32vw, 19px);
+  margin-bottom: 16px;
+}
+.academy-resource {
+  min-width: 0;
+  min-height: clamp(190px, 16vw, 230px);
+  padding: clamp(16px, 1.5vw, 22px);
+}
+.academy-resource-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 88px;
+}
+.academy-resource-top img {
+  width: min(49%, 160px);
+  height: 84px;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+  mask-image: linear-gradient(90deg, transparent, #000 22% 78%, transparent),
+    linear-gradient(180deg, transparent, #000 16% 84%, transparent);
+  mask-composite: intersect;
+}
+.academy-resource h3 {
+  font-size: clamp(21px, 1.67vw, 24px);
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.academy-resource p {
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.4;
+}
+.academy-journey {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px clamp(18px, 1.7vw, 25px);
+}
+.academy-journey h3 {
+  font-size: clamp(22px, 1.95vw, 28px);
+  margin-bottom: 8px;
+}
+.academy-journey p {
+  font-size: clamp(16px, 1.4vw, 20px);
+}
+.academy-journey .fx-button {
+  flex: none;
+  color: var(--link);
+}
+.fx-feature-destination::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: var(--round);
+}
+.fx-feature-destination:focus-visible .fx-button {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-feature-destination:hover .fx-button {
+    border-color: #ff5368;
+    color: #ff7282;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fx .academy-page .academy-resource[data-tilting] {
+    transform: perspective(1200px) translateY(-5px) scale(1.02)
+      rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+  }
+  .fx .academy-page .academy-journey[data-tilting] {
+    transform: perspective(1400px) translateY(-2px)
+      rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+  }
+}
+@media (max-width: 1000px) {
+  .academy-page .fx-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .academy-page .instrument-hero img {
+    width: min(100%, 440px);
+    height: auto;
+    align-self: center;
+  }
+  .academy-journey {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 700px) {
+  .academy-page .fx-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .academy-resource {
+    min-height: 175px;
+  }
+}

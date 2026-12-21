@@ -9,6 +9,7 @@
     "test:home": "node tests/homepage.mjs",
     "test:webtrader": "node tests/webtrader.mjs",
     "test:partnerships": "node tests/partnerships.mjs",
+    "test:academy": "node tests/academy.mjs",
     "test:mt5": "node tests/metatrader-5.mjs",
     "test:accounts": "node tests/accounts.mjs",
     "test:conditions": "node tests/trading-conditions.mjs",

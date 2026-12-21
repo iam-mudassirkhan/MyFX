@@ -1,4 +1,5 @@
 import { GlassPanel } from '../ui/GlassPanel'
+import { MetallicBadge } from '../ui/MetallicBadge'
 import { marketingArtwork, partnershipArtwork, partnershipResources } from '../../data/partnerships'
 
 type Resource = (typeof partnershipResources)[number]
@@ -7,7 +8,7 @@ export function PartnershipResourceCard({ resource }: { resource: Resource }) {
   return (
     <GlassPanel className="fx-card partnership-resource">
       <div className="partnership-resource-top" aria-hidden="true">
-        <span className="partnership-badge">{resource.badge}</span>
+        <MetallicBadge>{resource.badge}</MetallicBadge>
         {resource.artwork === 'fox' && (
           <img
             className="partnership-resource-fox"

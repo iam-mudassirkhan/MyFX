@@ -1,4 +1,4 @@
-import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, compareAccountsPath, tradingConditionsPath, metatrader5Path, partnershipsPath } from '../routing'
+import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, compareAccountsPath, tradingConditionsPath, metatrader5Path, partnershipsPath, academyPath } from '../routing'
 import type { MarketId } from '../types/markets'
 import { eligibility } from './tradingAccounts'
 import { webTrader } from './webTrader'
@@ -172,6 +172,7 @@ export const partnership = {
   body: 'Introducing broker and affiliate applications are not open in this preview. Partnership terms are pending confirmation.',
 }
 export const academy = {
+  path: academyPath,
   title: 'Foxnance Academy',
   media: {
     src: '/foxnance/home-v2/academy.webp',

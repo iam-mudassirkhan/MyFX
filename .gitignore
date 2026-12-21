@@ -8,6 +8,10 @@ node_modules/
 !/public/foxnance/crypto-cfds-hero.webp
 !/public/foxnance/accounts-hero.webp
 !/public/foxnance/partnership-marketing.webp
+!/public/foxnance/academy-books.webp
+!/public/foxnance/academy-risk.webp
+!/public/foxnance/academy-globe.webp
+!/public/foxnance/academy-psychology.webp
 !/public/foxnance/home-v2/
 .env
 .env.*
