@@ -1,4 +1,4 @@
-import { forexPath, preciousMetalsPath, indicesPath } from '../routing'
+import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath } from '../routing'
 import type { MarketId } from '../types/markets'
 
 export interface Preview {
@@ -89,6 +89,7 @@ const markets: (Omit<Feature, 'body'> & { art: MarketId })[] = [
     title: 'Commodities',
     description: 'Energy & commodities',
     art: 'commodities',
+    path: commoditiesPath,
     accent: true,
     items: ['WTI', 'Brent', 'Natural Gas'],
   },

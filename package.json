@@ -8,9 +8,10 @@
     "typecheck": "tsc --noEmit",
     "test:home": "node tests/homepage.mjs",
     "test:forex": "node tests/forex.mjs",
+    "test:commodities": "node tests/commodities.mjs",
     "test:indices": "node tests/indices.mjs",
     "test:metals": "node tests/precious-metals.mjs",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/check-assets.mjs",
     "lint": "eslint src vite.config.ts",
     "preview": "vite preview"
   },

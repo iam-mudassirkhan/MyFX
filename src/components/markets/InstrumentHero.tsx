@@ -5,11 +5,20 @@ interface Props {
   heading: string
   description: string
   artwork: string
+  fallback?: string
   alt: string
   accountLink: string
 }
 
-export function InstrumentHero({ name, heading, description, artwork, alt, accountLink }: Props) {
+export function InstrumentHero({
+  name,
+  heading,
+  description,
+  artwork,
+  fallback,
+  alt,
+  accountLink,
+}: Props) {
   return (
     <section className="instrument-hero" aria-labelledby="instrument-title">
       <div>
@@ -28,7 +37,17 @@ export function InstrumentHero({ name, heading, description, artwork, alt, accou
           Explore accounts
         </SiteLink>
       </div>
-      <img src={artwork} alt={alt} width="586" height="370" fetchPriority="high" />
+      <img
+        src={artwork}
+        alt={alt}
+        width="586"
+        height="370"
+        fetchPriority="high"
+        onError={({ currentTarget }) => {
+          if (fallback && currentTarget.getAttribute('src') !== fallback)
+            currentTarget.src = fallback
+        }}
+      />
     </section>
   )
 }

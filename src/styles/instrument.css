@@ -195,8 +195,10 @@
   }
   .instrument-table {
     padding: 0 7px 4px;
+    overflow-x: auto;
   }
   .instrument-table table {
+    table-layout: auto;
     font-size: clamp(13px, 3.6vw, 15px);
   }
   .instrument-table :is(th, td) {
@@ -205,8 +207,8 @@
   .instrument-table tr > :nth-child(2) {
     width: 24%;
   }
-  .instrument-table tr > :last-child {
-    width: 43%;
+  .instrument-table tr > :first-child {
+    width: 33%;
   }
   .instrument-chart {
     padding-inline: 10px;
