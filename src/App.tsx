@@ -6,8 +6,9 @@ import { PreciousMetalsPage } from './pages/PreciousMetalsPage'
 import { IndicesPage } from './pages/IndicesPage'
 import { CommoditiesPage } from './pages/CommoditiesPage'
 import { SharesCfdsPage } from './pages/SharesCfdsPage'
+import { CryptoCfdsPage } from './pages/CryptoCfdsPage'
 import { SiteLink } from './components/ui/SiteLink'
-import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, usePagePath } from './routing'
+import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, usePagePath } from './routing'
 import { Modal } from './components/ui/Modal'
 import { accounts, deposit, type Preview } from './data/homepage'
 
@@ -17,6 +18,7 @@ const instrumentPages = new Map([
   [indicesPath, <IndicesPage />],
   [commoditiesPath, <CommoditiesPage />],
   [sharesCfdsPath, <SharesCfdsPage />],
+  [cryptoCfdsPath, <CryptoCfdsPage />],
 ])
 
 export function App() {

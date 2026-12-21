@@ -5,6 +5,7 @@ node_modules/
 /public/foxnance/*
 !/public/foxnance/commodities-hero.webp
 !/public/foxnance/shares-cfds-hero.webp
+!/public/foxnance/crypto-cfds-hero.webp
 .env
 .env.*
 !.env.example

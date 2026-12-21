@@ -11,6 +11,7 @@ mkdirSync(out, { recursive: true })
 export async function testInstrument({
   port,
   name,
+  navigationName = name,
   slug,
   symbols,
   description,
@@ -140,7 +141,7 @@ export async function testInstrument({
     }
     const market = await menu()
     assert.equal(await market.getAttribute('aria-current'), 'location')
-    assert.equal(await p.locator('.fx-options a[aria-current="page"]').textContent(), name)
+    assert.equal(await p.locator('.fx-options a[aria-current="page"]').textContent(), navigationName)
     const switchMarket = p.getByRole('link', { name: alternate.name, exact: true })
     if (mobile) await switchMarket.tap()
     else await switchMarket.press('Enter')
@@ -150,10 +151,9 @@ export async function testInstrument({
     await p.goBack()
     await checkRoute(instrument)
     await menu()
-    await p.getByRole('button', { name: 'Crypto CFDs', exact: true }).click()
-    await p.locator('dialog[open] h2').waitFor()
-    assert.equal(await p.locator('dialog h2').textContent(), 'Crypto CFDs')
+    await p.getByRole('link', { name: 'Markets overview', exact: true }).waitFor()
     await p.keyboard.press('Escape')
+    if (mobile) await p.locator('dialog.drawer').getByRole('button', { name: 'Close' }).click()
     await checkRoute(instrument)
     await p.locator('footer a[href="/#platforms"]').click()
     await checkRoute(home + '#platforms')
@@ -167,7 +167,7 @@ export async function testInstrument({
     if (!mobile) await p.waitForFunction(() => document.querySelector('video')?.currentTime > 0)
     assert.match(await p.title(), /^Foxnance /)
     await menu()
-    const option = p.getByRole('link', { name, exact: true })
+    const option = p.getByRole('link', { name: navigationName, exact: true })
     if (mobile) await option.tap()
     else await option.press('Enter')
     await checkRoute(instrument)
@@ -184,7 +184,7 @@ export async function testInstrument({
     )
     const card = p
       .locator('#markets article')
-      .filter({ has: p.getByRole('heading', { name, exact: true }) })
+      .filter({ has: p.getByRole('heading', { name: navigationName, exact: true }) })
     if (mobile) await card.tap()
     else await card.click()
     await checkRoute(instrument)

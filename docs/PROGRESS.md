@@ -1,6 +1,6 @@
 # Foxnance progress
 
-Current scope is Phase 2.5, Shares CFDs only. No later market pages are authorized.
+Current scope is Phase 2.6, Crypto CFDs only. No later market pages are authorized.
 
 ## Phase 1 | Foxnance homepage
 
@@ -109,3 +109,16 @@ A dark autosizing [Advanced Chart](https://www.tradingview.com/widget-docs/widge
 - Three cold Chrome production preview runs measured desktop LCP at 336–724 ms and mobile LCP at 1,656–1,724 ms with 150 ms latency and 200 KB/s download throttling. CLS was 0 in these runs. The sampled navigation event reached 224 ms on desktop and 208 ms on mobile. These local samples do not establish field INP or production performance.
 - The shared Foxnance header and footer remain in use. Physical devices and the deployed environment remain unverified.
 - Deployment is pending owner verification. No push or deployment was performed.
+
+## Phase 2.6 | Crypto CFDs
+
+- The `/markets/crypto-cfds` route connects the Markets dropdown and homepage card to the shared instrument layout, hero, table and illustrative chart.
+- The approved 1440 × 1750 reference supplied the 586 × 370 hero crop. The lossless WebP is 80,054 bytes. No standalone high resolution master was present in the supplied archive. The crop retains the original pixels.
+- The table shows BTC/USD and ETH/USD with pending confirmation. The chart uses the approved BTC/USD label and the existing deterministic illustration.
+- Mobile heading and table wrapping accommodate long market names and enlarged text. Desktop and mobile production captures are in `.tools/qa/crypto-cfds-*.png`.
+- Lint, typecheck and production build passed. The build validated 28 required media files. Local HTTP, MIME and image decoding checks passed for 32 available media files.
+- All seven page regression suites passed, including automated accessibility scans. Chrome passed the 244-width sweep. Chrome, Edge, Firefox and Windows WebKit passed breakpoint, touch, keyboard, reduced motion and enlarged text checks. Chrome zoom at 125%, 150% and 200% and the artwork fallback passed.
+- WebKit initially canceled an automation navigation wait. The retry verified SPA navigation using the route and a page state marker and passed. A separate Playwright Chromium executable was unavailable. Chrome and Edge covered Chromium. Physical devices and Safari remain untested.
+- Three cold Chrome local production runs measured desktop LCP at 220–892 ms and mobile LCP at 1,672–1,704 ms with 150 ms latency and 200 KB/s download throttling. CLS was 0. Sampled navigation events reached 56 ms desktop and 96 ms mobile. Field INP and deployed performance remain unmeasured.
+- The existing shared header and footer are retained. Their branding and navigation styling differ from the screenshot's wordmark treatment.
+- Deployment and live verification are pending the owner. No push or deployment was performed.
