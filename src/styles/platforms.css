@@ -1,0 +1,111 @@
+/* The platform page shares the instrument hero and Accounts glass material. */
+.platform-page {
+  padding-bottom: clamp(72px, 8vw, 114px);
+}
+@media (min-width: 1001px) {
+  .platform-page .instrument-hero {
+    padding-block: 28px 48px;
+  }
+}
+.platform-page .instrument-hero p {
+  text-wrap: wrap;
+}
+.platform-page .fx-sub {
+  font-size: clamp(16px, 1.32vw, 19px);
+  margin-bottom: 20px;
+}
+.platform-page .instrument-hero img,
+.platform-experience-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 8% 92%, transparent),
+    linear-gradient(180deg, transparent, #000 5% 84%, transparent);
+  mask-composite: intersect;
+}
+.platform-page .instrument-hero img {
+  filter: brightness(0.95) contrast(1.35);
+}
+.fx .platform-experience {
+  display: grid;
+  grid-template-columns: minmax(0, 55%) minmax(0, 1fr);
+  align-items: center;
+  min-height: clamp(290px, 30.5vw, 440px);
+}
+.platform-experience-art {
+  min-width: 0;
+  padding: 8px 0;
+}
+.platform-experience-art img {
+  filter: brightness(0.95) contrast(1.35);
+}
+.platform-experience-copy {
+  padding: 30px clamp(22px, 3vw, 44px) 54px 15px;
+}
+.platform-experience-copy h3 {
+  font-size: clamp(26px, 2.4vw, 34px);
+}
+.platform-experience-copy p {
+  font-size: clamp(18px, 1.53vw, 22px);
+  line-height: 1.4;
+  max-width: 510px;
+  margin-top: 20px;
+}
+.platform-experience-copy .fx-button {
+  margin-top: clamp(28px, 6vw, 86px);
+}
+.platform-page #platform-access {
+  scroll-margin-top: 24px;
+}
+.platform-page .fx-outline {
+  background: linear-gradient(160deg, #141214, #050505 65%);
+  border-color: #c52940;
+  box-shadow: inset 0 1px 2px #ffffff20;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fx .platform-experience:hover {
+    transform: translateY(-4px) scale(1.007);
+  }
+}
+/* The navigation uses the same inset and reflection tokens as the panels. */
+.fx [data-section='platforms'] .fx-options {
+  background: var(--account-panel-reflection), linear-gradient(155deg, #1a1a1cf5, #070708fa 55%);
+  border-color: #ffffff36;
+  box-shadow: var(--account-panel-inset), 0 18px 40px #000b;
+}
+.fx [data-section='platforms'] .fx-options [aria-current='page'] {
+  color: white;
+  background: #ff253e16;
+  box-shadow: inset 2px 0 var(--red);
+}
+@media (min-width: 1120px) and (hover: hover) and (pointer: fine) {
+  .fx [data-section='platforms'] .fx-options::before {
+    content: '';
+    position: absolute;
+    inset: -8px 0 auto;
+    height: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .fx .platform-experience {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .platform-experience-art {
+    padding: 4px 8px 0;
+  }
+  .platform-experience-copy {
+    padding: 14px 20px 22px;
+  }
+  .platform-experience-copy p {
+    margin-top: 12px;
+  }
+  .platform-experience-copy .fx-button {
+    margin-top: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx .platform-experience:hover {
+    transform: none;
+  }
+}

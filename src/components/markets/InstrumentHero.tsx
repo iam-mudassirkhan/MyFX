@@ -10,6 +10,8 @@ interface Props {
   accountLink: string
   breadcrumb?: string
   actionLabel?: string
+  artworkWidth?: number
+  artworkHeight?: number
 }
 
 export function InstrumentHero({
@@ -22,6 +24,8 @@ export function InstrumentHero({
   accountLink,
   breadcrumb,
   actionLabel = 'Explore accounts',
+  artworkWidth = 586,
+  artworkHeight = 370,
 }: Props) {
   return (
     <section className="instrument-hero" aria-labelledby="instrument-title">
@@ -48,8 +52,8 @@ export function InstrumentHero({
       <img
         src={artwork}
         alt={alt}
-        width="586"
-        height="370"
+        width={artworkWidth}
+        height={artworkHeight}
         fetchPriority="high"
         onError={({ currentTarget }) => {
           if (fallback && currentTarget.getAttribute('src') !== fallback)

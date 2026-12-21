@@ -64,9 +64,15 @@ function TradingPlatformCard({ platform, open }: Props & { platform: (typeof pla
       />
       <h3 className={platform.accent ? 'fx-red' : ''}>{platform.title}</h3>
       <p>{platform.description}</p>
-      <button className="fx-button fx-outline" onClick={() => open(platform)}>
-        {platform.cta}
-      </button>
+      {platform.path ? (
+        <SiteLink className="fx-button fx-outline" href={platform.path}>
+          {platform.cta}
+        </SiteLink>
+      ) : (
+        <button className="fx-button fx-outline" onClick={() => open(platform)}>
+          {platform.cta}
+        </button>
+      )}
     </article>
   )
 }

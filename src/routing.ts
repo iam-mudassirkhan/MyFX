@@ -9,6 +9,7 @@ export const cryptoCfdsPath = '/markets/crypto-cfds'
 export const accountsPath = '/accounts'
 export const compareAccountsPath = '/accounts/compare'
 export const tradingConditionsPath = '/accounts/trading-conditions'
+export const metatrader5Path = '/platforms/metatrader-5'
 const routeChange = 'foxnance:navigate'
 
 function subscribe(notify: () => void) {

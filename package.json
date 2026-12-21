@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "test:home": "node tests/homepage.mjs",
     "test:accounts": "node tests/accounts.mjs",
+    "test:mt5": "node tests/metatrader-5.mjs",
     "test:conditions": "node tests/trading-conditions.mjs",
     "test:forex": "node tests/forex.mjs",
     "test:commodities": "node tests/commodities.mjs",

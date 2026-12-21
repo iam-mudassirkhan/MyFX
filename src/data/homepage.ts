@@ -1,4 +1,4 @@
-import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, compareAccountsPath, tradingConditionsPath } from '../routing'
+import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, compareAccountsPath, tradingConditionsPath, metatrader5Path } from '../routing'
 import type { MarketId } from '../types/markets'
 import { eligibility } from './tradingAccounts'
 export { accounts, deposit, eligibility } from './tradingAccounts'
@@ -106,6 +106,7 @@ export const categories: Feature[] = markets.map((entry) => ({
 export const platforms = [
   {
     title: 'MetaTrader 5',
+    path: metatrader5Path,
     art: 'mt5-desktop',
     description: 'Desktop trading, charting and analysis.',
     cta: 'Explore MT5',

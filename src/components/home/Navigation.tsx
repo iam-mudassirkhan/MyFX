@@ -77,14 +77,15 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
         return (
           <div
             className="fx-group"
+            data-section={section}
             key={section}
             onPointerEnter={(e) => {
-              if (section !== 'accounts' || e.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1120px)').matches) return
+              if (!['accounts', 'platforms'].includes(section) || e.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1120px)').matches) return
               clearTimeout(hoverTimer.current)
               setExpanded(section)
             }}
             onPointerLeave={(e) => {
-              if (section !== 'accounts' || e.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1120px)').matches) return
+              if (!['accounts', 'platforms'].includes(section) || e.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1120px)').matches) return
               clearTimeout(hoverTimer.current)
               hoverTimer.current = setTimeout(() => {
                 if (ref.current?.querySelector('.fx-group > :focus-visible, .fx-options :focus-visible')) return
@@ -101,7 +102,7 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
                   }
                   aria-expanded={active}
                   onClick={(e) => {
-                    if (section === 'accounts' && e.detail > 0 && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1120px)').matches) {
+                    if (['accounts', 'platforms'].includes(section) && e.detail > 0 && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1120px)').matches) {
                       const pinned = active && accountPinned.current
                       accountPinned.current = !pinned
                       setExpanded(pinned ? '' : section)

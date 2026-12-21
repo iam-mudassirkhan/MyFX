@@ -148,3 +148,11 @@ A dark autosizing [Advanced Chart](https://www.tradingview.com/widget-docs/widge
 - Three cold Chrome runs on the isolated build measured median LCP of 288 ms desktop and 1,952 ms mobile. Mobile used 150 ms latency and 200 KB/s download throttling. CLS was 0. The longest sampled interaction event was 264 ms on mobile, above the 200 ms target. Field INP and hosted performance remain unmeasured.
 - Local screenshots are in `.tools/qa/trading-conditions-*.png` and `.tools/qa/conditions-*.png`. The shared logo, navigation and button treatment differ from the reference wordmark and controls.
 - Trading specifications remain unconfirmed. Physical devices and native Safari remain untested. Deployment is pending owner verification. No push or deployment was performed.
+
+## Phase 2.9.1 | MetaTrader 5
+
+- `/platforms/metatrader-5` is linked from the Platforms menu and homepage card. Platform information scrolls to Platform access, and Compare accounts opens the comparison page.
+- The page reuses InstrumentHero, Section, GlassPanel and the shared header and footer. The tracked 1000 × 618, 94,546-byte MT5 WebP is used in both sections. Its source resolution limits detail at high densities.
+- Local lint, typecheck, production build, homepage regression and MT5 browser tests passed. The build validated 29 media files. Chrome, Edge, Firefox and Windows WebKit passed desktop and touch emulation, navigation, reduced motion and automated accessibility checks. Chrome passed the 244-width sweep.
+- Three cold local Chrome runs measured median LCP of 288 ms desktop and 1,836 ms mobile with 150 ms latency and 200 KB/s download throttling. CLS was 0 and the longest sampled interaction was 96 ms. Field INP and hosted performance remain unmeasured.
+- Screenshots are in `.tools/qa/metatrader-5-*.png` and `.tools/qa/mt5-*.png`. MT5 connectivity remains pending future integration. Deployment and live verification are pending the owner.

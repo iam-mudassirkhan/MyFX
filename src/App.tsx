@@ -13,10 +13,12 @@ import { Modal } from './components/ui/Modal'
 import { accounts, deposit, type Preview } from './data/homepage'
 import { CompareAccountsPage } from './pages/CompareAccountsPage'
 import { TradingConditionsPage } from './pages/TradingConditionsPage'
-import { accountsPath, compareAccountsPath, tradingConditionsPath, replaceLocation } from './routing'
+import { MetaTrader5Page } from './pages/MetaTrader5Page'
+import { accountsPath, compareAccountsPath, tradingConditionsPath, metatrader5Path, replaceLocation } from './routing'
 import { leverage } from './data/tradingAccounts'
 
 const instrumentPages = new Map([
+  [metatrader5Path, <MetaTrader5Page />],
   [compareAccountsPath, <CompareAccountsPage />],
   [tradingConditionsPath, <TradingConditionsPage />],
   [forexPath, <ForexPage />],
