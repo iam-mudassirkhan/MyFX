@@ -11,14 +11,12 @@ import { SiteLink } from './components/ui/SiteLink'
 import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, usePagePath } from './routing'
 import { Modal } from './components/ui/Modal'
 import { accounts, deposit, type Preview } from './data/homepage'
-import { AccountsOverviewPage } from './pages/AccountsOverviewPage'
 import { CompareAccountsPage } from './pages/CompareAccountsPage'
 import { TradingConditionsPage } from './pages/TradingConditionsPage'
-import { accountsPath, compareAccountsPath, tradingConditionsPath } from './routing'
+import { accountsPath, compareAccountsPath, tradingConditionsPath, replaceLocation } from './routing'
 import { leverage } from './data/tradingAccounts'
 
 const instrumentPages = new Map([
-  [accountsPath, <AccountsOverviewPage />],
   [compareAccountsPath, <CompareAccountsPage />],
   [tradingConditionsPath, <TradingConditionsPage />],
   [forexPath, <ForexPage />],
@@ -32,11 +30,16 @@ const instrumentPages = new Map([
 export function App() {
   const path = usePagePath()
   useLayoutEffect(() => {
+    if (path === accountsPath) {
+      replaceLocation(new URL('/#accounts', location.origin))
+      return
+    }
     const target = location.hash && document.getElementById(location.hash.slice(1))
     if (target) target.scrollIntoView({ behavior: 'instant' })
     else window.scrollTo({ top: 0, behavior: 'instant' })
   }, [path])
 
+  if (path === accountsPath) return null
   return <Site key={path} path={path} />
 }
 

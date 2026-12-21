@@ -69,9 +69,9 @@ async function verify(browser, engine, mobile) {
   }
   const activate = async (locator) => (mobile ? locator.tap() : locator.press('Enter'))
   try {
-    await page.goto(base + '/accounts')
+    await page.goto(base + '/accounts/compare')
     await page.locator('.account-hero img').evaluate((image) => image.decode())
-    assert.match(await page.title(), /Trading accounts/)
+    assert.match(await page.title(), /Compare accounts/)
     assert.match(await page.locator('meta[name="robots"]').getAttribute('content'), /noindex/)
     assert.deepEqual(await page.locator('.account-glass h3').allTextContents(), names)
     assert.deepEqual(await page.locator('.account-glass > strong').allTextContents(), deposits)
@@ -111,7 +111,9 @@ async function verify(browser, engine, mobile) {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
     await checkOverviewScroll()
     await activate(page.locator('footer').getByRole('link', { name: 'Accounts', exact: true }))
-    await page.waitForURL(base + '/accounts')
+    await page.waitForURL(base + '/#accounts')
+    await page.goto(base + '/accounts')
+    await page.waitForURL(base + '/#accounts')
     await menu()
     const compareMenuLink = page.locator('.fx-options').getByRole('link', { name: 'Compare accounts', exact: true })
     assert.equal(await compareMenuLink.getAttribute('href'), '/accounts/compare')
@@ -126,81 +128,32 @@ async function verify(browser, engine, mobile) {
     }
     await activate(compareMenuLink)
     await page.waitForURL(base + '/accounts/compare')
-    assert.equal(await page.locator('h1').innerText(), 'Compare your\naccount options.')
+    assert.equal(await page.locator('h1').innerText(), 'Find your\ntrading account.')
+    assert.deepEqual(await page.locator('thead th').allTextContents(), ['Account', 'Deposit', 'Leverage'])
     await page.goBack()
-    await page.waitForURL(base + '/accounts')
+    await page.waitForURL(base + '/#accounts')
     if (!mobile) {
       await trigger.hover()
       await page.locator('.fx-options').getByRole('link', { name: 'Compare accounts', exact: true }).click()
       await page.waitForURL(base + '/accounts/compare')
-      assert.equal(await page.locator('h1').innerText(), 'Compare your\naccount options.')
+      assert.equal(await page.locator('h1').innerText(), 'Find your\ntrading account.')
       await page.goBack()
-      await page.waitForURL(base + '/accounts')
+      await page.waitForURL(base + '/#accounts')
     }
-    await menu()
-    if (!mobile) {
-      await page.waitForFunction(() => document.activeElement?.textContent === 'Accounts overview')
-      assert.equal(
-        await page.evaluate(() => document.activeElement.textContent),
-        'Accounts overview',
-      )
-      await page.keyboard.press('Escape')
-      assert(await trigger.evaluate((el) => el === document.activeElement))
-      await trigger.hover()
-      await page.locator('.fx-options').waitFor()
-      const menuBox = await page.locator('.fx-options').boundingBox()
-      await page.mouse.move(menuBox.x + 20, menuBox.y + 10, { steps: 4 })
-      await page.waitForTimeout(220)
-      assert.equal(await page.locator('.fx-options').count(), 1)
-      await page.screenshot({ path: `${output}/accounts-dropdown.png` })
-      await page.mouse.click(10, 10)
-      assert.equal(await page.locator('.fx-options').count(), 0)
-    } else await page.locator('dialog').getByRole('button', { name: 'Close' }).tap()
-    await menu()
-    const conditionsLink = page.locator('.fx-options').getByRole('link', { name: 'Trading conditions', exact: true })
-    if (await conditionsLink.count()) {
-      await activate(conditionsLink)
-      await page.waitForURL(base + '/accounts/trading-conditions')
-      await page.goBack()
-      await page.waitForURL(base + '/accounts')
-    } else {
-      await activate(page.locator('.fx-options').getByRole('button', { name: 'Trading conditions', exact: true }))
-      await page.locator('dialog[open]').waitFor()
-      assert.match(await page.locator('dialog p').innerText(), /pending confirmation/)
-      await page.keyboard.press('Escape')
-    }
-    await page.getByRole('link', { name: 'Compare accounts', exact: true }).click()
+    await activate(page.getByRole('link', { name: 'Compare all accounts' }))
     await page.waitForURL(base + '/accounts/compare')
-    assert.equal(await page.locator('h1').innerText(), 'Compare your\naccount options.')
-    assert.deepEqual(await page.locator('thead th').allTextContents(), [
-      'Account',
-      'Min. deposit',
-      'Max leverage',
-      'Spreads',
-      'Commission',
-    ])
-    assert.deepEqual(
-      await page.locator('tbody td:last-child').allTextContents(),
-      Array(4).fill('Pending'),
-    )
-    assert.deepEqual(await page.locator('tbody td:first-of-type').allTextContents(), deposits)
-    const compareScan = await new AxeBuilder({ page }).analyze()
-    assert.deepEqual(
-      compareScan.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
-      [],
-    )
-    await page.getByRole('link', { name: 'View accounts', exact: true }).click()
-    await page.waitForURL(base + '/accounts')
-    for (let i = 0; i < names.length; i++) {
-      await activate(page.getByRole('link', { name: 'View account ' + names[i] }))
-      await page.waitForURL(base + '/accounts/compare#fox-' + names[i].slice(4).toLowerCase())
-      assert.equal(
-        await page.evaluate(() => document.activeElement.id),
-        'fox-' + names[i].slice(4).toLowerCase(),
-      )
+    await activate(page.getByRole('link', { name: 'Compare accounts', exact: true }))
+    await page.waitForURL(base + '/accounts/compare#account-comparison')
+    for (const name of names) {
+      await activate(page.getByRole('link', { name: 'View account ' + name }))
+      const id = 'fox-' + name.slice(4).toLowerCase()
+      await page.waitForURL(base + '/accounts/compare#' + id)
+      await page.waitForFunction((target) => document.activeElement?.id === target, id)
       await page.goBack()
-      await page.waitForURL(base + '/accounts')
+      await page.waitForURL(base + '/accounts/compare#account-comparison')
     }
+    const compareScan = await new AxeBuilder({ page }).analyze()
+    assert.deepEqual(compareScan.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]), [])
     if (!mobile) {
       await page.evaluate(() => document.activeElement?.blur())
       const prime = page.locator('.account-featured')
@@ -255,7 +208,7 @@ async function verify(browser, engine, mobile) {
                 ]),
               ]
             : [320, 390, 600, 760, 761, 768, 1000, 1100, 1120, 1366, 1440, 1920, 2560]
-    for (const route of ['/accounts', '/accounts/compare']) {
+    for (const route of ['/accounts/compare']) {
       await page.goto(base + route)
       for (const width of widths) {
         await page.setViewportSize({ width, height: mobile && width === 844 ? 390 : 900 })
@@ -271,23 +224,18 @@ async function verify(browser, engine, mobile) {
           })
           await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())))
           await page.screenshot({
-            path: `${output}${route === '/accounts' ? '/accounts' : '/accounts-compare'}-${width}.png`,
+            path: `${output}/accounts-compare-${width}.png`,
             fullPage: true,
           })
         }
       }
     }
     await page.setViewportSize({ width: 320, height: 700 })
-    const scrollable = await page.locator('.account-table-compare').evaluate((el) => {
-      el.scrollLeft = el.scrollWidth
-      return el.scrollLeft > 0
-    })
-    assert(scrollable)
+    const fits = await page.locator('.account-table-wrap').evaluate((el) => el.scrollWidth <= el.clientWidth + 1)
+    assert(fits)
     if (engine === 'chrome' && mobile) {
       await page.setViewportSize({ width: 390, height: 844 })
-      await page
-        .locator('.account-table-compare')
-        .screenshot({ path: `${output}/accounts-compare-mobile-scrolled.png` })
+      await page.locator('.account-table-wrap').screenshot({ path: `${output}/accounts-compare-mobile.png` })
     }
     await page.evaluate(() => {
       const nodes = [

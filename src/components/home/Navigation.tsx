@@ -1,5 +1,5 @@
 import { SiteLink } from '../ui/SiteLink'
-import { accountsPath, usePagePath } from '../../routing'
+import { usePagePath } from '../../routing'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ChevronDown } from 'lucide-react'
 import { Modal } from '../ui/Modal'
@@ -97,7 +97,7 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
               <>
                 <button
                   aria-current={
-                    (section === 'accounts' && path === accountsPath) || links.some((link) => link.info.path === path) ? 'location' : undefined
+                    links.some((link) => link.info.path === path) ? 'location' : undefined
                   }
                   aria-expanded={active}
                   onClick={(e) => {
@@ -248,7 +248,7 @@ export function SiteFooter({ open }: { open: OpenPreview }) {
                     {link.label}
                   </button>
                 ) : (
-                  <SiteLink key={link.label} href={link.section === 'accounts' ? accountsPath : '/#' + link.section}>
+                  <SiteLink key={link.label} href={'/#' + link.section}>
                     {link.label}
                   </SiteLink>
                 ),

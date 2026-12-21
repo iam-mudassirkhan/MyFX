@@ -178,8 +178,10 @@ export async function testInstrument({
     await p.goForward()
     await checkRoute(instrument)
     await p.getByRole('link', { name: 'Explore accounts' }).click()
-    await checkRoute(home + 'accounts')
-    assert.equal(await p.locator('h1').innerText(), 'Find your\ntrading account.')
+    await checkRoute(home + '#accounts')
+    await p.waitForFunction(
+      () => Math.abs(document.querySelector('#accounts').getBoundingClientRect().top) < 120,
+    )
     await p.locator('header .fx-logo').click()
     await checkRoute(home)
     const card = p

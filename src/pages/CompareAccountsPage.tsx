@@ -1,4 +1,5 @@
 import { AccountsHero } from '../components/accounts/AccountsHero'
+import { AccountCard } from '../components/accounts/AccountCard'
 import { AccountTable } from '../components/accounts/AccountTable'
 import { accounts, eligibility } from '../data/tradingAccounts'
 import '../styles/accounts.css'
@@ -17,22 +18,19 @@ export function CompareAccountsPage() {
   }, [])
   return (
     <div className="fx-wrap accounts-page">
-      <AccountsHero compare />
+      <AccountsHero />
       <section
-        className="fx-section account-types account-comparison"
-        aria-labelledby="account-comparison-title"
+        className="fx-section account-types"
+        aria-labelledby="account-types-title"
       >
-        <h2 id="account-comparison-title">Account comparison</h2>
-        <p className="fx-sub">Initial specifications are not final.</p>
-        <AccountTable compare />
+        <h2 id="account-types-title">Account types</h2>
+        <div className="account-grid">
+          {accounts.map((account) => (
+            <AccountCard key={account.id} account={account} overview />
+          ))}
+        </div>
+        <AccountTable />
         <p className="account-note">{eligibility}</p>
-      </section>
-      <section className="account-before">
-        <h2>Before you trade</h2>
-        <p>
-          Final pricing, swaps, instrument availability and regulatory details will be confirmed
-          before launch.
-        </p>
       </section>
     </div>
   )

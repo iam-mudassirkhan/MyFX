@@ -28,3 +28,8 @@ export function visit(url: URL) {
   history.pushState(null, '', url)
   window.dispatchEvent(new Event(routeChange))
 }
+
+export function replaceLocation(url: URL) {
+  history.replaceState(null, '', url)
+  window.dispatchEvent(new Event(routeChange))
+}

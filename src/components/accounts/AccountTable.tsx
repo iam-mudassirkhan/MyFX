@@ -1,51 +1,31 @@
 import { accounts, deposit } from '../../data/tradingAccounts'
 
-export function AccountTable({ compare = false }: { compare?: boolean }) {
+export function AccountTable() {
   return (
-    <>
-      {compare && <p className="account-scroll-hint">Scroll the table to see all columns.</p>}
-      <div
-        className={'account-table-wrap' + (compare ? ' account-table-compare' : '')}
-        role={compare ? 'region' : undefined}
-        aria-label={compare ? 'Account comparison table' : undefined}
-        tabIndex={compare ? 0 : undefined}
-      >
-        <table aria-label={compare ? 'Account comparison' : 'Account summary'}>
-          <thead>
-            <tr>
-              <th scope="col">Account</th>
-              <th scope="col">{compare ? 'Min. deposit' : 'Deposit'}</th>
-              <th scope="col">{compare ? 'Max leverage' : 'Leverage'}</th>
-              {compare && (
-                <>
-                  <th scope="col">Spreads</th>
-                  <th scope="col">Commission</th>
-                </>
-              )}
+    <div className="account-table-wrap" id="account-comparison" tabIndex={-1}>
+      <table aria-label="Account comparison">
+        <thead>
+          <tr>
+            <th scope="col">Account</th>
+            <th scope="col">Deposit</th>
+            <th scope="col">Leverage</th>
+          </tr>
+        </thead>
+        <tbody>
+          {accounts.map((account) => (
+            <tr
+              key={account.id}
+              id={account.id}
+              tabIndex={-1}
+              className={account.isFeatured ? 'account-row-featured' : undefined}
+            >
+              <th scope="row">{account.title}</th>
+              <td>{deposit(account)}</td>
+              <td>{account.maxLeverage}</td>
             </tr>
-          </thead>
-          <tbody>
-            {accounts.map((account) => (
-              <tr
-                key={account.id}
-                id={compare ? account.id : undefined}
-                tabIndex={compare ? -1 : undefined}
-                className={account.isFeatured ? 'account-row-featured' : undefined}
-              >
-                <th scope="row">{account.title}</th>
-                <td>{deposit(account)}</td>
-                <td>{account.maxLeverage}</td>
-                {compare && (
-                  <>
-                    <td>Pending</td>
-                    <td>Pending</td>
-                  </>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

@@ -125,8 +125,8 @@ A dark autosizing [Advanced Chart](https://www.tradingview.com/widget-docs/widge
 
 ## Phase 2.8 | Trading Accounts
 
-- **2.8.1 Accounts Overview — Complete.** `/accounts` includes the approved hero, four account cards and the summary table. The Accounts menu, footer and market-page CTAs link to it. Homepage cards share the same account data and open the corresponding comparison row.
-- **2.8.2 Compare Accounts — Complete.** `/accounts/compare` follows reference 23, with semantic comparison columns and the Before you trade section. Spreads and commission remain Pending. Account rows can be linked and focused directly.
+- **Accounts overview.** Accounts overview links scroll to the homepage Trading Accounts section. The legacy `/accounts` route redirects there for existing links.
+- **Compare accounts.** `/accounts/compare` now uses the trading accounts design from reference 09, with the hero, four cards, summary table and stronger red Fox Prime styling. The previous reference 23 layout has been removed at the owner's request. The hero action scrolls to the summary table, and each card links to its table row.
 - **2.8.3 Trading Conditions — Complete.** `/accounts/trading-conditions` shows the approved specifications and risk awareness. See the verification notes below.
 - `src/data/tradingAccounts.ts` holds the shared names, USD deposits, maximum leverage, artwork and featured state. The leverage eligibility notice appears on both pages. Fox Prime uses the configurable Featured Account badge. Most Selling awaits supporting evidence.
 - `AccountCard`, `AccountsHero` and `AccountTable` reuse the site’s navigation, section headings, controls and footer. The card uses layered black glass, metallic edges, a red reflection and a 300 ms transform on fine-pointer hover. A single animation frame updates the cursor highlight without React state changes. Touch and reduced-motion modes retain visible actions and omit hover movement. Perspective tilt was omitted on the new cards.
