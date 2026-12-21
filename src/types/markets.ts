@@ -16,7 +16,7 @@ export interface MarketCategory {
   description: string
   image: string
   instruments: Instrument[]
-}
+} 
 
 export type DialogView =
   | { type: 'instruments'; market?: MarketId; watchlist?: boolean }
