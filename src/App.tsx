@@ -11,8 +11,14 @@ import { SiteLink } from './components/ui/SiteLink'
 import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, usePagePath } from './routing'
 import { Modal } from './components/ui/Modal'
 import { accounts, deposit, type Preview } from './data/homepage'
+import { AccountsOverviewPage } from './pages/AccountsOverviewPage'
+import { CompareAccountsPage } from './pages/CompareAccountsPage'
+import { accountsPath, compareAccountsPath } from './routing'
+import { leverage } from './data/tradingAccounts'
 
 const instrumentPages = new Map([
+  [accountsPath, <AccountsOverviewPage />],
+  [compareAccountsPath, <CompareAccountsPage />],
   [forexPath, <ForexPage />],
   [preciousMetalsPath, <PreciousMetalsPage />],
   [indicesPath, <IndicesPage />],
@@ -66,10 +72,10 @@ function Site({ path }: { path: string }) {
               </thead>
               <tbody>
                 {accounts.map((account) => (
-                  <tr key={account.art}>
+                  <tr key={account.id}>
                     <th scope="row">{account.title}</th>
                     <td>{deposit(account)}</td>
-                    <td>Up to 1:500</td>
+                    <td>{leverage(account)}</td>
                   </tr>
                 ))}
               </tbody>

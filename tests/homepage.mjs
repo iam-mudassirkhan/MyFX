@@ -206,9 +206,11 @@ async function verify(browser) {
     await p.getByRole('link', { name: text, exact: true }).click()
     await p.waitForURL(url + '#' + id)
   }
-  await button('Compare all accounts').click()
+  await p.getByRole('link', { name: 'Compare all accounts' }).click()
+  await p.waitForURL(url + 'accounts/compare')
   assert.equal(await p.locator('tbody tr').count(), 4)
-  await p.keyboard.press('Escape')
+  await p.goBack()
+  await p.waitForURL(url + '#accounts')
   for (const control of await p.locator('.fx-card button, footer button').all()) {
     await control.click()
     await p.locator('dialog[open] h2').waitFor()

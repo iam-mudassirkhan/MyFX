@@ -1,5 +1,5 @@
 import { SiteLink } from '../ui/SiteLink'
-import { usePagePath } from '../../routing'
+import { accountsPath, usePagePath } from '../../routing'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ChevronDown } from 'lucide-react'
 import { Modal } from '../ui/Modal'
@@ -41,6 +41,9 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
   const path = usePagePath()
   const [expanded, setExpanded] = useState('')
   const ref = useRef<HTMLElement>(null)
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const accountPinned = useRef(false)
+  useEffect(() => () => clearTimeout(hoverTimer.current), [])
   useEffect(() => {
     if (!expanded) return
     function dismiss(e: PointerEvent) {
@@ -72,15 +75,38 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
       {groups.map(({ label, section, links }) => {
         const active = expanded === section
         return (
-          <div className="fx-group" key={section}>
+          <div
+            className="fx-group"
+            key={section}
+            onPointerEnter={(e) => {
+              if (section !== 'accounts' || e.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1120px)').matches) return
+              clearTimeout(hoverTimer.current)
+              setExpanded(section)
+            }}
+            onPointerLeave={(e) => {
+              if (section !== 'accounts' || e.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1120px)').matches) return
+              clearTimeout(hoverTimer.current)
+              hoverTimer.current = setTimeout(() => {
+                if (ref.current?.querySelector('.fx-group > :focus-visible, .fx-options :focus-visible')) return
+                accountPinned.current = false
+                setExpanded((current) => current === section ? '' : current)
+              }, 180)
+            }}
+          >
             {links ? (
               <>
                 <button
                   aria-current={
-                    links.some((link) => link.info.path === path) ? 'location' : undefined
+                    (section === 'accounts' && path === accountsPath) || links.some((link) => link.info.path === path) ? 'location' : undefined
                   }
                   aria-expanded={active}
-                  onClick={() => setExpanded(active ? '' : section)}
+                  onClick={(e) => {
+                    if (section === 'accounts' && e.detail > 0 && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1120px)').matches) {
+                      const pinned = active && accountPinned.current
+                      accountPinned.current = !pinned
+                      setExpanded(pinned ? '' : section)
+                    } else setExpanded(active ? '' : section)
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'ArrowDown') {
                       e.preventDefault()
@@ -95,7 +121,7 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
                 </button>
                 {active && (
                   <div className="fx-options">
-                    <SiteLink href={'/#' + section} onClick={follow}>
+                    <SiteLink href={section === 'accounts' ? accountsPath : '/#' + section} aria-current={section === 'accounts' && path === accountsPath ? 'page' : undefined} onClick={follow}>
                       {label} overview
                     </SiteLink>
                     {links.map((link) =>
@@ -215,7 +241,7 @@ export function SiteFooter({ open }: { open: OpenPreview }) {
                     {link.label}
                   </button>
                 ) : (
-                  <SiteLink key={link.label} href={'/#' + link.section}>
+                  <SiteLink key={link.label} href={link.section === 'accounts' ? accountsPath : '/#' + link.section}>
                     {link.label}
                   </SiteLink>
                 ),

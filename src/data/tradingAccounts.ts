@@ -1,0 +1,60 @@
+export interface TradingAccount {
+  id: string
+  title: string
+  minimum: number
+  currency: 'USD'
+  maxLeverage: string
+  artwork: string
+  accent: boolean
+  isFeatured: boolean
+  badgeLabel?: string
+}
+
+export const accounts: readonly TradingAccount[] = [
+  {
+    id: 'fox-start',
+    title: 'Fox Start',
+    minimum: 10,
+    currency: 'USD',
+    maxLeverage: '1:500',
+    artwork: '/foxnance/start.webp',
+    accent: false,
+    isFeatured: false,
+  },
+  {
+    id: 'fox-edge',
+    title: 'Fox Edge',
+    minimum: 100,
+    currency: 'USD',
+    maxLeverage: '1:500',
+    artwork: '/foxnance/edge.webp',
+    accent: true,
+    isFeatured: false,
+  },
+  {
+    id: 'fox-prime',
+    title: 'Fox Prime',
+    minimum: 500,
+    currency: 'USD',
+    maxLeverage: '1:500',
+    artwork: '/foxnance/prime.webp',
+    accent: true,
+    isFeatured: true,
+    badgeLabel: 'Featured Account',
+  },
+  {
+    id: 'fox-raw',
+    title: 'Fox Raw',
+    minimum: 2000,
+    currency: 'USD',
+    maxLeverage: '1:500',
+    artwork: '/foxnance/raw.webp',
+    accent: false,
+    isFeatured: false,
+  },
+]
+
+export const deposit = (account: TradingAccount) => '$' + account.minimum.toLocaleString('en-US')
+export const leverage = (account: TradingAccount) => 'Up to ' + account.maxLeverage
+export const eligibility =
+  'Maximum leverage is subject to regulatory requirements and customer eligibility.'

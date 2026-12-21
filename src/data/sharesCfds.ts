@@ -10,7 +10,7 @@ export const sharesCfds = {
   artwork: '/foxnance/shares-cfds-hero.webp',
   fallback: '/foxnance/shares.webp',
   alt: 'Three ascending black and silver metallic columns on a reflective surface',
-  accountLink: '/#accounts',
+  accountLink: '/accounts',
   title: 'Shares CFDs Trading | Foxnance',
   meta: 'Explore price movements of global company shares with Foxnance. View Apple, Microsoft and Tesla examples and an illustrative Apple candlestick chart.',
 }

@@ -5,16 +5,15 @@ import {
   accounts,
   academy,
   categories,
-  comparison,
-  deposit,
   eligibility,
   partnership,
   platforms,
   tools,
-  type Account,
   type Feature,
   type OpenPreview,
 } from '../data/homepage'
+import { AccountCard } from '../components/accounts/AccountCard'
+import { compareAccountsPath } from '../routing'
 
 type Props = { open: OpenPreview }
 
@@ -48,41 +47,6 @@ function MarketCard({ entry, open, tool = false }: Props & { entry: Feature; too
           {tool ? 'Explore tools' : 'Explore market'}
         </button>
       )}
-    </article>
-  )
-}
-
-function TradingAccountCard({ account, open }: Props & { account: Account }) {
-  return (
-    <article className="fx-card fx-account">
-      <img
-        className="fx-art"
-        alt=""
-        src={'/foxnance/' + account.art + '.webp'}
-        width={131}
-        height={124}
-        loading="lazy"
-      />
-      <h3>{account.title}</h3>
-      <strong className={account.accent ? 'fx-red' : ''}>{deposit(account)}</strong>
-      <p>Minimum deposit</p>
-      <div className="fx-leverage">
-        <span>Leverage</span>
-        <b>Up to 1:500</b>
-      </div>
-      <button
-        className="fx-link"
-        aria-label={'View account ' + account.title}
-        onClick={() =>
-          open({
-            title: account.title,
-            body: 'Minimum deposit ' + deposit(account) + '. Leverage up to 1:500. ' + eligibility,
-            next: 'accounts',
-          })
-        }
-      >
-        View account
-      </button>
     </article>
   )
 }
@@ -158,13 +122,13 @@ export function HomeContent({ open }: Props) {
       >
         <div className="fx-grid fx-four">
           {accounts.map((account) => (
-            <TradingAccountCard key={account.art} account={account} open={open} />
+            <AccountCard key={account.id} account={account} />
           ))}
         </div>
         <div className="fx-compare">
-          <button className="fx-button fx-dark" onClick={() => open(comparison)}>
+          <SiteLink className="fx-button fx-dark" href={compareAccountsPath}>
             Compare all accounts
-          </button>
+          </SiteLink>
           <p>{eligibility}</p>
         </div>
       </Section>

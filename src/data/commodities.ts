@@ -10,7 +10,7 @@ export const commodities = {
   artwork: '/foxnance/commodities-hero.webp',
   fallback: '/foxnance/commodities.webp',
   alt: 'Two black oil barrels with polished silver rims on a reflective surface',
-  accountLink: '/#accounts',
+  accountLink: '/accounts',
   title: 'Commodities Trading | Foxnance',
   meta: 'Explore energy and commodity markets with Foxnance. View WTI, Brent and Natural Gas examples and an illustrative WTI candlestick chart.',
 }

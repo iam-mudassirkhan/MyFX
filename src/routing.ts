@@ -6,6 +6,8 @@ export const indicesPath = '/markets/indices'
 export const commoditiesPath = '/markets/commodities'
 export const sharesCfdsPath = '/markets/shares-cfds'
 export const cryptoCfdsPath = '/markets/crypto-cfds'
+export const accountsPath = '/accounts'
+export const compareAccountsPath = '/accounts/compare'
 const routeChange = 'foxnance:navigate'
 
 function subscribe(notify: () => void) {

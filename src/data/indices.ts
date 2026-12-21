@@ -9,7 +9,7 @@ export const indices = {
   description: 'Explore major global stock indices.',
   artwork: '/foxnance/indices-hero.webp',
   alt: 'Seven ascending red and silver metallic bars reflected on a dark surface',
-  accountLink: '/#accounts',
+  accountLink: '/accounts',
   title: 'Indices Trading | Foxnance',
   meta: 'Explore major global stock indices with Foxnance. View US 500, NAS 100 and GER 40 examples and an illustrative US 500 candlestick chart.',
 }

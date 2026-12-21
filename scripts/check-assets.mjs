@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 
 // A clean deployment must include the public media used by all seven pages.
 const images = [
+  'accounts-hero',
   'academy',
   'brand',
   'calculator',

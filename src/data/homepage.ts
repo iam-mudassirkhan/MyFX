@@ -1,5 +1,8 @@
-import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath } from '../routing'
+import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, compareAccountsPath } from '../routing'
 import type { MarketId } from '../types/markets'
+import { eligibility } from './tradingAccounts'
+export { accounts, deposit, eligibility } from './tradingAccounts'
+export type { TradingAccount as Account } from './tradingAccounts'
 
 export interface Preview {
   title: string
@@ -15,12 +18,6 @@ export interface Feature extends Preview {
   description: string
   accent?: boolean
 }
-export interface Account {
-  title: string
-  art: string
-  minimum: number
-  accent?: boolean
-}
 
 export const heroHeadlines = [
   { title: 'Global markets.', accent: 'Infinite possibilities.' },
@@ -30,16 +27,7 @@ export const heroHeadlines = [
   { title: 'Trading tools.', accent: 'Make your next move.' },
 ] as const
 
-export const accounts: Account[] = [
-  { title: 'Fox Start', art: 'start', minimum: 10 },
-  { title: 'Fox Edge', art: 'edge', minimum: 100, accent: true },
-  { title: 'Fox Prime', art: 'prime', minimum: 500, accent: true },
-  { title: 'Fox Raw', art: 'raw', minimum: 2000 },
-]
-export const deposit = (account: Account) => '$' + account.minimum.toLocaleString('en-US')
-export const eligibility =
-  'Maximum leverage is subject to regulatory requirements and customer eligibility.'
-export const comparison: Preview = { title: 'Compare accounts', body: eligibility, compare: true }
+export const comparison: Preview = { title: 'Compare accounts', body: eligibility, compare: true, path: compareAccountsPath }
 export const login: Preview = {
   title: 'Login',
   body: 'Client login is not connected in this preview. You can explore the markets without signing in.',

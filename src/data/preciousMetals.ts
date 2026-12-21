@@ -9,7 +9,7 @@ export const preciousMetals = {
   description: 'Explore gold and silver price movements.',
   artwork: '/foxnance/precious-metals-hero.webp',
   alt: 'Three polished silver bars stacked on a dark reflective surface',
-  accountLink: '/#accounts',
+  accountLink: '/accounts',
   title: 'Precious Metals | Gold and silver markets | Foxnance',
   meta: 'Explore gold and silver price movements with Foxnance. View XAU/USD and XAG/USD examples and an illustrative XAU/USD candlestick chart.',
 }

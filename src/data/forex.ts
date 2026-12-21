@@ -6,7 +6,7 @@ export const forex = {
   description: 'Explore major, minor and exotic currency pairs.',
   artwork: '/foxnance/forex-coins.webp',
   alt: 'Metallic US dollar and euro coins reflected on a black surface',
-  accountLink: '/#accounts',
+  accountLink: '/accounts',
   title: 'Forex | Currency pairs and illustrative EUR/USD chart | Foxnance',
   meta: 'Explore major, minor and exotic currency pairs with Foxnance. View example instruments and an illustrative EUR/USD candlestick chart.',
 }

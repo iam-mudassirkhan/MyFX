@@ -7,6 +7,7 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test:home": "node tests/homepage.mjs",
+    "test:accounts": "node tests/accounts.mjs",
     "test:forex": "node tests/forex.mjs",
     "test:commodities": "node tests/commodities.mjs",
     "test:shares": "node tests/shares-cfds.mjs",

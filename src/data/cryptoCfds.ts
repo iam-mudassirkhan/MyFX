@@ -10,7 +10,7 @@ export const cryptoCfds = {
   artwork: '/foxnance/crypto-cfds-hero.webp',
   fallback: '/foxnance/crypto.webp',
   alt: 'A polished dark metallic Bitcoin coin above a reflective black surface',
-  accountLink: '/#accounts',
+  accountLink: '/accounts',
   title: 'Crypto CFDs Trading | Foxnance',
   meta: 'Explore cryptocurrency CFDs with Foxnance. View BTC/USD and ETH/USD examples and an illustrative BTC/USD candlestick chart.',
 }
