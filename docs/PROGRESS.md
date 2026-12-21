@@ -1,6 +1,6 @@
 # Foxnance progress
 
-Current scope is Phase 2.4, Commodities only. No later market pages are authorized.
+Current scope is Phase 2.5, Shares CFDs only. No later market pages are authorized.
 
 ## Phase 1 | Foxnance homepage
 
@@ -98,3 +98,14 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 [NYMEX:CL1!](https://www.tradingview.com/symbols/NYMEX-CL1!/) is continuous crude futures. Its relationship to a Foxnance CFD, widget availability, exact delay and permitted territories need provider confirmation. [Widget data rules](https://www.tradingview.com/widget-docs/faq/data/) restrict exchange feeds. [TradingView terms](https://www.tradingview.com/policies/) require commercial permission and original attribution. No agreement was supplied, so no widget loads.
 
 A dark autosizing [Advanced Chart](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/) could use a reserved responsive frame on Vercel. It adds third-party latency and outages. Review script-src and frame-src for the supplied embed origins, regional availability and timeout fallback before enabling it. For matching broker OHLC, prefer an authorized feed with redistribution rights and [Lightweight Charts](https://tradingview.github.io/lightweight-charts/docs) with its NOTICE and attribution link.
+
+## Phase 2.5 | Shares CFDs
+
+- The `/markets/shares-cfds` page uses the shared instrument layout, hero, table and illustrative candlestick chart. The Markets dropdown and homepage card link to it.
+- The 1440 × 1750 approved reference supplied the 586 × 370 hero crop. The lossless WebP is 68,678 bytes. No standalone higher resolution artwork was available in the supplied archive. The crop preserves the reference pixels without upscaling.
+- Desktop and mobile production screenshots are in `.tools/qa/shares-cfds-*.png`. Local verification and its limitations are recorded below.
+- Build, lint, typecheck and all six page regression suites passed. The production build validated 27 required media files. Browser HTTP, MIME and image decoding checks passed for all 31 locally available media files.
+- Chrome checked 244 desktop widths and seven mobile widths. Edge, Firefox and WebKit checked breakpoint widths and mobile layouts. Keyboard and touch navigation, history, refresh, 125% text, Chrome zoom at 125–200%, artwork fallback and automated accessibility checks passed. Browser checks reported no console errors.
+- Three cold Chrome production preview runs measured desktop LCP at 336–724 ms and mobile LCP at 1,656–1,724 ms with 150 ms latency and 200 KB/s download throttling. CLS was 0 in these runs. The sampled navigation event reached 224 ms on desktop and 208 ms on mobile. These local samples do not establish field INP or production performance.
+- The shared Foxnance header and footer remain in use. Physical devices and the deployed environment remain unverified.
+- Deployment is pending owner verification. No push or deployment was performed.

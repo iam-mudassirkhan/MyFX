@@ -1,4 +1,4 @@
-import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath } from '../routing'
+import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath } from '../routing'
 import type { MarketId } from '../types/markets'
 
 export interface Preview {
@@ -97,6 +97,7 @@ const markets: (Omit<Feature, 'body'> & { art: MarketId })[] = [
     title: 'Shares CFDs',
     description: 'Global company shares',
     art: 'shares',
+    path: sharesCfdsPath,
     items: ['Apple', 'Microsoft', 'Tesla'],
   },
   {

@@ -4,6 +4,7 @@ export const forexPath = '/markets/forex'
 export const preciousMetalsPath = '/markets/precious-metals'
 export const indicesPath = '/markets/indices'
 export const commoditiesPath = '/markets/commodities'
+export const sharesCfdsPath = '/markets/shares-cfds'
 const routeChange = 'foxnance:navigate'
 
 function subscribe(notify: () => void) {

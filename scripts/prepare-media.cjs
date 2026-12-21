@@ -61,6 +61,7 @@ async function prepare() {
     metals: 'precious-metals-hero.webp',
     indices: 'indices-hero.webp',
     commodities: 'commodities-hero.webp',
+    shares: 'shares-cfds-hero.webp',
   }
   for (const [name, id] of Object.entries(illustrations)) {
     const illustration = sharp(page(id)).extract({ left: 754, top: 105, width: 586, height: 370 })

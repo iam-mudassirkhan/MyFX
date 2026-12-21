@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 
-// A clean deployment must include the public media used by all five pages.
+// A clean deployment must include the public media used by all six pages.
 const images = [
   'academy',
   'brand',
@@ -23,6 +23,7 @@ const images = [
   'prime',
   'raw',
   'shares',
+  'shares-cfds-hero',
   'start',
   'webtrader-devices',
 ]
