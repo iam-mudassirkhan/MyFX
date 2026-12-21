@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { heroMedia } from '../../data/homepage'
 
 export function HeroVideo() {
   const ref = useRef<HTMLVideoElement>(null)
@@ -15,12 +16,9 @@ export function HeroVideo() {
 
       video.defaultMuted = true
       video.muted = true
-      if (!video.hasAttribute('src')) {
-        video.src = '/foxnance/fox-hero.mp4'
-        return
-      }
+      if (!video.hasAttribute('src')) video.src = heroMedia.video
 
-      // Resume when reduced motion is turned off after the source has been loaded.
+      // Request playback after assigning the source, including in WebKit.
       void video.play().catch(() => {
         // Keep the poster if the browser blocks playback.
       })
@@ -32,9 +30,9 @@ export function HeroVideo() {
   return (
     <div className="fx-scene">
       <img
-        src="/foxnance/fox-hero.webp"
-        width="1024"
-        height="576"
+        src={heroMedia.poster}
+        width={heroMedia.width}
+        height={heroMedia.height}
         fetchPriority="high"
         alt="Metallic fox beside a candlestick chart"
       />
@@ -46,7 +44,7 @@ export function HeroVideo() {
         loop
         preload="metadata"
         onError={() => setFailed(true)}
-        poster="/foxnance/fox-hero.webp"
+        poster={heroMedia.poster}
         hidden={failed}
       />
     </div>

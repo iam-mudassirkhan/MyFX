@@ -1,0 +1,31 @@
+/* Homepage-specific sizing and the illustrative quote strip. */
+.fx-home .fx-actions .fx-button {
+  min-width: clamp(160px, 17vw, 235px);
+  border-radius: 999px;
+}
+
+.fx-home .fx-prices ul {
+  padding-inline: 16px;
+  border: 1px solid #ffffff45;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse 55% 80% at 48% -65%, #ffffff38, transparent),
+    linear-gradient(180deg, #252528, #070708 48%, #171719);
+  box-shadow:
+    inset 0 2px 2px #ffffff59,
+    inset 0 -2px 5px #ffffff1e,
+    0 7px 23px #000b;
+}
+
+.fx-home #markets > h2 {
+  text-shadow: 0 2px 18px #ffffff24;
+}
+
+@media (max-width: 700px) {
+  .fx-home .fx-actions .fx-button {
+    min-width: 0;
+  }
+  .fx-home .fx-prices ul {
+    border-radius: 16px;
+  }
+}

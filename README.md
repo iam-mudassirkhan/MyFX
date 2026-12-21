@@ -21,14 +21,16 @@ The quantities below are tool versions used locally. Keep utilities separate fro
 npm install --prefix .tools --no-save sharp@0.35.6 playwright-core@1.66.0 @axe-core/playwright@4.14.1
 ```
 
-Restore the authorized private `public/foxnance` directory or extract the supplied archive outside the served project. Pass the extracted folder, separate logo JPEG and latest landscape MP4 to the preparation script. Keep Partner.jpeg and Academy.jpeg alongside the logo or supply their directory as a fourth argument. The archive’s older portrait clip is superseded. In PowerShell run
+Restore the authorized private `public/foxnance` directory or extract the supplied archive outside the served project. Pass the extracted folder, separate logo JPEG and `HeroSectionVideo_v2.mp4` to the preparation script. Keep `Partner_v2.jpeg` and `Academy_v2.jpeg` alongside the logo or supply their directory as a fourth argument. In PowerShell run
 
 ```powershell
 $env:NODE_PATH = (Resolve-Path .tools/node_modules).Path
-node scripts/prepare-media.cjs "path/to/extracted-folder" "path/to/logo_2.jpeg" "path/to/Orignal Hero Approved Video.mp4"
+node scripts/prepare-media.cjs "path/to/extracted-folder" "path/to/logo_2.jpeg" "path/to/HeroSectionVideo_v2.mp4"
 ```
 
-The script writes only local derivatives and a byte-for-byte copy of the video to `public/foxnance`. Never use the originals as the output directory. The built site contains client media. Keep it private. An automated external build would require explicit authorization and a private media provisioning step.
+The script writes local derivatives and a byte-for-byte copy of the video to `public/foxnance`. It places the six homepage assets in `public/foxnance/home-v2`. Keep the originals outside the output directory. The built site contains client media. Keep it private.
+
+For an authorized Vercel release, provide the six files from `public/foxnance/home-v2` in the build environment before running `npm run build`, and serve the resulting `dist`. A Git-only build without private media provisioning fails the asset check. After the release, verify the two portrait sizes, poster and MP4 on the deployed URL. A video range request should return HTTP 206 with `Content-Type: video/mp4`.
 
 ## Checks
 

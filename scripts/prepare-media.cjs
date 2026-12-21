@@ -18,11 +18,17 @@ const webp = (input, name) =>
 async function prepare() {
   fs.mkdirSync(out, { recursive: true })
   await prepareHero(video)
-  for (const [file, name] of [
-    ['Partner.jpeg', 'partnership'],
-    ['Academy.jpeg', 'academy'],
+  for (const [file, name, smallWidth] of [
+    ['Partner_v2.jpeg', 'partnership', 400],
+    ['Academy_v2.jpeg', 'academy', 640],
   ]) {
-    await webp(sharp(path.join(portraits, file)), name)
+    const portrait = sharp(path.join(portraits, file))
+    await portrait.clone()
+      .webp({ quality: 88, effort: 6, smartSubsample: true })
+      .toFile(path.join(out, 'home-v2', name + '.webp'))
+    await portrait.resize(smallWidth)
+      .webp({ quality: 90, effort: 6, smartSubsample: true })
+      .toFile(path.join(out, 'home-v2', name + '-' + smallWidth + '.webp'))
   }
   for (const id of ['mt5-desktop', 'webtrader-devices']) {
     await webp(sharp(asset('Platform artwork', id + '.png')), id)

@@ -1,6 +1,7 @@
 import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, compareAccountsPath, tradingConditionsPath, metatrader5Path } from '../routing'
 import type { MarketId } from '../types/markets'
 import { eligibility } from './tradingAccounts'
+import { webTrader } from './webTrader'
 export { accounts, deposit, eligibility } from './tradingAccounts'
 export type { TradingAccount as Account } from './tradingAccounts'
 
@@ -115,7 +116,8 @@ export const platforms = [
     next: 'accounts',
   },
   {
-    title: 'Foxnance WebTrader',
+    title: webTrader.name,
+    path: webTrader.path,
     art: 'webtrader-devices',
     description: 'Browser-based trading, desktop and mobile.',
     cta: 'Explore WebTrader',
@@ -146,9 +148,22 @@ export const tools: Feature[] = [
     body: 'Market news and analysis will be available after a data provider is connected.',
   },
 ]
+export const heroMedia = {
+  video: '/foxnance/home-v2/fox-hero.mp4',
+  poster: '/foxnance/home-v2/fox-hero.webp',
+  width: 1280,
+  height: 720,
+}
+
 export const partnership = {
   title: 'IB & Partnerships',
-  art: 'partnership',
+  media: {
+    src: '/foxnance/home-v2/partnership.webp',
+    srcSet: '/foxnance/home-v2/partnership-400.webp 400w, /foxnance/home-v2/partnership.webp 816w',
+    sizes: '250px',
+    width: 816,
+    height: 1280,
+  },
   lines: ['Grow together.', 'Beyond boundaries.'],
   description:
     'Explore introducing broker opportunities, affiliate programs and partnership support.',
@@ -157,7 +172,13 @@ export const partnership = {
 }
 export const academy = {
   title: 'Foxnance Academy',
-  art: 'academy',
+  media: {
+    src: '/foxnance/home-v2/academy.webp',
+    srcSet: '/foxnance/home-v2/academy-640.webp 640w, /foxnance/home-v2/academy.webp 1280w',
+    sizes: '(max-width: 420px) 90vw, 420px',
+    width: 1280,
+    height: 1040,
+  },
   lines: ['Learn. Trade.', 'Grow.'],
   description: 'Build your understanding of markets, technical analysis and trading fundamentals.',
   cta: 'Explore Academy',

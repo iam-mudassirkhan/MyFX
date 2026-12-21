@@ -1,11 +1,22 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { copyFile, mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    {
+      name: 'webtrader-static-entry',
+      apply: 'build',
+      async closeBundle() {
+        const directory = resolve('dist/platforms/webtrader')
+        await mkdir(directory, { recursive: true })
+        await copyFile(resolve('dist/index.html'), resolve(directory, 'index.html'))
+      },
+    },
     {
       name: 'deployment-revision',
       apply: 'build',

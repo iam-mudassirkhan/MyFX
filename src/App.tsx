@@ -7,18 +7,22 @@ import { IndicesPage } from './pages/IndicesPage'
 import { CommoditiesPage } from './pages/CommoditiesPage'
 import { SharesCfdsPage } from './pages/SharesCfdsPage'
 import { CryptoCfdsPage } from './pages/CryptoCfdsPage'
+import { WebTraderPage } from './pages/WebTraderPage'
+import { MetaTrader5Page } from './pages/MetaTrader5Page'
+import { webTraderPath } from './routing'
 import { SiteLink } from './components/ui/SiteLink'
 import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, usePagePath } from './routing'
 import { Modal } from './components/ui/Modal'
 import { accounts, deposit, type Preview } from './data/homepage'
+import { useCardTilt } from './hooks/useCardTilt'
 import { CompareAccountsPage } from './pages/CompareAccountsPage'
 import { TradingConditionsPage } from './pages/TradingConditionsPage'
-import { MetaTrader5Page } from './pages/MetaTrader5Page'
 import { accountsPath, compareAccountsPath, tradingConditionsPath, metatrader5Path, replaceLocation } from './routing'
 import { leverage } from './data/tradingAccounts'
 
 const instrumentPages = new Map([
   [metatrader5Path, <MetaTrader5Page />],
+  [webTraderPath, <WebTraderPage />],
   [compareAccountsPath, <CompareAccountsPage />],
   [tradingConditionsPath, <TradingConditionsPage />],
   [forexPath, <ForexPage />],
@@ -47,9 +51,10 @@ export function App() {
 
 function Site({ path }: { path: string }) {
   const [info, open] = useState<Preview | null>(null)
+  const cardTilt = useCardTilt()
   const close = () => open(null)
   return (
-    <div className="fx" id="top">
+    <div ref={cardTilt} className={path === '/' ? 'fx fx-home' : 'fx'} id="top">
       <a className="skip" href="#main">
         Skip to content
       </a>

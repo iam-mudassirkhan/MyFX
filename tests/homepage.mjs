@@ -40,7 +40,7 @@ async function load(browser, options, fail = false) {
   const page = await context.newPage()
   await page.addInitScript(observeVitals)
   page.setDefaultTimeout(10000)
-  if (fail) await page.route('**/fox-hero.mp4', (route) => route.abort())
+  if (fail) await page.route('**/home-v2/fox-hero.mp4', (route) => route.abort())
   page.on('pageerror', (err) => errors.push(err.message))
   page.on('console', (msg) => {
     if (msg.type() === 'error' && !(fail && msg.location().url.endsWith('/fox-hero.mp4')))
@@ -68,7 +68,9 @@ async function load(browser, options, fail = false) {
   return page
 }
 async function audit(page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const report = await new AxeBuilder({ page }).analyze()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   for (const v of report.violations)
     violations.push([v.id, v.nodes.map((n) => n.target), v.nodes[0].failureSummary])
 }
@@ -97,8 +99,8 @@ async function layout(page, width, name) {
       .locator('.fx-scene video')
       .evaluate(
         (video) =>
-          video.videoWidth === 1024 &&
-          video.videoHeight === 576 &&
+          video.videoWidth === 1920 &&
+          video.videoHeight === 1080 &&
           video.clientWidth <= video.videoWidth &&
           video.clientHeight <= video.videoHeight,
       ),
@@ -136,17 +138,13 @@ async function verifyHeadlines(browser) {
     assert.equal(await actionTop(), initialTop)
   }
 
-  await page.getByRole('button', { name: 'Pause headline rotation' }).press('Enter')
-  await page.clock.runFor(6000)
-  assert.equal(await active.innerText(), original)
-  await page.getByRole('button', { name: 'Resume headline rotation' }).press('Enter')
+  assert.equal(await page.locator('.fx-hero-eyebrow button').count(), 0)
   await page.clock.runFor(5000)
   assert.equal(await active.innerText(), 'One platform.\nSix asset classes.')
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.getByRole('button', { name: 'Pause headline rotation' }).waitFor({ state: 'hidden' })
-  await page.clock.runFor(6000)
-  assert.equal(await active.innerText(), original)
+  await page.clock.runFor(5000)
+  assert.equal(await active.innerText(), 'Explore markets.\nFind your focus.')
   await page.context().close()
 }
 

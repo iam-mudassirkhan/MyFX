@@ -99,6 +99,21 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 
 A dark autosizing [Advanced Chart](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/) could use a reserved responsive frame on Vercel. It adds third-party latency and outages. Review script-src and frame-src for the supplied embed origins, regional availability and timeout fallback before enabling it. For matching broker OHLC, prefer an authorized feed with redistribution rights and [Lightweight Charts](https://tradingview.github.io/lightweight-charts/docs) with its NOTICE and attribution link.
 
+## Homepage V2 media
+
+- The hero uses the supplied 1920 × 1080 H.264 MP4 byte for byte. Video metadata is at the front of the file for progressive playback. A 51,888-byte WebP poster is preloaded and remains available for reduced motion or playback failure.
+- Academy and IB & Partnerships use their supplied V2 artwork with responsive, lazy-loaded WebP images. A fresh 390px DPR 1 view selects the 109,506-byte Academy and 50,002-byte Partnership variants. Higher-density displays can use the full-resolution copies.
+- All six V2 assets are copied to `dist/foxnance/home-v2`. The build checks exact path case, file signatures and copied bytes. The local production server returned the correct media types and HTTP 206 for an MP4 byte-range request. An authorized Git-based Vercel build needs the private media provisioned before the build. Live Vercel, regional delivery and physical phones remain unverified.
+- Lint, typecheck, build and the homepage regression suite passed. Reviewed 390, 768 and 1440px captures. The homepage suite checked 13 widths, keyboard and touch input, reduced motion, simulated video failure and accessibility.
+- Chrome, Firefox and Windows WebKit played the V2 video and loaded both artworks at 390, 768 and 1440px. Windows WebKit reported dimensions scaled to the rendered video box during playback. The MP4 served by the build matched the 1080p original. All four market-page regression suites passed.
+
+## Homepage glossy controls and market cards
+
+The headline now rotates automatically every five seconds without a play or pause button. With reduced motion enabled, text changes immediately without the fade.
+
+- Applied the approved demo's reflective black styling to the desktop navigation, mobile menu control, hero actions, price strip and Explore our markets cards. The homepage class scopes these styles to the public landing page.
+- Reviewed desktop, tablet and phone screenshots. The homepage browser suite passed 13 widths with no horizontal overflow, console errors or accessibility violations. Keyboard, touch, reduced motion and video failure checks passed. Physical device review remains outstanding.
+
 ## Phase 2.5 | Shares CFDs
 
 - The `/markets/shares-cfds` page uses the shared instrument layout, hero, table and illustrative candlestick chart. The Markets dropdown and homepage card link to it.
@@ -136,6 +151,21 @@ A dark autosizing [Advanced Chart](https://www.tradingview.com/widget-docs/widge
 - Local visual evidence is in `.tools/qa/accounts-*.png`, including both pages at 390, 768, 1366, 1440 and 2560 px, the open dropdown, card hover states and the scrolled mobile comparison table. Private artwork inspection files are `.tools/account-art-review.png` and `.tools/accounts-art-comparison.png`. Screenshots remain untracked.
 - Physical devices, native Safari, and hosted routing remain unverified. Deployment is pending owner verification. No push or deployment was performed.
 
+## Phase 2.9.1 | MetaTrader 5
+
+- `/platforms/metatrader-5` is linked from the Platforms menu and homepage card. Platform information scrolls to Platform access, and Compare accounts opens the comparison page.
+- The page reuses InstrumentHero, Section, GlassPanel and the shared header and footer. The tracked 1000 × 618, 94,546-byte MT5 WebP is used in both sections. Its source resolution limits detail at high densities.
+- Local lint, typecheck, production build, homepage regression and MT5 browser tests passed. The build validated 29 media files. Chrome, Edge, Firefox and Windows WebKit passed desktop and touch emulation, navigation, reduced motion and automated accessibility checks. Chrome passed the 244-width sweep.
+- Three cold local Chrome runs measured median LCP of 288 ms desktop and 1,836 ms mobile with 150 ms latency and 200 KB/s download throttling. CLS was 0 and the longest sampled interaction was 96 ms. Field INP and hosted performance remain unmeasured.
+- Screenshots are in `.tools/qa/metatrader-5-*.png` and `.tools/qa/mt5-*.png`. MT5 connectivity remains pending future integration. Deployment and live verification are pending the owner.
+
+## Phase 2.9.2 | Foxnance WebTrader
+
+- The frontend page is available at `/platforms/webtrader` through the Platforms menu and homepage card. Platform information scrolls to Platform access. Compare accounts opens the existing comparison page.
+- The page reuses GlassPanel, useCardTilt, Section, SiteLink and shared navigation. Wide panels use a maximum 1.4 degree rotation, 4px elevation and a pointer spotlight. Touch and reduced motion retain static glass.
+- Artwork reuses the tracked 1000 × 618 WebP (78,304 bytes), prepared from the standalone 1000 × 618 PNG in the client archive. Source resolution limits high-density detail.
+- WebTrader connectivity is pending future integration. No launch, download or trading execution is enabled.
+
 ## Phase 2.8.3 | Trading Conditions
 
 - **Complete for local review.** `/accounts/trading-conditions` is linked from the Accounts menu and footer. Compare accounts opens `/accounts/compare`.
@@ -148,11 +178,3 @@ A dark autosizing [Advanced Chart](https://www.tradingview.com/widget-docs/widge
 - Three cold Chrome runs on the isolated build measured median LCP of 288 ms desktop and 1,952 ms mobile. Mobile used 150 ms latency and 200 KB/s download throttling. CLS was 0. The longest sampled interaction event was 264 ms on mobile, above the 200 ms target. Field INP and hosted performance remain unmeasured.
 - Local screenshots are in `.tools/qa/trading-conditions-*.png` and `.tools/qa/conditions-*.png`. The shared logo, navigation and button treatment differ from the reference wordmark and controls.
 - Trading specifications remain unconfirmed. Physical devices and native Safari remain untested. Deployment is pending owner verification. No push or deployment was performed.
-
-## Phase 2.9.1 | MetaTrader 5
-
-- `/platforms/metatrader-5` is linked from the Platforms menu and homepage card. Platform information scrolls to Platform access, and Compare accounts opens the comparison page.
-- The page reuses InstrumentHero, Section, GlassPanel and the shared header and footer. The tracked 1000 × 618, 94,546-byte MT5 WebP is used in both sections. Its source resolution limits detail at high densities.
-- Local lint, typecheck, production build, homepage regression and MT5 browser tests passed. The build validated 29 media files. Chrome, Edge, Firefox and Windows WebKit passed desktop and touch emulation, navigation, reduced motion and automated accessibility checks. Chrome passed the 244-width sweep.
-- Three cold local Chrome runs measured median LCP of 288 ms desktop and 1,836 ms mobile with 150 ms latency and 200 KB/s download throttling. CLS was 0 and the longest sampled interaction was 96 ms. Field INP and hosted performance remain unmeasured.
-- Screenshots are in `.tools/qa/metatrader-5-*.png` and `.tools/qa/mt5-*.png`. MT5 connectivity remains pending future integration. Deployment and live verification are pending the owner.

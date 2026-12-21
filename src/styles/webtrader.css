@@ -1,0 +1,96 @@
+.webtrader-page {
+  padding-bottom: clamp(56px, 6vw, 86px);
+}
+
+.webtrader-hero {
+  grid-template-columns: minmax(0, 1fr) 47.26%;
+  padding-block: clamp(26px, 3.1vw, 45px) clamp(28px, 3.8vw, 55px);
+  margin-bottom: clamp(38px, 3.55vw, 51px);
+  border-bottom: 1px solid #101010;
+  align-items: center;
+}
+
+.webtrader-hero h1 {
+  font-size: clamp(34px, 4.15vw, 60px);
+  margin: 21px 0 17px;
+  line-height: 1.09;
+}
+
+.webtrader-hero h1 span {
+  color: #ed243c;
+}
+
+.webtrader-hero p {
+  font-size: clamp(18px, 1.6vw, 23px);
+  color: #d0d0d0;
+  text-wrap: pretty;
+  max-width: 590px;
+}
+
+.webtrader-hero .fx-button {
+  margin-top: 29px;
+}
+
+.webtrader-page .fx-section + .fx-section {
+  margin-top: var(--section-space);
+}
+
+.webtrader-hero img,
+.webtrader-panel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  filter: brightness(0.8) contrast(1.12);
+  mask-image:
+    linear-gradient(90deg, transparent, black 8% 92%, transparent),
+    linear-gradient(transparent, black 12% 82%, transparent);
+  mask-composite: intersect;
+}
+
+.webtrader-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 2.5vw, 36px);
+  padding: clamp(18px, 2.1vw, 30px);
+}
+
+.webtrader-panel-copy h3 {
+  font-size: clamp(24px, 2.4vw, 34px);
+}
+
+.webtrader-panel-copy p {
+  font-size: var(--copy);
+  margin: 16px 0 clamp(24px, 3vw, 44px);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .webtrader-panel[data-tilting] {
+    transform: perspective(1200px) translateY(-4px)
+      rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+  }
+}
+
+@media (max-width: 760px) {
+  .webtrader-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .webtrader-hero h1 {
+    font-size: clamp(32px, 8.7vw, 52px);
+    overflow-wrap: normal;
+  }
+
+  .webtrader-hero img {
+    max-width: 440px;
+    align-self: center;
+  }
+
+  .webtrader-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

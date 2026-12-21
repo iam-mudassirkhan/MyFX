@@ -4,7 +4,6 @@ import { readFileSync, readdirSync } from 'node:fs'
 // A clean deployment must include the public media used by all seven pages.
 const images = [
   'accounts-hero',
-  'academy',
   'brand',
   'calculator',
   'commodities',
@@ -14,13 +13,11 @@ const images = [
   'edge',
   'forex',
   'forex-coins',
-  'fox-hero',
   'indices',
   'indices-hero',
   'insights',
   'metals',
   'mt5-desktop',
-  'partnership',
   'precious-metals-hero',
   'prime',
   'raw',
@@ -29,10 +26,24 @@ const images = [
   'start',
   'webtrader-devices',
 ]
-const required = [...images.map((name) => name + '.webp'), 'icon.png', 'fox-hero.mp4']
-const built = new Set(readdirSync('dist/foxnance'))
+const required = [
+  ...images.map((name) => name + '.webp'),
+  'icon.png',
+  'home-v2/fox-hero.mp4',
+  'home-v2/fox-hero.webp',
+  'home-v2/academy.webp',
+  'home-v2/academy-640.webp',
+  'home-v2/partnership.webp',
+  'home-v2/partnership-400.webp',
+]
+const built = new Set(
+  readdirSync('dist/foxnance', { recursive: true }).map((name) => name.replaceAll('\\', '/')),
+)
 for (const name of required) {
-  assert(built.has(name), 'Missing or incorrectly cased asset: ' + name)
+  assert(
+    built.has(name),
+    'Missing or incorrectly cased media: ' + name + '. Provision public/foxnance before building.',
+  )
   const data = readFileSync('dist/foxnance/' + name)
   assert(data.equals(readFileSync('public/foxnance/' + name)), 'Changed asset: ' + name)
   const valid = name.endsWith('.webp')

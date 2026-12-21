@@ -1,0 +1,182 @@
+/* Shared glass materials for the public site. The legacy demo keeps its own styles. */
+.fx {
+  --glass-edge: #ffffff43;
+  --glass-surface:
+    radial-gradient(ellipse 85% 65% at 5% -18%, #ffffff26, transparent 72%),
+    linear-gradient(165deg, #242426e8 0%, #101012ed 24%, #050506f2 62%, #121214ed 100%);
+  --glass-rim: linear-gradient(155deg, #ffffff83, #ffffff25 28%, #ffffff18 68%, #d2556359);
+  --glass-shadow:
+    inset 0 1px 2px #ffffff55,
+    inset 0 -1px 5px #ffffff18,
+    0 8px 22px #0009;
+  --glass-red:
+    radial-gradient(ellipse 90% 85% at 22% -45%, #ffb4bb9c, transparent 74%),
+    linear-gradient(180deg, #d42c44 0%, #aa1028 55%, #790b20 100%);
+}
+
+/* The shared header is rendered on the homepage and every instrument page. */
+.fx .fx-header {
+  background: linear-gradient(180deg, #101012 0%, #030304 75%, #000 100%);
+  border-bottom-color: #ffffff12;
+}
+@media (min-width: 1120px) {
+  .fx .fx-header > .fx-wrap > .fx-navigation {
+    padding: 3px 15px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: var(--glass-surface) padding-box, var(--glass-rim) border-box;
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(12px);
+  }
+  .fx .fx-header .fx-login {
+    padding-inline: 14px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: var(--glass-surface);
+    box-shadow: inset 0 1px 2px #ffffff35;
+  }
+}
+.fx .fx-options {
+  border: 1px solid var(--glass-edge);
+  background:
+    linear-gradient(160deg, #222225f7, #080809fa 70%),
+    #080809;
+  box-shadow: var(--glass-shadow), 0 14px 32px #000b;
+}
+.fx .fx-options :is(a, button)[aria-current] {
+  background: #ff253e14;
+  box-shadow: inset 2px 0 var(--red);
+}
+.fx .fx-toggle,
+.fx .circle {
+  border-color: var(--glass-edge);
+  background: var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Panels retain their original geometry and artwork stacking. */
+.fx .fx-card,
+.fx .instrument-page .fx-card {
+  border: 1px solid transparent;
+  background: var(--glass-surface) padding-box, var(--glass-rim) border-box;
+  box-shadow: var(--glass-shadow);
+}
+.fx .fx-card:before,
+.fx .instrument-page .fx-card:before {
+  background:
+    linear-gradient(155deg, #ffffff0a, transparent 40%),
+    radial-gradient(ellipse 68% 10% at 64% 103%, #a71d2b69, transparent);
+}
+.fx .fx-card:after,
+.fx .instrument-page .fx-card:after {
+  border-top-color: #ffffff35;
+  border-bottom-color: #d52b394f;
+}
+
+/* Wider data panels keep their centre dark so the chart and table stay legible. */
+.fx .instrument-page .fx-card {
+  background:
+    radial-gradient(ellipse 45% 50% at 8% -40%, #ffffff1a, transparent 80%) padding-box,
+    linear-gradient(180deg, #121214ed, #050506f5 30%, #030304f5 80%, #170c10ed) padding-box,
+    var(--glass-rim) border-box;
+}
+/* Consistent polished controls, with a red finish reserved for primary actions. */
+.fx .fx-button {
+  border-radius: 999px;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+  text-shadow: 0 1px 2px #0008;
+}
+.fx .fx-button.fx-primary {
+  color: white;
+  border-color: #ff7180a6;
+  background: var(--glass-red);
+  box-shadow:
+    inset 0 1px 2px #ffd5d988,
+    inset 0 -2px 5px #61071b90,
+    0 6px 16px #0009,
+    0 0 12px #dc26342b;
+}
+.fx .fx-button.fx-outline {
+  color: #ff697a;
+  border-color: #d63b4c80;
+}
+.fx .fx-button.fx-dark {
+  color: white;
+}
+.fx .fx-link {
+  width: fit-content;
+  min-height: 38px;
+  padding: 5px 13px;
+  margin-bottom: 4px;
+  color: #f0f0f2;
+  border: 1px solid #ffffff36;
+  border-radius: 999px;
+  background: var(--glass-surface);
+  box-shadow: inset 0 1px 2px #ffffff38, 0 4px 10px #0008;
+}
+.fx .fx-account .fx-link {
+  margin-top: 8px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fx :is(.fx-button, .fx-toggle, .circle, .fx-login):hover {
+    border-color: #ffffff88;
+    box-shadow:
+      inset 0 1px 3px #ffffff70,
+      inset 0 -1px 5px #ffffff24,
+      0 8px 19px #000b;
+  }
+  .fx .fx-button.fx-primary:hover {
+    border-color: #ff9eaa;
+    box-shadow:
+      inset 0 1px 3px #ffd5d9a8,
+      inset 0 -2px 5px #61071b90,
+      0 7px 18px #000a,
+      0 0 16px #dc263448;
+  }
+  .fx .fx-card:hover {
+    border-color: #ffffff55;
+    box-shadow:
+      inset 0 1px 3px #ffffff68,
+      inset 0 -1px 5px #ffffff20,
+      0 12px 27px #000c;
+  }
+  .fx .fx-card .fx-link:hover {
+    color: white;
+    border-color: #ffffff75;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fx .fx-card:hover,
+  .fx :is(.fx-button, .fx-toggle, .circle, .fx-login):hover {
+    transform: translateY(-2px);
+  }
+  .fx .fx-card[data-tilting] {
+    transform: perspective(1100px) translateY(-2px) rotateX(var(--card-tilt-x, 0deg))
+      rotateY(var(--card-tilt-y, 0deg));
+    transition:
+      transform 110ms ease-out,
+      box-shadow var(--motion),
+      border-color var(--motion);
+  }
+}
+.fx .fx-card:focus-within {
+  border-color: #ff6576;
+}
+.fx :is(.fx-button, .fx-toggle, .circle):focus-visible {
+  border-color: #ff9eaa;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx :is(.fx-button, .fx-toggle, .circle, .fx-login, .fx-card) {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.fx .instrument-hero .fx-button {
+  border-radius: 999px;
+}
+
+

@@ -98,7 +98,7 @@ function Spotlight({
       <div className="fx-portrait" aria-hidden="true">
         <img
           alt=""
-          src={'/foxnance/' + entry.art + '.webp?v=fox'}
+          {...entry.media}
           loading="lazy"
           decoding="async"
         />
