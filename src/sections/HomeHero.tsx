@@ -1,6 +1,7 @@
 import { HeroHeadline } from '../components/home/HeroHeadline'
 import { HeroVideo } from '../components/home/HeroVideo'
 import { quotes } from '../data/homepage'
+import '../styles/home-hero-actions.css'
 
 export function HomeHero() {
   return (
