@@ -98,6 +98,20 @@ async function verify(browser, engine, mobile) {
       scan.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
       [],
     )
+    const checkOverviewScroll = async () => {
+      await menu()
+      await activate(page.getByRole('link', { name: 'Accounts overview', exact: true }))
+      await page.waitForURL(base + '/#accounts')
+      await page.waitForFunction(() => {
+        const section = document.querySelector('#accounts')
+        return section && Math.abs(section.getBoundingClientRect().top) < 120
+      })
+    }
+    await checkOverviewScroll()
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await checkOverviewScroll()
+    await activate(page.locator('footer').getByRole('link', { name: 'Accounts', exact: true }))
+    await page.waitForURL(base + '/accounts')
     await menu()
     if (!mobile) {
       await page.waitForFunction(() => document.activeElement?.textContent === 'Accounts overview')
@@ -118,12 +132,18 @@ async function verify(browser, engine, mobile) {
       assert.equal(await page.locator('.fx-options').count(), 0)
     } else await page.locator('dialog').getByRole('button', { name: 'Close' }).tap()
     await menu()
-    await activate(
-      page.locator('.fx-options').getByRole('button', { name: 'Trading conditions', exact: true }),
-    )
-    await page.locator('dialog[open]').waitFor()
-    assert.match(await page.locator('dialog p').innerText(), /pending confirmation/)
-    await page.keyboard.press('Escape')
+    const conditionsLink = page.locator('.fx-options').getByRole('link', { name: 'Trading conditions', exact: true })
+    if (await conditionsLink.count()) {
+      await activate(conditionsLink)
+      await page.waitForURL(base + '/accounts/trading-conditions')
+      await page.goBack()
+      await page.waitForURL(base + '/accounts')
+    } else {
+      await activate(page.locator('.fx-options').getByRole('button', { name: 'Trading conditions', exact: true }))
+      await page.locator('dialog[open]').waitFor()
+      assert.match(await page.locator('dialog p').innerText(), /pending confirmation/)
+      await page.keyboard.press('Escape')
+    }
     await page.getByRole('link', { name: 'Compare accounts', exact: true }).click()
     await page.waitForURL(base + '/accounts/compare')
     assert.equal(await page.locator('h1').innerText(), 'Compare your\naccount options.')

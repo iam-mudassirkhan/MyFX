@@ -121,7 +121,7 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
                 </button>
                 {active && (
                   <div className="fx-options">
-                    <SiteLink href={section === 'accounts' ? accountsPath : '/#' + section} aria-current={section === 'accounts' && path === accountsPath ? 'page' : undefined} onClick={follow}>
+                    <SiteLink href={'/#' + section} onClick={follow}>
                       {label} overview
                     </SiteLink>
                     {links.map((link) =>
