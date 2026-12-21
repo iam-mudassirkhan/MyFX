@@ -14,6 +14,7 @@ import {
 } from '../data/homepage'
 import { AccountCard } from '../components/accounts/AccountCard'
 import { compareAccountsPath } from '../routing'
+import { useCardTilt } from '../hooks/useCardTilt'
 
 type Props = { open: OpenPreview }
 
@@ -108,6 +109,7 @@ function Spotlight({
 }
 
 export function HomeContent({ open }: Props) {
+  const featuredAccountTilt = useCardTilt('.account-glass')
   return (
     <div className="fx-wrap fx-content">
       <Section
@@ -126,9 +128,9 @@ export function HomeContent({ open }: Props) {
         title="Trading accounts"
         subtitle="Choose an account that fits your trading approach."
       >
-        <div className="fx-grid fx-four">
+        <div ref={featuredAccountTilt} className="fx-grid fx-four">
           {accounts.map((account) => (
-            <AccountCard key={account.id} account={account} />
+            <AccountCard key={account.id} account={account} overview={account.isFeatured} />
           ))}
         </div>
         <div className="fx-compare">
