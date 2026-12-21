@@ -1,6 +1,6 @@
 # Foxnance progress
 
-Current scope is Phase 2.3, Indices only. No later market pages are authorized.
+Current scope is Phase 2.4, Commodities only. No later market pages are authorized.
 
 ## Phase 1 | Foxnance homepage
 
@@ -81,3 +81,20 @@ Primary review reference is Website pages/01_Foxnance_Homepage.png, 1440 by 4505
 - Added five two-line headlines that rotate together every five seconds. Both lines fade together. Includes keyboard-accessible pause and resume, with the original headline shown for reduced motion.
 - The hero uses native muted inline autoplay and keeps the poster when playback fails or reduced motion is enabled. Vercel served the existing MP4 with HTTP 206 and played in Chrome desktop and mobile emulation. The native autoplay change was verified on the local production build.
 - Lint, typecheck, production build and test:home passed. Reviewed Chrome captures at 390, 768 and 1440px. Verified the complete rotation, fixed CTA position at 320px, keyboard pause and resume, and reduced motion. Browser verification was local in Chrome.
+
+## Phase 2.4 | Commodities
+
+- /markets/commodities uses the shared instrument layout, hero, table and static chart, reached through Markets and the homepage card. WTI, Brent and Natural Gas have pending conditions. The WTI illustration matches the approved 35-candle pattern.
+- Page 06 PNG (1440 × 1750) matched the archive. Extracted the 586 × 370 barrel region without resizing as a 71,508-byte lossless WebP. DPR 2 and 3 retain the source detail limit. No separate master was supplied. The homepage thumbnail is a fallback. The shared brand mark and footer follow the existing site.
+- The earlier media outage came from ignored public files. The new asset has an explicit Git exception. The build checks exact case, signatures and copied bytes for all 24 required files. The production HTML carries the Vercel Git revision when supplied.
+- Mobile table columns now accommodate longer market names. At large text sizes horizontal scrolling is local to the table. Screenshots are under .tools/qa/commodities-*.png.
+- Local Chrome production preview, three fresh contexts per viewport, median LCP 248ms desktop and 1640ms at 390px DPR 3 with 150ms latency and 1.6 Mbps down. CLS 0. Longest sampled interactions 128ms desktop and 128ms mobile. Field INP, physical phones and regional performance remain unmeasured.
+
+- Lint, typecheck, build and the five page suites passed, including axe and keyboard and touch navigation. A homepage playback timeout during concurrent QA cleared on a standalone rerun. Verified the thumbnail fallback, 16 viewport sizes, 244-width Chrome sweep, landscape, enlarged text and 125/150/200% zoom. Chrome 159, Firefox 162 and WebKit 27.2 passed. The 1440px capture matched the source artwork pixel for pixel.
+- Pushed implementation 003765a to MyFX master. The public Vercel Commodities route returned the matching revision and build filenames. The hero returned HTTP 200 with image/webp and the expected size. All 24 media paths matched Git and dist. Private Vercel logs were unavailable.
+
+### Optional WTI chart
+
+[NYMEX:CL1!](https://www.tradingview.com/symbols/NYMEX-CL1!/) is continuous crude futures. Its relationship to a Foxnance CFD, widget availability, exact delay and permitted territories need provider confirmation. [Widget data rules](https://www.tradingview.com/widget-docs/faq/data/) restrict exchange feeds. [TradingView terms](https://www.tradingview.com/policies/) require commercial permission and original attribution. No agreement was supplied, so no widget loads.
+
+A dark autosizing [Advanced Chart](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/) could use a reserved responsive frame on Vercel. It adds third-party latency and outages. Review script-src and frame-src for the supplied embed origins, regional availability and timeout fallback before enabling it. For matching broker OHLC, prefer an authorized feed with redistribution rights and [Lightweight Charts](https://tradingview.github.io/lightweight-charts/docs) with its NOTICE and attribution link.
