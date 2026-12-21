@@ -1,4 +1,4 @@
-import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, compareAccountsPath } from '../routing'
+import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, compareAccountsPath, tradingConditionsPath } from '../routing'
 import type { MarketId } from '../types/markets'
 import { eligibility } from './tradingAccounts'
 export { accounts, deposit, eligibility } from './tradingAccounts'
@@ -177,6 +177,7 @@ export const about = {
 }
 export const conditions = {
   title: 'Trading conditions',
+  path: tradingConditionsPath,
   body: 'Spreads, commissions, trading hours and contract specifications are pending confirmation.',
   next: 'accounts',
 }

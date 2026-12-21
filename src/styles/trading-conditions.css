@@ -1,0 +1,78 @@
+.conditions-page {
+  --title: clamp(30px, 2.64vw, 38px);
+  --section-space: clamp(48px, 5.3vw, 76px);
+  padding-bottom: clamp(56px, 6vw, 86px);
+}
+.conditions-page .fx-sub {
+  font-size: clamp(16px, 1.32vw, 19px);
+  margin-bottom: 24px;
+}
+.conditions-table {
+  padding: 0 14px 6px;
+}
+.conditions-table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  color: var(--muted);
+  font-size: clamp(15px, 1.18vw, 17px);
+}
+.conditions-table :is(th, td) {
+  width: 50%;
+  height: 51px;
+  padding: 10px 5px;
+  overflow-wrap: anywhere;
+}
+.conditions-table th {
+  color: white;
+  font-weight: var(--bold);
+}
+.conditions-table tbody tr {
+  border-top: 1px solid #ffffff0d;
+  transition: background-color 240ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .conditions-table tbody tr:hover {
+    background: #ffffff09;
+  }
+}
+.conditions-risk {
+  margin-top: clamp(28px, 2.5vw, 36px);
+}
+.conditions-risk-panel {
+  padding: clamp(20px, 1.67vw, 24px);
+  min-height: 158px;
+}
+.conditions-risk-panel h2 {
+  font-size: clamp(23px, 2.1vw, 30px);
+}
+.conditions-risk-panel p {
+  margin-top: 16px;
+  font-size: var(--copy);
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .conditions-page {
+    --title: clamp(24px, 6.4vw, 30px);
+    --section-space: 42px;
+  }
+  .conditions-table {
+    padding: 0 8px 5px;
+  }
+  .conditions-table :is(th, td) {
+    height: 48px;
+    padding: 10px 6px;
+  }
+  .conditions-table table {
+    font-size: clamp(13px, 3.6vw, 15px);
+  }
+  .conditions-risk-panel {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conditions-table tbody tr {
+    transition: none;
+  }
+}

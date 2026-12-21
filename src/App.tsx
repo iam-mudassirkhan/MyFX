@@ -13,12 +13,14 @@ import { Modal } from './components/ui/Modal'
 import { accounts, deposit, type Preview } from './data/homepage'
 import { AccountsOverviewPage } from './pages/AccountsOverviewPage'
 import { CompareAccountsPage } from './pages/CompareAccountsPage'
-import { accountsPath, compareAccountsPath } from './routing'
+import { TradingConditionsPage } from './pages/TradingConditionsPage'
+import { accountsPath, compareAccountsPath, tradingConditionsPath } from './routing'
 import { leverage } from './data/tradingAccounts'
 
 const instrumentPages = new Map([
   [accountsPath, <AccountsOverviewPage />],
   [compareAccountsPath, <CompareAccountsPage />],
+  [tradingConditionsPath, <TradingConditionsPage />],
   [forexPath, <ForexPage />],
   [preciousMetalsPath, <PreciousMetalsPage />],
   [indicesPath, <IndicesPage />],

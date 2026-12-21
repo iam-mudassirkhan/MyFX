@@ -8,6 +8,8 @@ interface Props {
   fallback?: string
   alt: string
   accountLink: string
+  breadcrumb?: string
+  actionLabel?: string
 }
 
 export function InstrumentHero({
@@ -18,15 +20,21 @@ export function InstrumentHero({
   fallback,
   alt,
   accountLink,
+  breadcrumb,
+  actionLabel = 'Explore accounts',
 }: Props) {
   return (
     <section className="instrument-hero" aria-labelledby="instrument-title">
       <div>
-        <nav aria-label="Breadcrumb" className="fx-kicker">
-          <SiteLink href="/#markets">Markets</SiteLink>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{name}</span>
-        </nav>
+        {breadcrumb ? (
+          <div className="fx-kicker">{breadcrumb}</div>
+        ) : (
+          <nav aria-label="Breadcrumb" className="fx-kicker">
+            <SiteLink href="/#markets">Markets</SiteLink>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{name}</span>
+          </nav>
+        )}
         <h1 id="instrument-title">
           {name}
           <br />
@@ -34,7 +42,7 @@ export function InstrumentHero({
         </h1>
         <p>{description}</p>
         <SiteLink className="fx-button fx-primary" href={accountLink}>
-          Explore accounts
+          {actionLabel}
         </SiteLink>
       </div>
       <img

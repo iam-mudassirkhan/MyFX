@@ -239,7 +239,11 @@ export function SiteFooter({ open }: { open: OpenPreview }) {
             <nav key={heading} aria-label={heading}>
               <h2>{heading}</h2>
               {links.map((link) =>
-                'info' in link ? (
+                'info' in link && link.info.path ? (
+                  <SiteLink key={link.label} href={link.info.path}>
+                    {link.label}
+                  </SiteLink>
+                ) : 'info' in link ? (
                   <button key={link.label} onClick={() => open(link.info)}>
                     {link.label}
                   </button>

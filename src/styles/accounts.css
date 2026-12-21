@@ -1,3 +1,8 @@
+.fx {
+  --account-panel-reflection: radial-gradient(ellipse 70% 12% at 62% 103%, #a523344f, transparent);
+  --account-panel-inset: inset 0 1px 2px #ffffff40, inset 0 -1px 3px #e32c4330;
+}
+
 .accounts-page {
   padding-bottom: clamp(44px, 4vw, 60px);
 }
@@ -204,11 +209,9 @@
   border: 1px solid #ffffff26;
   border-radius: 21px;
   background:
-    radial-gradient(ellipse 70% 12% at 62% 103%, #a523344f, transparent),
+    var(--account-panel-reflection),
     linear-gradient(175deg, #151516, #050505 26%, #020202 82%, #12080a);
-  box-shadow:
-    inset 0 1px 2px #ffffff40,
-    inset 0 -1px 3px #e32c4330;
+  box-shadow: var(--account-panel-inset);
 }
 .account-table-wrap {
   margin-top: 25px;
