@@ -111,8 +111,11 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
                     if (e.key === 'ArrowDown') {
                       e.preventDefault()
                       setExpanded(section)
-                      const parent = e.currentTarget.parentElement
-                      requestAnimationFrame(() => parent?.querySelector('a')?.focus())
+                      const trigger = e.currentTarget
+                      const parent = trigger.parentElement
+                      requestAnimationFrame(() => {
+                        if (document.activeElement === trigger) parent?.querySelector('a')?.focus()
+                      })
                     }
                   }}
                 >

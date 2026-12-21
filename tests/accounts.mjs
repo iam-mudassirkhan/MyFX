@@ -113,6 +113,31 @@ async function verify(browser, engine, mobile) {
     await activate(page.locator('footer').getByRole('link', { name: 'Accounts', exact: true }))
     await page.waitForURL(base + '/accounts')
     await menu()
+    const compareMenuLink = page.locator('.fx-options').getByRole('link', { name: 'Compare accounts', exact: true })
+    assert.equal(await compareMenuLink.getAttribute('href'), '/accounts/compare')
+    if (!mobile) {
+      await trigger.evaluate((button) => {
+        button.focus()
+        button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+        button.parentElement.querySelector('a[href="/accounts/compare"]').focus()
+      })
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      assert(await compareMenuLink.evaluate((link) => link === document.activeElement))
+    }
+    await activate(compareMenuLink)
+    await page.waitForURL(base + '/accounts/compare')
+    assert.equal(await page.locator('h1').innerText(), 'Compare your\naccount options.')
+    await page.goBack()
+    await page.waitForURL(base + '/accounts')
+    if (!mobile) {
+      await trigger.hover()
+      await page.locator('.fx-options').getByRole('link', { name: 'Compare accounts', exact: true }).click()
+      await page.waitForURL(base + '/accounts/compare')
+      assert.equal(await page.locator('h1').innerText(), 'Compare your\naccount options.')
+      await page.goBack()
+      await page.waitForURL(base + '/accounts')
+    }
+    await menu()
     if (!mobile) {
       await page.waitForFunction(() => document.activeElement?.textContent === 'Accounts overview')
       assert.equal(
