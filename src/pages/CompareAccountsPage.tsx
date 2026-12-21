@@ -4,8 +4,10 @@ import { AccountTable } from '../components/accounts/AccountTable'
 import { accounts, eligibility } from '../data/tradingAccounts'
 import '../styles/accounts.css'
 import { useEffect } from 'react'
+import { useCardTilt } from '../hooks/useCardTilt'
 
 export function CompareAccountsPage() {
+  const cardTilt = useCardTilt('.account-glass')
   useEffect(() => {
     const focusAccount = () => {
       const id = location.hash.slice(1)
@@ -17,7 +19,7 @@ export function CompareAccountsPage() {
     return () => window.removeEventListener('hashchange', focusAccount)
   }, [])
   return (
-    <div className="fx-wrap accounts-page">
+    <div ref={cardTilt} className="fx-wrap accounts-page">
       <AccountsHero />
       <section
         className="fx-section account-types"

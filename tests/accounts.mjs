@@ -77,7 +77,7 @@ async function verify(browser, engine, mobile) {
     assert.deepEqual(await page.locator('.account-glass > strong').allTextContents(), deposits)
     assert.equal(
       await page.locator('.account-featured .account-badge').innerText(),
-      'Featured Account',
+      'Most Selling',
     )
     assert.equal(await page.locator('video').count(), 0)
     assert(!requests.some((url) => url.includes('fox-hero')))
@@ -159,7 +159,16 @@ async function verify(browser, engine, mobile) {
       const prime = page.locator('.account-featured')
       await prime.hover()
       const box = await prime.boundingBox()
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2)
+      await page.waitForFunction(() => {
+        const card = document.querySelector('.account-featured')
+        return card.hasAttribute('data-tilting') && parseFloat(card.style.getPropertyValue('--card-tilt-y')) < 0
+      })
+      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2)
+      await page.waitForFunction(() => {
+        const card = document.querySelector('.account-featured')
+        return parseFloat(card.style.getPropertyValue('--card-tilt-y')) > 0
+      })
       await page.waitForTimeout(350)
       assert.notEqual(await prime.evaluate((el) => getComputedStyle(el).transform), 'none')
       assert(await prime.evaluate((el) => !!el.style.getPropertyValue('--spot-x')))
@@ -169,13 +178,16 @@ async function verify(browser, engine, mobile) {
       await page.screenshot({ path: `${output}/accounts-start-hover.png` })
     }
     await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.waitForFunction(() => !document.querySelector('.account-glass[data-tilting]'))
     if (!mobile) {
       await page.locator('.account-featured').hover()
+      assert.equal(await page.locator('.account-glass[data-tilting]').count(), 0)
       assert.equal(
         await page.locator('.account-featured').evaluate((el) => getComputedStyle(el).transform),
         'none',
       )
     }
+    if (mobile) assert.equal(await page.locator('.account-glass[data-tilting]').count(), 0)
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     const widths =
       process.env.ACCOUNTS_QUICK === '1'

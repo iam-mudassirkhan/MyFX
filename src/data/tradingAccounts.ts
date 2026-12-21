@@ -40,7 +40,7 @@ export const accounts: readonly TradingAccount[] = [
     artwork: '/foxnance/prime.webp',
     accent: true,
     isFeatured: true,
-    badgeLabel: 'Featured Account',
+    badgeLabel: 'Most Selling',
   },
   {
     id: 'fox-raw',

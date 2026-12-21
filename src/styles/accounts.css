@@ -200,6 +200,14 @@
       0 12px 30px #000c,
       0 0 21px #e2273a55;
   }
+  .account-glass[data-tilting] {
+    transform: perspective(1100px) translateY(-8px) scale(1.02)
+      rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+    transition:
+      transform 110ms ease-out,
+      border-color 300ms,
+      box-shadow 300ms;
+  }
 }
 .account-table-wrap {
   border: 1px solid #ffffff26;
