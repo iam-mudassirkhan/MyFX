@@ -5,9 +5,13 @@ import '../../styles/glass-panel.css'
 export function GlassPanel({
   children,
   className = '',
+  id,
+  tabIndex,
 }: {
   children: ReactNode
   className?: string
+  id?: string
+  tabIndex?: number
 }) {
   const panel = useRef<HTMLDivElement>(null)
   const bounds = useRef<DOMRect | null>(null)
@@ -51,6 +55,8 @@ export function GlassPanel({
   return (
     <div
       ref={panel}
+      id={id}
+      tabIndex={tabIndex}
       className={'glass-panel ' + className}
       onPointerEnter={enter}
       onPointerMove={move}

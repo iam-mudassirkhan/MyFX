@@ -8,7 +8,7 @@ await testInstrument({
   symbols: ['Apple', 'Microsoft', 'Tesla'],
   description: 'Explore price movements of global company shares.',
   meta: /price movements of global company shares/,
-  artwork: 'shares-cfds-hero.webp',
+  artwork: 'home-icons/shares.webp',
   alternate: { name: 'Commodities', slug: 'commodities', symbol: 'WTI' },
   mobileWidths: [320, 360, 375, 412, 430, 540, 600, 390],
   desktopWidths: [2560, 1920, 1366, 1280, 1024, 820, 768, 1440],

@@ -1,5 +1,6 @@
 import type { Candle } from '../../types/instruments'
 import { Section } from '../ui/Section'
+import { GlassPanel } from '../ui/GlassPanel'
 
 type ChartProps = { symbol: string; candles: Candle[] }
 
@@ -47,13 +48,15 @@ export function CandlestickChart({ symbol, candles }: ChartProps) {
 export function InstrumentTradingChart(props: ChartProps) {
   return (
     <Section id="chart" title="Trading chart" subtitle="Illustrative chart — not live market data.">
-      <figure className="fx-card instrument-chart">
-        <figcaption>
-          <strong>{props.symbol}</strong>
-          <span>Illustrative chart</span>
-        </figcaption>
-        <CandlestickChart {...props} />
-      </figure>
+      <GlassPanel className="instrument-chart">
+        <figure>
+          <figcaption>
+            <strong>{props.symbol}</strong>
+            <span>Illustrative chart</span>
+          </figcaption>
+          <CandlestickChart {...props} />
+        </figure>
+      </GlassPanel>
     </Section>
   )
 }

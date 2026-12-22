@@ -7,7 +7,7 @@ interface Props {
   artwork: string
   fallback?: string
   alt: string
-  accountLink: string
+  accountLink?: string
   breadcrumb?: string
   actionLabel?: string
   artworkWidth?: number
@@ -45,13 +45,14 @@ export function InstrumentHero({
         )}
         <h1 id="instrument-title">
           {name}
-          <br />
-          <span>{heading}</span>
+          {heading && <><br /><span>{heading}</span></>}
         </h1>
         <p>{description}</p>
-        <SiteLink className="fx-button fx-primary" href={accountLink}>
-          {actionLabel}
-        </SiteLink>
+        {accountLink && (
+          <SiteLink className="fx-button fx-primary" href={accountLink}>
+            {actionLabel}
+          </SiteLink>
+        )}
       </div>
       <img
         src={artwork}

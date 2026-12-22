@@ -86,11 +86,11 @@ async function verify(browser, engine, mobile) {
         i.loading = 'eager'
         return i.decode()
       })
-      assert.equal(await image.evaluate((i) => i.naturalWidth), 131)
+      assert.equal(await image.evaluate((i) => i.naturalWidth), 600)
     }
     assert.deepEqual(await page.locator('tbody th').allTextContents(), names)
     assert.deepEqual(
-      await page.locator('tbody td:last-child').allTextContents(),
+      await page.locator('tbody td:last-child .account-cell-value').allTextContents(),
       Array(4).fill('1:500'),
     )
     const scan = await new AxeBuilder({ page }).analyze()
@@ -129,7 +129,9 @@ async function verify(browser, engine, mobile) {
     await activate(compareMenuLink)
     await page.waitForURL(base + '/accounts/compare')
     assert.equal(await page.locator('h1').innerText(), 'Find your\ntrading account.')
-    assert.deepEqual(await page.locator('thead th').allTextContents(), ['Account', 'Deposit', 'Leverage'])
+    assert.deepEqual(await page.locator('thead th').allTextContents(), ['Account', 'Deposit', 'Spread', 'Swap', 'Leverage'])
+    assert.deepEqual(await page.locator('.account-table-wrap tbody td:nth-child(3) .account-cell-value').allTextContents(), Array(4).fill('Pending confirmation'))
+    assert.deepEqual(await page.locator('.account-table-wrap tbody td:nth-child(4) .account-cell-value').allTextContents(), Array(4).fill('Pending confirmation'))
     await page.goBack()
     await page.waitForURL(base + '/#accounts')
     if (!mobile) {
@@ -156,6 +158,14 @@ async function verify(browser, engine, mobile) {
     assert.deepEqual(compareScan.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]), [])
     if (!mobile) {
       await page.evaluate(() => document.activeElement?.blur())
+      const comparison = page.locator('.account-table-wrap')
+      await comparison.scrollIntoViewIfNeeded()
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await page.mouse.move(0, 0)
+      await comparison.hover({ position: { x: 40, y: 20 } })
+      await page.waitForFunction(() => document.querySelector('.account-table-wrap')?.hasAttribute('data-tilting'))
+      assert(await comparison.evaluate((element) => !!element.style.getPropertyValue('--spot-x')))
+      assert.notEqual(await comparison.evaluate((element) => getComputedStyle(element).transform), 'none')
       const prime = page.locator('.account-featured')
       await prime.hover()
       const box = await prime.boundingBox()

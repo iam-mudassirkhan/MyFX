@@ -1,4 +1,5 @@
 import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, compareAccountsPath, tradingConditionsPath, metatrader5Path, partnershipsPath, academyPath } from '../routing'
+import { aboutUsPath, contactUsPath, helpCenterPath, legalDocumentsPath } from '../routing'
 import type { MarketId } from '../types/markets'
 import { eligibility } from './tradingAccounts'
 import { webTrader } from './webTrader'
@@ -34,14 +35,6 @@ export const login: Preview = {
   body: 'Client login is not connected in this preview. You can explore the markets without signing in.',
   next: 'markets',
 }
-export const register: Preview = {
-  title: 'Open Account',
-  body:
-    'Account opening is not available in this preview. Compare the minimum deposits before choosing an account. ' +
-    eligibility,
-  compare: true,
-}
-
 const markets: (Omit<Feature, 'body'> & { art: MarketId })[] = [
   {
     title: 'Forex',
@@ -140,8 +133,8 @@ export const tools: Feature[] = [
   },
 ]
 export const heroMedia = {
-  video: '/foxnance/home-v2/fox-hero.mp4',
-  poster: '/foxnance/home-v2/fox-hero.webp',
+  video: '/foxnance/home-v3/fox-hero.mp4',
+  poster: '/foxnance/home-v3/fox-hero.webp',
   width: 1280,
   height: 720,
 }
@@ -187,6 +180,7 @@ export const academy = {
 }
 export const about = {
   title: 'About us',
+  path: aboutUsPath,
   body: 'Foxnance brings markets, trading platforms and education together. Company and regulatory information is pending confirmation.',
   next: 'platforms',
 }
@@ -200,15 +194,18 @@ export const company: Preview[] = [
   about,
   {
     title: 'Contact',
+      path: contactUsPath,
     body: 'Official contact details and the enquiry form are pending confirmation.',
   },
   {
     title: 'Help center',
+      path: helpCenterPath,
     body: 'Account and platform support is not connected in this preview. Explore the account options on this page.',
     next: 'accounts',
   },
   {
     title: 'Legal documents',
+      path: legalDocumentsPath,
     body: 'Client-approved policies, agreements and risk disclosures are pending. No final documents are available in this preview.',
   },
 ]

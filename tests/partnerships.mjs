@@ -53,8 +53,14 @@ try {
       await page.waitForFunction(() => [...document.querySelectorAll('.partnership-page img')].every((img) => img.complete && img.naturalWidth > 0))
       assert.deepEqual(videoRequests, [])
       assert.equal(await page.locator('.partnership-card').count(), 2)
+      assert.equal(await page.locator('.partnership-card img[src="/foxnance/partnership-brokers.webp"]').count(), 1)
+      assert.equal(await page.locator('.partnership-card img[src="/foxnance/partnership-affiliate.webp"]').count(), 1)
       assert.equal(await page.locator('.partnership-resource').count(), 3)
-      assert.equal(await page.locator('.partnership-resource-rings').count(), 1)
+      assert.deepEqual(await page.locator('.partnership-resource-top img').evaluateAll((images) => images.map((image) => image.getAttribute('src'))), [
+        '/foxnance/partnership-brokers.webp',
+        '/foxnance/partnership-affiliate.webp',
+        '/foxnance/partnership-support.webp',
+      ])
 
       for (const name of ['Introducing Brokers', 'Affiliate Partners']) {
         const learn = page.getByRole('button', { name: 'Learn more about ' + name })

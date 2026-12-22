@@ -33,10 +33,10 @@ export function AccountsHero() {
         </SiteLink>
       </div>
       <img
-        src="/foxnance/accounts-hero.webp"
+        src="/foxnance/accounts-hero-transparent.webp"
         alt="Four ascending metallic blocks labeled S, E, P and R"
-        width="596"
-        height="320"
+        width="960"
+        height="540"
         fetchPriority="high"
       />
     </section>

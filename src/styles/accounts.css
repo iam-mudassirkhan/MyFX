@@ -47,7 +47,8 @@
   display: block;
   width: 100%;
   height: auto;
-  mask-image: linear-gradient(90deg, transparent, var(--brand-black) 2% 98%, transparent);
+  aspect-ratio: 596 / 320;
+  object-fit: contain;
 }
 
 .account-types > h2 {
@@ -116,6 +117,17 @@
   z-index: -1;
   mask-image: linear-gradient(90deg, transparent, var(--brand-black) 15%);
   transition: transform 300ms cubic-bezier(0.22, 0.75, 0.28, 1);
+}
+.accounts-page .account-glass .fx-home-icon {
+  width: min(43%, 140px);
+  max-width: 43%;
+  max-height: 36%;
+  top: 44px;
+  right: 4%;
+  object-fit: contain;
+  mask-image: none;
+  mix-blend-mode: normal;
+  filter: none;
 }
 .account-glass h3 {
   font-size: clamp(20px, 1.8vw, 26px);
@@ -208,6 +220,10 @@
       border-color 300ms,
       box-shadow 300ms;
   }
+  .fx .accounts-page .account-glass[data-tilting]:hover {
+    transform: perspective(1100px) translateY(-8px) scale(1.02)
+      rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+  }
 }
 .account-table-wrap {
   border: 1px solid #ffffff26;
@@ -222,12 +238,43 @@
   padding: 0 14px;
   overflow-x: auto;
 }
+.fx .accounts-page .account-table-wrap {
+  border-color: #ffffff26;
+  background:
+    var(--account-panel-reflection),
+    linear-gradient(155deg, #151516, #050505 26%, #020202 82%, color-mix(in srgb, var(--brand-red) 8%, var(--brand-black)));
+  box-shadow: var(--account-panel-inset), 0 7px 22px #0008;
+  border-radius: 21px;
+}
+.account-cell-label {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fx .accounts-page .account-table-wrap:hover {
+    --card-hover-scale: 1.005;
+    z-index: 2;
+    transform: perspective(1400px) translateY(-4px)
+      rotateX(calc(var(--card-tilt-x, 0deg) * 0.25))
+      rotateY(calc(var(--card-tilt-y, 0deg) * 0.25));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx .accounts-page .account-table-wrap {
+    transform: none !important;
+  }
+}
 .account-table-wrap table {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
   text-align: left;
   font-size: 17px;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 761px) {
+  .account-table-wrap :is(th, td):first-child {
+    width: 19%;
+  }
 }
 .account-table-wrap :is(th, td) {
   padding: 14px 5px;
@@ -302,6 +349,39 @@
   }
   .account-table-wrap :is(th, td) {
     padding: 11px 5px;
+  }
+  .account-table-wrap table,
+  .account-table-wrap tbody {
+    display: block;
+  }
+  .account-table-wrap thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .account-table-wrap tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px 0;
+    gap: 0 10px;
+  }
+  .account-table-wrap tbody th {
+    grid-column: 1 / -1;
+    font-size: 18px;
+  }
+  .account-table-wrap tbody :is(th, td) {
+    width: auto;
+    height: auto;
+    padding: 5px 6px;
+  }
+  .account-cell-label {
+    display: block;
+    color: var(--brand-white);
+    font-size: 12px;
+    margin-bottom: 3px;
   }
 }
 @media (max-width: 600px) {

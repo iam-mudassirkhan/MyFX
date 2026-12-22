@@ -13,7 +13,7 @@ import {
   type OpenPreview,
 } from '../data/homepage'
 import { AccountCard } from '../components/accounts/AccountCard'
-import { academyPath, compareAccountsPath } from '../routing'
+import { academyPath, compareAccountsPath, economicCalendarPath, marketNewsPath } from '../routing'
 import { useCardTilt } from '../hooks/useCardTilt'
 import '../styles/home-icons.css'
 
@@ -38,9 +38,9 @@ function MarketCard({ entry, open, tool = false }: Props & { entry: Feature; too
         <SiteLink
           className="fx-link"
           href={entry.path}
-          aria-label={'Explore market for ' + entry.title}
+          aria-label={(tool ? 'Explore tools for ' : 'Explore market for ') + entry.title}
         >
-          Explore market
+          {tool ? 'Explore tools' : 'Explore market'}
         </SiteLink>
       ) : (
         <button
@@ -186,7 +186,7 @@ export function HomeContent({ open }: Props) {
       >
         <div className="fx-grid fx-three">
           {tools.map((entry) => (
-            <MarketCard key={entry.art} entry={entry} open={open} tool />
+            <MarketCard key={entry.art} entry={{ ...entry, path: entry.art === 'economic-calendar' ? economicCalendarPath : entry.art === 'insights' ? marketNewsPath : undefined }} open={open} tool />
           ))}
         </div>
       </Section>
@@ -195,9 +195,9 @@ export function HomeContent({ open }: Props) {
           <h2 id="company-title">Beyond boundaries. Beyond expectations.</h2>
           <p>Discover Foxnance.</p>
         </div>
-        <button className="fx-button fx-outline" onClick={() => open(about)}>
+        <SiteLink className="fx-button fx-outline" href={about.path}>
           About us
-        </button>
+        </SiteLink>
       </section>
     </div>
   )

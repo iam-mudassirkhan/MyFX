@@ -7,6 +7,6 @@ await testInstrument({
   symbols: ['EUR/USD', 'GBP/USD', 'USD/JPY'],
   description: 'Explore major, minor and exotic currency pairs.',
   meta: /currency pairs/,
-  artwork: 'forex-coins.webp',
+  artwork: 'home-icons/forex.webp',
   alternate: { name: 'Precious Metals', slug: 'precious-metals', symbol: 'XAU/USD' },
 })

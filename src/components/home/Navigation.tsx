@@ -1,5 +1,6 @@
 import { SiteLink } from '../ui/SiteLink'
-import { academyPath, partnershipsPath, usePagePath } from '../../routing'
+import { academyPath, partnershipsPath, toolsPath, tradingCalculatorsPath, economicCalendarPath, marketNewsPath, usePagePath } from '../../routing'
+import { toolResources } from '../../data/toolResources'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ChevronDown } from 'lucide-react'
 import { Modal } from '../ui/Modal'
@@ -8,10 +9,9 @@ import {
   comparison,
   conditions,
   platforms,
-  company,
   tools,
+  company,
   login,
-  register,
   partnership,
   academy,
   type OpenPreview,
@@ -21,13 +21,18 @@ import {
 type Link = { label: string; section: string } | { label: string; info: Preview }
 type Group = { label: string; section: string; path?: string; links?: { label: string; info: Preview }[] }
 const previews = (entries: Preview[]) => entries.map((info) => ({ label: info.title, info }))
+const toolMenu = [
+  { ...tools[0], path: tradingCalculatorsPath },
+  { ...tools[1], path: economicCalendarPath },
+  { ...tools[2], path: marketNewsPath },
+]
 const groups: Group[] = [
   { label: 'Markets', section: 'markets', links: previews(categories) },
   { label: 'Accounts', section: 'accounts', links: previews([comparison, conditions]) },
   { label: 'Platforms', section: 'platforms', links: previews(platforms) },
   { label: 'IB & Partnerships', section: 'partners', path: partnershipsPath },
   { label: 'Academy', section: 'academy', path: academyPath },
-  { label: 'Tools', section: 'tools', links: previews(tools) },
+  { label: 'Tools', section: 'tools', links: previews(toolMenu) },
   { label: 'Company', section: 'about', links: previews(company) },
 ]
 
@@ -100,7 +105,7 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
               <>
                 <button
                   aria-current={
-                    links.some((link) => link.info.path === path) ? 'location' : undefined
+                    links.some((link) => link.info.path === path) || (section === 'tools' && path === toolsPath) ? 'location' : undefined
                   }
                   aria-expanded={active}
                   onClick={(e) => {
@@ -127,7 +132,7 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
                 </button>
                 {active && (
                   <div className="fx-options">
-                    <SiteLink href={'/#' + section} onClick={follow}>
+                      <SiteLink href={'/#' + section} onClick={follow}>
                       {label} overview
                     </SiteLink>
                     {links.map((link) =>
@@ -174,7 +179,7 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
   )
 }
 
-export function SiteHeader({ open }: { open: OpenPreview }) {
+export function SiteHeader({ open, onOpenAccount }: { open: OpenPreview; onOpenAccount: (trigger: HTMLButtonElement) => void }) {
   const [drawer, setDrawer] = useState(false)
   const close = () => setDrawer(false)
   useEffect(() => {
@@ -198,8 +203,8 @@ export function SiteHeader({ open }: { open: OpenPreview }) {
         <button className="fx-login" onClick={() => open(login)}>
           Login
         </button>
-        <button className="fx-button fx-primary" onClick={() => open(register)}>
-          Open Account
+        <button className="fx-button fx-primary" onClick={(event) => onOpenAccount(event.currentTarget)}>
+          <span>Open Account</span>
         </button>
       </div>
       {drawer && (
@@ -227,8 +232,8 @@ const footerLinks: { heading: string; links: Link[] }[] = [
     links: [
       { label: 'IB & Partnerships', info: partnership },
       { label: 'Academy', info: academy },
-      { label: 'Trading tools', section: 'tools' },
-      { label: 'Market analysis', info: tools[2] },
+      { label: 'Trading tools', info: { title: 'Trading tools', body: '', path: toolsPath } },
+      { label: 'Market analysis', info: toolResources.find((resource) => resource.id === 'news')! },
     ],
   },
   { heading: 'Company', links: previews(company) },

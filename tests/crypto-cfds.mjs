@@ -9,7 +9,7 @@ await testInstrument({
   symbols: ['BTC/USD', 'ETH/USD'],
   description: 'Explore digital asset price movements.',
   meta: /cryptocurrency CFDs/,
-  artwork: 'crypto-cfds-hero.webp',
+  artwork: 'home-icons/crypto.webp',
   alternate: { name: 'Shares CFDs', slug: 'shares-cfds', symbol: 'Apple' },
   mobileWidths: [320, 360, 375, 412, 430, 540, 600, 390],
   desktopWidths: [2560, 1920, 1366, 1280, 1024, 820, 768, 1440],

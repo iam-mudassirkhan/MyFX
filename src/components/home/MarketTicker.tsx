@@ -1,69 +1,66 @@
-import { createElement, useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { tradingViewSymbols } from '../../data/tradingView'
 
-const tag = 'tv-tickers'
-const scriptUrl = 'https://widgets.tradingview-widget.com/w/en/tv-tickers.js'
-let widgetLoad: Promise<void> | undefined
-
-function loadTradingViewTicker() {
-  if (customElements.get(tag)) return Promise.resolve()
-  if (!widgetLoad) {
-    widgetLoad = new Promise<void>((resolve, reject) => {
-      const script = document.createElement('script')
-      script.type = 'module'
-      script.src = scriptUrl
-
-      const fail = () => {
-        window.clearTimeout(timeout)
-        script.remove()
-        reject(new Error('TradingView ticker could not be loaded'))
-      }
-      const timeout = window.setTimeout(fail, 15000)
-      script.onerror = fail
-      script.onload = () => {
-        void customElements.whenDefined(tag).then(() => {
-          window.clearTimeout(timeout)
-          resolve()
-        })
-      }
-      document.head.appendChild(script)
-    }).catch((error: unknown) => {
-      widgetLoad = undefined
-      throw error
-    })
-  }
-  return widgetLoad
-}
+type Status = 'loading' | 'ready' | 'unavailable'
 
 export function MarketTicker() {
-  const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
+  const frame = useRef<HTMLIFrameElement>(null)
+  const [status, setStatus] = useState<Status>('loading')
+  const [attempt, setAttempt] = useState(0)
+  const [height, setHeight] = useState(64)
 
   useEffect(() => {
-    let active = true
-    void loadTradingViewTicker().then(
-      () => { if (active) setStatus('ready') },
-      () => { if (active) setStatus('unavailable') },
-    )
-    return () => { active = false }
-  }, [])
+    const timeout = window.setTimeout(() => setStatus('unavailable'), 25000)
+    function receive(event: MessageEvent<unknown>) {
+      if (event.origin !== location.origin || event.source !== frame.current?.contentWindow) return
+      if (!event.data || typeof event.data !== 'object') return
+      const message = event.data as { type?: string; status?: string; height?: number }
+      if (message.type !== 'foxnance-market-ticker') return
+      if (message.status === 'ready' || message.status === 'unavailable') {
+        window.clearTimeout(timeout)
+        setStatus(message.status)
+      }
+      if (typeof message.height === 'number' && Number.isFinite(message.height))
+        setHeight(Math.max(48, Math.min(240, message.height)))
+    }
+    window.addEventListener('message', receive)
+    return () => {
+      window.clearTimeout(timeout)
+      window.removeEventListener('message', receive)
+    }
+  }, [attempt])
+
+  function retry() {
+    setHeight(64)
+    setStatus('loading')
+    setAttempt((value) => value + 1)
+  }
 
   return (
     <section className="fx-prices" aria-label="Market prices from TradingView">
       <div className="fx-wrap">
         <div className="fx-price-card" data-status={status} aria-busy={status === 'loading'}>
-          {status === 'ready' ? createElement(tag, {
-            symbols: tradingViewSymbols.join(','),
-            direction: 'horizontal',
-            'item-size': 'normal',
-            'hide-chart': '',
-            theme: 'dark',
-            transparent: '',
-          }) : (
-            <p className="fx-ticker-status" role="status">
-              {status === 'loading' ? 'Loading TradingView prices…' : (
-                <>Market prices are currently unavailable. <a href="https://www.tradingview.com/markets/">View on TradingView</a></>
-              )}
-            </p>
+          {status !== 'unavailable' && (
+            <iframe
+              key={attempt}
+              ref={frame}
+              className="fx-ticker-frame"
+              title="Live market prices from TradingView"
+              src={'/market-ticker-widget.html?symbols=' + encodeURIComponent(tradingViewSymbols.join(','))}
+              style={{ height }}
+              aria-hidden={status !== 'ready'}
+              tabIndex={status === 'ready' ? 0 : -1}
+            />
+          )}
+          {status === 'loading' && <p className="fx-ticker-status" role="status">Loading market prices…</p>}
+          {status === 'unavailable' && (
+            <div className="fx-ticker-error" role="status">
+              <div>
+                <strong>Unable to fetch price</strong>
+                <p>Market data may be temporarily unavailable. Check your connection or try again.</p>
+              </div>
+              <button type="button" onClick={retry}>Try again</button>
+            </div>
           )}
         </div>
         <p className="fx-ticker-credit">

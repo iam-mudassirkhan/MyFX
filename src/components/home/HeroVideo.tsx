@@ -7,6 +7,12 @@ export function HeroVideo() {
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const video = ref.current!
+    const resume = () => {
+      if (motion.matches || document.hidden || !video.paused || video.error || !video.hasAttribute('src')) return
+      void video.play().catch(() => {
+        // The poster remains available if autoplay is blocked.
+      })
+    }
     const sync = () => {
       video.autoplay = !motion.matches
       if (motion.matches) {
@@ -19,13 +25,17 @@ export function HeroVideo() {
       if (!video.hasAttribute('src')) video.src = heroMedia.video
 
       // Request playback after assigning the source, including in WebKit.
-      void video.play().catch(() => {
-        // Keep the poster if the browser blocks playback.
-      })
+      resume()
     }
     sync()
+    video.addEventListener('pause', resume)
+    document.addEventListener('visibilitychange', resume)
     motion.addEventListener('change', sync)
-    return () => motion.removeEventListener('change', sync)
+    return () => {
+      video.removeEventListener('pause', resume)
+      document.removeEventListener('visibilitychange', resume)
+      motion.removeEventListener('change', sync)
+    }
   }, [])
   return (
     <div className="fx-scene">

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { SiteHeader, SiteFooter } from './components/home/Navigation'
 import { Homepage } from './pages/Homepage'
 import { ForexPage } from './pages/ForexPage'
@@ -21,16 +21,34 @@ import { useEdgeMotion } from './hooks/useEdgeMotion'
 import { EdgeTraces } from './components/ui/EdgeTraces'
 import { CompareAccountsPage } from './pages/CompareAccountsPage'
 import { TradingConditionsPage } from './pages/TradingConditionsPage'
+import { ToolsPage } from './pages/ToolsPage'
+import { TradingCalculatorsPage } from './pages/TradingCalculatorsPage'
+import { EconomicCalendarPage } from './pages/EconomicCalendarPage'
+import { MarketNewsPage } from './pages/MarketNewsPage'
+import { toolsPath, tradingCalculatorsPath, economicCalendarPath, marketNewsPath } from './routing'
 import { accountsPath, compareAccountsPath, tradingConditionsPath, metatrader5Path, replaceLocation } from './routing'
 import { leverage } from './data/tradingAccounts'
+import { aboutUsPath, contactUsPath, helpCenterPath, legalDocumentsPath } from './routing'
+import { AboutUsPage } from './pages/AboutUsPage'
+import { ContactUsPage } from './pages/ContactUsPage'
+import { HelpCenterPage } from './pages/HelpCenterPage'
+import { LegalDocumentsPage } from './pages/LegalDocumentsPage'
+
+const SignupDialog = lazy(() => import('./components/auth/SignupDialog'))
 
 const instrumentPages = new Map([
+  [aboutUsPath, <AboutUsPage />],
+  [contactUsPath, <ContactUsPage />],
+  [helpCenterPath, <HelpCenterPage />],
+  [legalDocumentsPath, <LegalDocumentsPage />],
   [academyPath, <AcademyPage />],
   [partnershipsPath, <IBPartnershipsPage />],
   [metatrader5Path, <MetaTrader5Page />],
   [webTraderPath, <WebTraderPage />],
   [compareAccountsPath, <CompareAccountsPage />],
   [tradingConditionsPath, <TradingConditionsPage />],
+  [economicCalendarPath, <EconomicCalendarPage />],
+  [marketNewsPath, <MarketNewsPage />],
   [forexPath, <ForexPage />],
   [preciousMetalsPath, <PreciousMetalsPage />],
   [indicesPath, <IndicesPage />],
@@ -57,6 +75,14 @@ export function App() {
 
 function Site({ path }: { path: string }) {
   const [info, open] = useState<Preview | null>(null)
+  const [signupOpen, setSignupOpen] = useState(false)
+  const signupTrigger = useRef<HTMLButtonElement | null>(null)
+  useLayoutEffect(() => {
+    if (!signupOpen && signupTrigger.current) {
+      signupTrigger.current.focus({ preventScroll: true })
+      signupTrigger.current = null
+    }
+  }, [signupOpen])
   const cardTilt = useCardTilt()
   const edgeTargets = useEdgeMotion(cardTilt)
   const close = () => open(null)
@@ -65,10 +91,19 @@ function Site({ path }: { path: string }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <SiteHeader open={open} />
-      <main id="main">{instrumentPages.get(path) ?? <Homepage open={open} />}</main>
+      <SiteHeader open={open} onOpenAccount={(trigger) => { signupTrigger.current = trigger; open(null); setSignupOpen(true) }} />
+      <main id="main">{path === toolsPath ? <ToolsPage open={open} /> : path === tradingCalculatorsPath ? <TradingCalculatorsPage open={open} /> : instrumentPages.get(path) ?? <Homepage open={open} />}</main>
       <SiteFooter open={open} />
       <EdgeTraces targets={edgeTargets} />
+      {signupOpen && (
+        <Suspense fallback={
+          <Modal onClose={() => setSignupOpen(false)}>
+            <h2 id="dialog-heading">Loading sign-up</h2>
+          </Modal>
+        }>
+          <SignupDialog onClose={() => setSignupOpen(false)} />
+        </Suspense>
+      )}
       {info && (
         <Modal onClose={close}>
           <div className="fx-kicker">Website preview</div>

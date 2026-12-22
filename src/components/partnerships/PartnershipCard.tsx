@@ -15,8 +15,6 @@ export function PartnershipCard({
       <div className="partnership-card-art" aria-hidden="true">
         <img
           src={partnership.artwork.src}
-          srcSet={partnership.artwork.srcSet}
-          sizes="158px"
           width={partnership.artwork.width}
           height={partnership.artwork.height}
           alt=""

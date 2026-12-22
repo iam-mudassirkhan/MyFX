@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react'
 
-const surfaces = '.fx-card, .account-glass, .glass-panel, .card-glass, button:not(.fx-link), .fx-button, .circle, .fx-login, .fx-navigation, .fx-price-card'
+const surfaces = '.fx-card, .account-glass, .glass-panel, .card-glass, button:not(.fx-link, .tool-card-action), .fx-button, .circle, .fx-login, .fx-navigation, .fx-price-card'
 const pixelsPerSecond = 360
 
 export type EdgeTarget = {
@@ -49,6 +49,8 @@ export function useEdgeMotion(root: RefObject<HTMLDivElement | null>) {
     const hover = window.matchMedia('(hover: hover) and (pointer: fine)')
 
     function update(target: EventTarget | null, force = false) {
+      // Portal children can interfere with React-managed text inside the signup form.
+      if (target instanceof Element && target.closest('.signup-dialog')) target = null
       const next: HTMLElement[] = []
       let element = target instanceof Element ? target.closest<HTMLElement>(surfaces) : null
       while (element && container?.contains(element)) {

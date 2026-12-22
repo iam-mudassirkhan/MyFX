@@ -46,7 +46,7 @@ export function IBPartnershipsPage() {
         artworkWidth={partnershipArtwork.width}
         artworkHeight={partnershipArtwork.height}
         artworkSrcSet={partnershipArtwork.srcSet}
-        artworkSizes="(max-width: 760px) 185px, 230px"
+        artworkSizes="(max-width: 760px) 230px, 280px"
         alt="Glassy black and red Foxnance fox artwork"
         accountLink="#partnership-resources"
         actionLabel={partnershipIntroduction.action}

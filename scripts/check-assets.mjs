@@ -7,7 +7,12 @@ const images = [
   'academy-risk',
   'academy-globe',
   'academy-psychology',
+  'academy-icon-basics',
+  'academy-icon-risk',
+  'academy-icon-terminology',
+  'academy-icon-psychology',
   'accounts-hero',
+  'accounts-hero-transparent',
   'brand',
   'calculator',
   'commodities',
@@ -24,12 +29,16 @@ const images = [
   'mt5-desktop',
   'partnership-marketing',
   'partnership-rings',
+  'partnership-brokers',
+  'partnership-affiliate',
+  'partnership-support',
   'precious-metals-hero',
   'prime',
   'raw',
   'shares',
   'shares-cfds-hero',
   'start',
+  'trading-conditions-hero',
   'webtrader-devices',
 ]
 const required = [
@@ -42,10 +51,16 @@ const required = [
   'icon.png',
   'home-v2/fox-hero.mp4',
   'home-v2/fox-hero.webp',
+  'home-v3/fox-hero.mp4',
+  'home-v3/fox-hero.webp',
   'home-v2/academy.webp',
   'home-v2/academy-640.webp',
   'home-v2/partnership.webp',
   'home-v2/partnership-400.webp',
+  ...['calculator-320', 'calculator-900', 'globe-320', 'globe-900', 'calendar-320', 'performance-320', 'precision-320', 'chart-320'].map((name) => 'tool-art/' + name + '.webp'),
+  ...['about-hero', 'contact-hero', 'help-hero', 'legal-hero', 'vision', 'mission', 'values',
+    'terms', 'privacy', 'risk', 'aml-kyc', 'deposit-withdrawal', 'client-agreement', 'jurisdictions', 'cookies']
+    .map((name) => 'company-art/' + name + '.webp'),
 ]
 const built = new Set(
   readdirSync('dist/foxnance', { recursive: true }).map((name) => name.replaceAll('\\', '/')),
@@ -63,10 +78,12 @@ for (const name of required) {
       ? data.toString('hex', 0, 8) === '89504e470d0a1a0a'
       : data.toString('ascii', 4, 8) === 'ftyp'
   assert(valid, 'Invalid media or Git LFS pointer: ' + name)
-  if (name.startsWith('home-icons/')) {
+    if (name.startsWith('home-icons/') || name.startsWith('tool-art/') || name.startsWith('company-art/') ||
+      name === 'partnership-support.webp' || name === 'partnership-brokers.webp' ||
+      name === 'partnership-affiliate.webp' || name === 'accounts-hero-transparent.webp' || name === 'trading-conditions-hero.webp') {
     assert(
       data.toString('ascii', 12, 16) === 'VP8X' && (data[20] & 0x10) !== 0,
-      'Homepage icon must include transparency: ' + name,
+      'Icon must include transparency: ' + name,
     )
   }
 }

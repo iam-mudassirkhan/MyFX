@@ -1,6 +1,6 @@
 # Homepage card artwork
 
-Generated with the built-in image generation tool on transparent backgrounds. Each render was cropped to its alpha bounds and encoded as a 600 × 420 WebP. The source artwork for inner pages remains unchanged. Production files live in `public/foxnance/home-icons/`.
+Generated with the built-in image generation tool on transparent backgrounds. Each render was cropped to its alpha bounds and encoded as a 600 × 420 WebP. Platform inner pages also reuse the MT5 and WebTrader renders. The original scene assets remain unchanged. Production files live in `public/foxnance/home-icons/`.
 
 ## Prompt set
 

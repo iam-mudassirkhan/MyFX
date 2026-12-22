@@ -101,12 +101,27 @@ export async function testInstrument({
           .filter((el) => el.clientWidth && el.scrollWidth > el.clientWidth + 1)
           .map((el) => el.tagName)
         if (document.documentElement.scrollWidth > innerWidth) issues.push('page overflow')
-        if (img.naturalWidth !== 586 || Math.abs(w / h - 586 / 370) > 0.01) issues.push('artwork')
+        if (img.naturalWidth !== 600 || Math.abs(w / h - 586 / 370) > 0.01) issues.push('artwork')
         return issues
       })
       console.log(name, 'layout', width, problems)
       assert.deepEqual(problems, [])
       await p.screenshot({ path: out + '/' + slug + '-' + width + '.png', fullPage: true })
+    }
+    if (!mobile) {
+      await p.emulateMedia({ reducedMotion: 'no-preference' })
+      for (const selector of ['.instrument-table', '.instrument-chart']) {
+        const panel = p.locator(selector)
+        await panel.scrollIntoViewIfNeeded()
+        await panel.hover({ position: { x: 40, y: 20 } })
+        await p.waitForFunction((s) => document.querySelector(s)?.hasAttribute('data-tilting'), selector)
+        await p.waitForTimeout(150)
+        assert.notEqual(await panel.evaluate((el) => getComputedStyle(el).transform), 'none')
+        assert(await panel.evaluate((el) => !!el.style.getPropertyValue('--spot-x')))
+      }
+      await p.emulateMedia({ reducedMotion: 'reduce' })
+      assert.equal(await p.locator('.instrument-chart').evaluate((el) => getComputedStyle(el).transform), 'none')
+      await p.emulateMedia({ reducedMotion: 'no-preference' })
     }
     if (mobile) {
       await p.setViewportSize({ width: 320, height: 700 })

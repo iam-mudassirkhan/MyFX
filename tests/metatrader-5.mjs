@@ -67,7 +67,8 @@ async function verify(browser, engine, touch) {
     assert.equal(await images.count(), 2)
     for (const img of await images.all()) {
       await img.evaluate(i => { i.loading = 'eager'; return i.decode() })
-      assert.deepEqual(await img.evaluate(i => [i.naturalWidth, i.naturalHeight]), [1000, 618])
+      assert.deepEqual(await img.evaluate(i => [i.naturalWidth, i.naturalHeight]), [600, 420])
+      assert.match(await img.getAttribute('src'), /\/home-icons\/mt5-desktop\.webp$/)
     }
     assert(!requests.some(url => /fox-hero|webtrader-devices/.test(url)))
     assert.deepEqual((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id), [])

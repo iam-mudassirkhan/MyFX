@@ -19,7 +19,7 @@ export const partnerships = [
     name: 'Introducing Brokers',
     description: 'Build relationships with traders and explore referral opportunities.',
     accent: false,
-    artwork: partnershipArtwork,
+    artwork: { src: '/foxnance/partnership-brokers.webp', width: 384, height: 256 },
     action: 'Learn more',
     availability: 'pending',
     registrationPath: null,
@@ -29,7 +29,7 @@ export const partnerships = [
     name: 'Affiliate Partners',
     description: 'Explore referral opportunities through digital marketing.',
     accent: true,
-    artwork: partnershipArtwork,
+    artwork: { src: '/foxnance/partnership-affiliate.webp', width: 384, height: 256 },
     action: 'Learn more',
     availability: 'pending',
     registrationPath: null,
@@ -39,35 +39,20 @@ export const partnerships = [
 export const partnershipResources = [
   {
     id: 'referral',
-    badge: 'IB',
     name: 'Referral program',
     description: 'Referral link and partner management.',
-    artwork: 'rings',
+    artwork: { src: '/foxnance/partnership-brokers.webp', width: 384, height: 256 },
   },
   {
     id: 'marketing',
-    badge: 'M',
     name: 'Marketing support',
     description: 'Brand and campaign resources.',
-    artwork: 'marketing',
+    artwork: { src: '/foxnance/partnership-affiliate.webp', width: 384, height: 256 },
   },
   {
     id: 'support',
-    badge: 'S',
     name: 'Dedicated support',
     description: 'Partnership enquiry and assistance.',
-    artwork: null,
+    artwork: { src: '/foxnance/partnership-support.webp', width: 249, height: 320 },
   },
 ] as const
-
-export const marketingArtwork = {
-  src: '/foxnance/partnership-marketing.webp',
-  width: 160,
-  height: 92,
-} as const
-
-export const referralArtwork = {
-  src: '/foxnance/partnership-rings.webp',
-  width: 340,
-  height: 290,
-} as const

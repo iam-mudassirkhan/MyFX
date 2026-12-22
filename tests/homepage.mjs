@@ -40,7 +40,7 @@ async function load(browser, options, fail = false) {
   const page = await context.newPage()
   await page.addInitScript(observeVitals)
   page.setDefaultTimeout(10000)
-  if (fail) await page.route('**/home-v2/fox-hero.mp4', (route) => route.abort())
+  if (fail) await page.route('**/home-v3/fox-hero.mp4', (route) => route.abort())
   page.on('pageerror', (err) => errors.push(err.message))
   page.on('console', (msg) => {
     if (msg.type() === 'error' && !(fail && msg.location().url.endsWith('/fox-hero.mp4')))
@@ -180,12 +180,10 @@ async function verify(browser) {
   await p.keyboard.press('Escape')
   assert(await button('Login').evaluate((el) => el === document.activeElement))
   await button('Open Account').click()
-  assert.deepEqual(await p.locator('tbody td:first-of-type').allTextContents(), [
-    '$10',
-    '$100',
-    '$500',
-    '$2,000',
-  ])
+  const signup = p.getByRole('dialog', { name: 'Create your account' })
+  await signup.waitFor()
+  assert.equal(await signup.getByLabel('Full name').count(), 1)
+  assert.equal(await signup.getByRole('button', { name: 'Sign up with Google' }).count(), 1)
   await button('Close').click()
   await p.waitForTimeout(350)
   console.log('Desktop, localhost lab', await p.evaluate(() => window.metrics))
@@ -208,10 +206,13 @@ async function verify(browser) {
   }
   await audit(p)
   await button('Company').click()
-  await button('Legal documents').first().click()
-  await p.locator('dialog[open]').waitFor()
   await p.keyboard.press('Escape')
   assert(await button('Company').evaluate((el) => el === document.activeElement))
+  await button('Company').click()
+  await p.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Legal documents' }).click()
+  await p.waitForURL(url + 'company/legal-documents')
+  await p.goBack()
+  await p.waitForURL(url)
   for (const [text, id] of [
     ['Explore Markets', 'markets'],
     ['Start Trading', 'accounts'],

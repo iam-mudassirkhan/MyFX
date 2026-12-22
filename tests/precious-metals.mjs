@@ -7,6 +7,6 @@ await testInstrument({
   symbols: ['XAU/USD', 'XAG/USD'],
   description: 'Explore gold and silver price movements.',
   meta: /gold and silver/,
-  artwork: 'precious-metals-hero.webp',
+  artwork: 'home-icons/metals.webp',
   alternate: { name: 'Forex', slug: 'forex', symbol: 'EUR/USD' },
 })

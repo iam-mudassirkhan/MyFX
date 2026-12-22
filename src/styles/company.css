@@ -1,0 +1,209 @@
+.company-page {
+  --title: clamp(30px, 2.64vw, 38px);
+  --section-space: clamp(40px, 4.4vw, 64px);
+  padding-bottom: clamp(38px, 5vw, 72px);
+}
+
+.company-page .instrument-hero {
+  grid-template-columns: minmax(0, 1fr) 47.26%;
+}
+.company-page .instrument-hero p {
+  max-width: 610px;
+  text-wrap: wrap;
+}
+.company-page .instrument-hero img {
+  width: 100%;
+  height: clamp(230px, 24vw, 350px);
+  padding: clamp(15px, 2.4vw, 36px);
+  object-fit: contain;
+}
+@media (min-width: 1001px) {
+  .company-page .instrument-hero {
+    padding-block: 34px 52px;
+  }
+}
+.company-page .fx-section > h2 {
+  gap: 13px;
+  letter-spacing: normal;
+  margin-bottom: 28px;
+}
+.company-card {
+  min-width: 0;
+  padding: clamp(19px, 1.6vw, 24px);
+}
+.company-approach-grid .company-card {
+  min-height: clamp(185px, 17vw, 245px);
+}
+.company-card img {
+  display: block;
+  width: min(100%, 110px);
+  height: clamp(52px, 5.2vw, 75px);
+  object-fit: contain;
+  object-position: left center;
+  margin-bottom: clamp(15px, 2vw, 28px);
+  pointer-events: none;
+}
+.company-card h3 {
+  font-size: clamp(21px, 1.67vw, 24px);
+  margin-bottom: 5px;
+}
+.company-card p {
+  font-size: clamp(16px, 1.25vw, 18px);
+}
+.company-card-compact {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 24px);
+  min-height: 105px;
+  padding: 15px clamp(15px, 1.5vw, 22px);
+}
+.company-card-compact img {
+  flex: none;
+  width: clamp(44px, 4.2vw, 60px);
+  height: clamp(44px, 4.2vw, 60px);
+  object-position: center;
+  margin: 0;
+}
+.company-card-compact h3 {
+  font-size: clamp(18px, 1.45vw, 21px);
+}
+.company-card-compact p {
+  font-size: 16px;
+}
+.company-information {
+  margin-top: clamp(28px, 3vw, 44px);
+  padding: clamp(22px, 2vw, 30px);
+  min-height: 160px;
+}
+.company-information h2, .company-contact-grid h3 {
+  font-size: clamp(23px, 1.95vw, 28px);
+  margin-bottom: 14px;
+}
+.company-information p, .company-topics li, .company-faq-answer p {
+  font-size: clamp(16px, 1.4vw, 20px);
+}
+.company-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  gap: var(--gap);
+}
+.company-contact-grid > .fx-card {
+  min-width: 0;
+  padding: clamp(20px, 1.7vw, 26px);
+}
+.company-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.company-form label {
+  color: var(--brand-text-muted);
+  margin-bottom: 5px;
+}
+.company-form :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #303030;
+  border-radius: 9px;
+  background: var(--brand-black);
+  color: var(--brand-white);
+  font: inherit;
+  padding: 11px 13px;
+  margin-bottom: 15px;
+}
+.company-form textarea {
+  resize: vertical;
+  min-height: 54px;
+}
+.company-form .fx-button {
+  margin-top: 16px;
+}
+.company-form-status {
+  margin-top: 12px;
+}
+.company-topics ul {
+  list-style: none;
+  padding: 16px 0 0;
+}
+.company-topics li {
+  border-bottom: 1px solid #161616;
+}
+.company-topics a {
+  display: block;
+  padding: 18px 0;
+  color: var(--brand-text-secondary);
+}
+.company-topics a:hover, .company-faq-links a:hover {
+  color: var(--brand-red);
+}
+.company-faq-list {
+  display: grid;
+  gap: 16px;
+}
+.company-faq summary {
+  position: relative;
+  cursor: pointer;
+  padding: 19px 52px 19px 22px;
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-weight: var(--bold);
+  list-style: none;
+}
+.company-faq summary::-webkit-details-marker {
+  display: none;
+}
+.company-faq summary::after {
+  content: '+';
+  position: absolute;
+  right: 22px;
+  color: var(--brand-red);
+  font-size: 24px;
+  line-height: 1;
+}
+.company-faq[open] summary::after {
+  content: '−';
+}
+.company-faq summary:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--round);
+}
+.company-faq-answer {
+  padding: 0 22px 20px;
+}
+.company-faq-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+}
+.company-faq-links a {
+  color: var(--brand-white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1000px) {
+  .company-approach-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .company-page .instrument-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .company-page .instrument-hero img {
+    height: clamp(175px, 55vw, 260px);
+    align-self: center;
+  }
+  .company-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .company-approach-grid, .company-policy-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .company-approach-grid .company-card {
+    min-height: 155px;
+  }
+}

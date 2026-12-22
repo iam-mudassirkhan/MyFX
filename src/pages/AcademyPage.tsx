@@ -4,7 +4,7 @@ import { LearningResourceCard } from '../components/academy/LearningResourceCard
 import { GlassPanel } from '../components/ui/GlassPanel'
 import { Section } from '../components/ui/Section'
 import { SiteLink } from '../components/ui/SiteLink'
-import { academyHero, learningResources } from '../data/academy'
+import { academyBooksArtwork, academyHero, learningResources } from '../data/academy'
 import '../styles/instrument.css'
 import '../styles/academy.css'
 
@@ -63,9 +63,12 @@ export function AcademyPage() {
         subtitle="Explore beginner, intermediate and advanced learning resources."
       >
         <GlassPanel className="fx-card academy-journey">
-          <div>
-            <h3>Build market knowledge at your own pace.</h3>
-            <p>Educational articles, guides and videos will be added as content is finalized.</p>
+          <div className="academy-journey-copy">
+            <img {...academyBooksArtwork} alt="" loading="lazy" decoding="async" />
+            <div>
+              <h3>Build market knowledge at your own pace.</h3>
+              <p>Educational articles, guides and videos will be added as content is finalized.</p>
+            </div>
           </div>
           <SiteLink className="fx-button fx-outline" href="#learning-resources">Start learning</SiteLink>
         </GlassPanel>

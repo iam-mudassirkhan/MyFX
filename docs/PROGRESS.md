@@ -1,5 +1,31 @@
 # Foxnance progress
 
+## Account signup dialog
+
+- The shared Open Account button opens a responsive signup dialog with personal, contact and country details, international phone validation, and an optional email-code verification flow.
+- Added a Google sign-up entry and text-only form section headings. The email and Google service paths remain unconfigured until the server integration is ready. See `docs/SIGNUP.md`.
+- Lint, TypeScript, production build and 84-file asset validation passed. Production signup checks passed in Chrome, Edge, Firefox and WebKit, including responsive layouts, touch, focus and automated accessibility checks. Screenshots are in `.tools/qa/signup/`.
+- The homepage regression and mocked email verification and Google entry checks passed. Real account creation and email delivery require the server integration.
+
+## Platform artwork
+
+- MetaTrader 5 and WebTrader heroes and experience cards now reuse the transparent homepage 3D WebPs. The original scene assets remain untouched.
+- The platform images render without scene masks or colour filters. Production asset validation continues to check their alpha channel.
+
+## Company pages
+
+- Added About us, Contact, Help center and Legal documents under `/company/`, connected through the Company dropdown, footer and homepage About link.
+- Shared the instrument hero and glass card styles. Added 15 transparent 3D WebP renders for company heroes and cards. Prompts and source details are in `docs/COMPANY_ARTWORK.md`.
+- Contact fields validate locally. Delivery remains unconnected until the client supplies an approved contact integration. Legal documents remain pending client approval.
+- Lint, TypeScript, production build, 77-file asset validation, homepage and Tools regressions passed. Company navigation, direct loads, responsive layouts, keyboard interaction, card motion and automated accessibility checks passed in Chrome, Edge, Firefox and WebKit. Local screenshots are in `.tools/qa/company/`.
+
+## Tools and resources
+
+- Added `/tools`, `/tools/economic-calendar` and `/tools/market-news-and-analysis` using the shared header, footer, glass cards and pointer motion.
+- Added transparent, optimized 3D WebPs in `public/foxnance/tool-art/`. Existing homepage market artwork is reused for the insight cards. Generation prompts are recorded in `docs/TOOL_ARTWORK.md`.
+- Calendar and news remain clearly marked as pending provider integration. Calculator and chart cards open informational previews until specifications and integrations are available.
+- Lint, TypeScript, production build, 62-file asset validation, homepage regression and Tools checks passed. Tools navigation, responsive layouts and accessibility were checked in Chrome, Edge, Firefox and WebKit. Desktop, tablet and mobile screenshots were reviewed locally.
+
 ## Homepage TradingView prices
 
 - Replaced the illustrative homepage quote strip with TradingView's official dark ticker widget. Symbols are configured in `src/data/tradingView.ts`.
@@ -228,3 +254,26 @@ The headline now rotates automatically every five seconds without a play or paus
 
 - The specifications and risk panels now share the homepage glass surface and pointer lighting. Fine-pointer devices use a restrained tilt. Touch and reduced-motion settings retain static surfaces.
 - Lint, typecheck, build, homepage tests and Trading Conditions tests passed locally across Chrome, Edge, Firefox and Windows WebKit. Physical devices and hosted behavior remain unverified.
+## Homepage hero V3
+
+- The homepage uses the supplied 1920 × 1080, 60-second fast-start MP4 without re-encoding. The local copy matches the source SHA-256. A 1280px WebP frame provides the poster and reduced-motion fallback.
+- Lint, typecheck, build and homepage tests passed. Local Chrome, Firefox and Windows WebKit verified autoplay and looping. HTTP range requests returned 206. Hosted playback and physical devices remain unverified.
+## Compare Accounts charge columns
+
+- The comparison panel uses the shared glass spotlight and fine-pointer tilt. Spread and swap charges appear between deposit and leverage. Rates remain pending confirmation.
+- Local build, lint, typecheck, and focused Chrome, Edge, Firefox and WebKit checks passed at phone, tablet and desktop widths. The full Accounts suite timed out on repeated overview navigation. The homepage suite timed out waiting for a Legal documents button while navigation work was in progress.
+## Homepage price fallback
+
+- The TradingView strip shows a full-card unavailable message with connection guidance and a retry action on widget errors, offline status or a 25-second loading timeout.
+- The widget has no public price-error event. Its displayed error text is observed inside an isolated same-origin frame. Changes to TradingView’s internal markup or wording may require an update.
+- Local live rendering, simulated errors and retry, lint, typecheck, build and homepage tests passed. Hosted behavior remains unverified.
+## Market page artwork and glass
+
+- The six market pages reuse the transparent homepage market artwork. The overview and chart panels share the glass surface, pointer lighting and restrained tilt. Touch and reduced-motion users retain static panels.
+- Lint, typecheck, build, homepage and all six market browser suites passed locally. Hosted verification remains pending.
+
+## Account pages artwork and glass
+
+- Compare Accounts reuses the homepage's transparent account illustrations. Both account page heroes use new transparent black, silver and red artwork. Prompts are recorded in `docs/ACCOUNT_ARTWORK.md`.
+- Account cards and Trading Conditions panels retain pointer lighting and tilt, with static surfaces for touch and reduced-motion settings.
+- Lint, typecheck, build, homepage and Trading Conditions tests passed. The focused Accounts suite passed Chrome, Edge, Firefox and WebKit after a separate WebKit retry following a page-load timeout. Phone, tablet and desktop screenshots were inspected locally. Hosted behavior remains unverified.

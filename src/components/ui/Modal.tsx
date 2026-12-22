@@ -5,16 +5,19 @@ export function Modal({
   children,
   onClose,
   drawer = false,
+  className = '',
 }: {
   children: ReactNode
   onClose: () => void
   drawer?: boolean
+  className?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   // Close while still attached so the browser restores focus to the trigger.
   useLayoutEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
+    dialog.querySelector<HTMLElement>('[data-dialog-initial-focus]')?.focus()
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
@@ -26,7 +29,7 @@ export function Modal({
     <dialog
       ref={ref}
       aria-labelledby="dialog-heading"
-      className={drawer ? 'drawer' : 'modal'}
+      className={(drawer ? 'drawer' : 'modal') + (className ? ' ' + className : '')}
       onCancel={onClose}
       onClick={(event) => {
         if (event.target === ref.current) onClose()

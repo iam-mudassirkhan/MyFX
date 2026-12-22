@@ -1,5 +1,5 @@
 import { academy } from './homepage'
-import { marketingArtwork } from './partnerships'
+import { toolArtwork } from './toolResources'
 
 interface ResourceArtwork {
   src: string
@@ -12,7 +12,7 @@ interface LearningResource {
   badge: string
   title: string
   description: string
-  artwork: ResourceArtwork | null
+  artwork: ResourceArtwork
   availability: 'planned'
   destination: string | null
 }
@@ -24,13 +24,17 @@ export const academyHero = {
   artwork: academy.media,
 } as const
 
+export const academyBooksArtwork = {
+  src: '/foxnance/academy-icon-basics.webp', width: 268, height: 220,
+} as const
+
 export const learningResources: readonly LearningResource[] = [
   {
     id: 'trading-basics',
     badge: 'FX',
     title: 'Trading basics',
     description: 'Learn market fundamentals.',
-    artwork: { src: '/foxnance/academy-books.webp', width: 430, height: 275 },
+    artwork: academyBooksArtwork,
     availability: 'planned',
     destination: null,
   },
@@ -39,7 +43,7 @@ export const learningResources: readonly LearningResource[] = [
     badge: 'CH',
     title: 'Technical analysis',
     description: 'Read charts and candlesticks.',
-    artwork: marketingArtwork,
+    artwork: toolArtwork('chart'),
     availability: 'planned',
     destination: null,
   },
@@ -48,7 +52,7 @@ export const learningResources: readonly LearningResource[] = [
     badge: 'R',
     title: 'Risk management',
     description: 'Understand leverage and risk.',
-    artwork: { src: '/foxnance/academy-risk.webp', width: 160, height: 90 },
+    artwork: { src: '/foxnance/academy-icon-risk.webp', width: 179, height: 220 },
     availability: 'planned',
     destination: null,
   },
@@ -57,7 +61,7 @@ export const learningResources: readonly LearningResource[] = [
     badge: 'M',
     title: 'Market terminology',
     description: 'Explore trading concepts.',
-    artwork: null,
+    artwork: { src: '/foxnance/academy-icon-terminology.webp', width: 267, height: 220 },
     availability: 'planned',
     destination: null,
   },
@@ -66,7 +70,7 @@ export const learningResources: readonly LearningResource[] = [
     badge: 'A',
     title: 'Fundamental analysis',
     description: 'Understand economic events.',
-    artwork: { src: '/foxnance/academy-globe.webp', width: 160, height: 90 },
+    artwork: toolArtwork('globe'),
     availability: 'planned',
     destination: null,
   },
@@ -75,7 +79,7 @@ export const learningResources: readonly LearningResource[] = [
     badge: 'P',
     title: 'Market psychology',
     description: 'Build decision-making awareness.',
-    artwork: { src: '/foxnance/academy-psychology.webp', width: 160, height: 90 },
+    artwork: { src: '/foxnance/academy-icon-psychology.webp', width: 249, height: 220 },
     availability: 'planned',
     destination: null,
   },

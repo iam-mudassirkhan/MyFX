@@ -119,6 +119,10 @@
   color: var(--brand-white);
   font-weight: var(--bold);
 }
+.fx-group > a[aria-current] {
+  color: var(--brand-white);
+  font-weight: var(--bold);
+}
 .fx-options {
   position: absolute;
   top: calc(100% + 4px);

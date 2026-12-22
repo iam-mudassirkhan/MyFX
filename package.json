@@ -12,6 +12,10 @@
     "test:webtrader": "node tests/webtrader.mjs",
     "test:partnerships": "node tests/partnerships.mjs",
     "test:academy": "node tests/academy.mjs",
+    "test:tools": "node tests/tools.mjs",
+    "test:company": "node tests/company.mjs",
+    "test:signup": "node tests/signup.mjs",
+    "test:signup-integration": "node tests/signup-integration.mjs",
     "test:mt5": "node tests/metatrader-5.mjs",
     "test:accounts": "node tests/accounts.mjs",
     "test:conditions": "node tests/trading-conditions.mjs",
@@ -28,6 +32,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
     "gsap": "^3.15.1",
+    "libphonenumber-js": "^1.13.19",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

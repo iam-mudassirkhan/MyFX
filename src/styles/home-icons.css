@@ -44,3 +44,39 @@
     top: 9%;
   }
 }
+
+/* Keep the homepage fox portraits free of the scene lighting and rings. */
+.fx-home :is(#partners, #academy) .fx-portrait {
+  overflow: hidden;
+  background: none;
+}
+
+.fx-home :is(#partners, #academy) .fx-portrait::before {
+  content: none;
+}
+
+.fx-home :is(#partners, #academy) .fx-portrait img {
+  mask-image: none;
+  mix-blend-mode: screen;
+  filter: contrast(1.08);
+  object-fit: contain;
+}
+
+.fx-home #partners .fx-portrait img {
+  inset: -3% 0 auto;
+  height: 106%;
+}
+
+.fx-home #academy .fx-portrait img {
+  inset: 7% 7% auto;
+  width: 86%;
+  height: 86%;
+  mask-image: linear-gradient(to bottom, transparent, black 7%, black 88%, transparent);
+}
+
+@media (max-width: 760px) {
+  .fx-home #partners .fx-portrait img {
+    inset: 2% 0 auto;
+    height: 96%;
+  }
+}

@@ -18,10 +18,10 @@ export const metaTrader5: TradingPlatform = {
   name: 'MetaTrader 5',
   heading: 'Trade your way.',
   description: 'Explore desktop and mobile platform access, charting and analysis.',
-  artwork: '/foxnance/mt5-desktop.webp',
+  artwork: '/foxnance/home-icons/mt5-desktop.webp',
   artworkAlt: 'Metallic MetaTrader 5 desktop setup with an illustrative candlestick chart',
-  artworkWidth: 1000,
-  artworkHeight: 618,
+  artworkWidth: 600,
+  artworkHeight: 420,
   availability: 'pending-integration',
 }
 

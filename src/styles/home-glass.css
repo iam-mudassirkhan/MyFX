@@ -65,6 +65,63 @@
   --tv-widget-background-color: transparent;
 }
 
+.fx-ticker-frame {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+.fx-ticker-frame[aria-hidden='true'] {
+  position: absolute;
+  inset: 8px 16px auto;
+  width: calc(100% - 32px);
+  opacity: 0;
+  pointer-events: none;
+}
+.fx-home .fx-price-card[data-status='unavailable'] {
+  padding: 16px 20px;
+}
+.fx-ticker-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  width: 100%;
+}
+.fx-ticker-error strong {
+  color: var(--brand-white);
+  font-size: 17px;
+}
+.fx-home .fx-prices .fx-ticker-error p {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.fx-ticker-error button {
+  flex: none;
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1px solid #ffffff45;
+  border-radius: 999px;
+  background: #171719;
+  color: var(--brand-white);
+}
+.fx-ticker-error button:hover,
+.fx-ticker-error button:focus-visible {
+  border-color: var(--brand-red-light);
+}
+@media (max-width: 600px) {
+  .fx-ticker-error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .fx-home .fx-prices .fx-ticker-status {
   margin: 0;
   padding: 12px 0;

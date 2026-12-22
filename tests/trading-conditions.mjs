@@ -60,7 +60,7 @@ async function verify(browser, engine, touch) {
     assert.deepEqual(await page.locator('.conditions-table tbody td').allTextContents(), names.map(() => 'To be finalized'))
     assert.match(await page.locator('.conditions-risk').innerText(), /Leverage magnifies both potential losses and gains\. Terms are subject to final confirmation\./)
     await page.locator('.instrument-hero img').evaluate(i => i.decode())
-    assert.equal(await page.locator('.instrument-hero img').evaluate(i => i.naturalWidth), 586)
+    assert.equal(await page.locator('.instrument-hero img').evaluate(i => i.naturalWidth), 960)
     assert(!requests.some(url => url.includes('fox-hero.mp4')))
     const axe = await new AxeBuilder({ page }).analyze()
     assert.deepEqual(axe.violations.map(v => v.id), [])

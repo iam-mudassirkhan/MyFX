@@ -15,7 +15,7 @@ const output = '.tools/qa'
 mkdirSync(output, { recursive: true })
 const errors = []
 try {
-  const artwork = await fetch(base + '/foxnance/webtrader-devices.webp')
+  const artwork = await fetch(base + '/foxnance/home-icons/webtrader-devices.webp')
   assert.equal(artwork.status, 200)
   assert.match(artwork.headers.get('content-type') || '', /^image\/webp/)
   const staticEntry = await fetch(base + '/platforms/webtrader/')
@@ -35,7 +35,10 @@ try {
       assert.equal(await page.locator('h1').innerText(), 'Foxnance WebTrader\nTrade your way.')
       await page.reload()
       await page.locator('.webtrader-panel img').scrollIntoViewIfNeeded()
-      await page.waitForFunction(() => [...document.querySelectorAll('.webtrader-page img')].every((img) => img.complete && img.naturalWidth === 1000))
+      await page.waitForFunction(() => [...document.querySelectorAll('.webtrader-page img')].every((img) => img.complete && img.naturalWidth === 600 && img.naturalHeight === 420))
+      for (const img of await page.locator('.webtrader-page img').all()) {
+        assert.match(await img.getAttribute('src'), /\/home-icons\/webtrader-devices\.webp$/)
+      }
       assert.equal(await page.locator('video').count(), 0)
       const nav = page.getByRole('navigation', { name: 'Main' })
       const platforms = nav.getByRole('button', { name: 'Platforms' })

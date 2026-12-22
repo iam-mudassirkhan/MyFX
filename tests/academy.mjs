@@ -21,6 +21,8 @@ try {
   for (const asset of [
     'home-v2/academy.webp', 'home-v2/academy-640.webp', 'academy-books.webp',
     'partnership-marketing.webp', 'academy-risk.webp', 'academy-globe.webp', 'academy-psychology.webp',
+    'academy-icon-basics.webp', 'academy-icon-risk.webp', 'academy-icon-terminology.webp',
+    'academy-icon-psychology.webp', 'tool-art/chart-320.webp', 'tool-art/globe-320.webp',
   ]) {
     const response = await fetch(base + '/foxnance/' + asset)
     assert.equal(response.status, 200, asset)
@@ -57,6 +59,8 @@ try {
       assert.equal(await nav.getByRole('link', { name: 'Academy' }).getAttribute('aria-current'), 'page')
       const cards = page.locator('.academy-resource')
       assert.equal(await cards.count(), 6)
+      assert.equal(await cards.locator('img').count(), 6)
+      assert.equal(await page.locator('.academy-journey img').count(), 1)
       assert.deepEqual(await cards.locator('h3').allTextContents(), titles)
       assert.equal(await cards.locator('.metallic-badge').count(), 6)
       assert.deepEqual(await cards.locator('.metallic-badge').allTextContents(), ['FX', 'CH', 'R', 'M', 'A', 'P'])

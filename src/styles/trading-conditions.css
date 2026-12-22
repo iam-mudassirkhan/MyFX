@@ -7,6 +7,10 @@
   font-size: clamp(16px, 1.32vw, 19px);
   margin-bottom: 24px;
 }
+.conditions-page .instrument-hero img {
+  aspect-ratio: 586 / 370;
+  object-fit: contain;
+}
 .fx .conditions-page .conditions-glass {
   --glass-panel-surface: var(--glass-surface);
   --account-panel-reflection: radial-gradient(ellipse 75% 16% at 65% 103%, color-mix(in srgb, var(--brand-red-dark) 43%, transparent), transparent);

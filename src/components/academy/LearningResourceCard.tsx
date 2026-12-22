@@ -7,9 +7,7 @@ export function LearningResourceCard({ resource }: { resource: (typeof learningR
     <GlassPanel className="fx-card academy-resource">
       <div className="academy-resource-top" aria-hidden="true">
         <MetallicBadge>{resource.badge}</MetallicBadge>
-        {resource.artwork && (
-          <img {...resource.artwork} alt="" loading="lazy" decoding="async" />
-        )}
+        <img {...resource.artwork} alt="" loading="lazy" decoding="async" />
       </div>
       <h3>{resource.title}</h3>
       <p>{resource.description}</p>

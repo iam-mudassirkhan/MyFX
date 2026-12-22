@@ -3,6 +3,7 @@ import { InstrumentHero } from './InstrumentHero'
 import { InstrumentOverviewTable } from './InstrumentOverviewTable'
 import { InstrumentTradingChart } from './CandlestickChart'
 import type { Instrument, Candle } from '../../types/instruments'
+import { useCardTilt } from '../../hooks/useCardTilt'
 import '../../styles/instrument.css'
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function InstrumentPageLayout({ hero, rows, symbol, candles }: Props) {
+  const cardTilt = useCardTilt('.instrument-table, .instrument-chart')
   useEffect(() => {
     const previousTitle = document.title
     const metadata = [
@@ -32,7 +34,7 @@ export function InstrumentPageLayout({ hero, rows, symbol, candles }: Props) {
     }
   }, [hero.meta, hero.title])
   return (
-    <div className="fx-wrap instrument-page">
+    <div ref={cardTilt} className="fx-wrap instrument-page">
       <InstrumentHero {...hero} />
       <InstrumentOverviewTable rows={rows} />
       <InstrumentTradingChart symbol={symbol} candles={candles} />

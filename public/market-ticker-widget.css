@@ -1,0 +1,13 @@
+html, body {
+  margin: 0;
+  background: transparent;
+  color-scheme: dark;
+}
+#ticker, tv-tickers {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+tv-tickers {
+  --tv-widget-background-color: transparent;
+}

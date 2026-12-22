@@ -1,0 +1,174 @@
+.tool-page {
+  --title: clamp(30px, 2.64vw, 38px);
+  --section-space: clamp(44px, 4.4vw, 64px);
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+
+.tool-page .instrument-hero {
+  grid-template-columns: minmax(0, 1fr) 47.26%;
+}
+.tool-page .instrument-hero p {
+  max-width: 610px;
+  text-wrap: wrap;
+}
+.tool-page .instrument-hero img {
+  width: 100%;
+  height: clamp(230px, 22vw, 320px);
+  object-fit: contain;
+  padding: clamp(8px, 1.2vw, 18px);
+}
+@media (min-width: 1001px) {
+  .tool-page .instrument-hero {
+    padding-block: 34px 52px;
+  }
+}
+.tool-page .fx-section > h2 {
+  gap: 13px;
+  letter-spacing: normal;
+  margin-bottom: 18px;
+}
+.tool-page #trading-resources > h2 {
+  margin-bottom: 28px;
+}
+.tool-page .fx-sub {
+  font-size: clamp(16px, 1.32vw, 19px);
+  margin: -11px 0 18px 18px;
+}
+.tool-resource-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: clamp(190px, 14.5vw, 210px);
+  padding: clamp(17px, 1.5vw, 22px);
+  text-align: left;
+}
+.tool-resource-card img {
+  display: block;
+  width: min(44%, 112px);
+  height: clamp(66px, 5.3vw, 76px);
+  object-fit: contain;
+  object-position: left center;
+  margin-bottom: 12px;
+  pointer-events: none;
+}
+.tool-resource-card h3 {
+  font-size: clamp(21px, 1.67vw, 24px);
+  margin-bottom: 6px;
+}
+.tool-resource-card p {
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.4;
+}
+.tool-resource-card:focus-visible {
+  outline-offset: 3px;
+}
+.fx .tool-card-action {
+  position: static;
+  text-align: left;
+}
+.tool-card-action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+.tool-resource-card:focus-within {
+  outline: 2px solid var(--brand-white);
+  outline-offset: 3px;
+}
+
+.tool-table-panel {
+  padding: 0 14px 6px;
+}
+.tool-table-scroll {
+  overflow-x: auto;
+}
+.tool-table-scroll table {
+  width: 100%;
+  min-width: 540px;
+  table-layout: fixed;
+  text-align: left;
+  font-size: clamp(15px, 1.18vw, 17px);
+  color: var(--brand-text-muted);
+}
+.tool-table-scroll :is(th, td) {
+  height: 51px;
+  padding: 10px 6px;
+}
+.tool-table-scroll th {
+  color: var(--brand-white);
+  font-weight: var(--bold);
+}
+.tool-table-scroll tbody tr {
+  border-top: 1px solid #111;
+}
+.tool-information {
+  margin-top: clamp(32px, 3.8vw, 55px);
+  padding: clamp(22px, 2vw, 30px);
+  min-height: clamp(145px, 12vw, 172px);
+}
+.tool-information h2 {
+  font-size: clamp(23px, 2.1vw, 30px);
+  margin-bottom: 14px;
+}
+.tool-information p {
+  font-size: clamp(16px, 1.4vw, 20px);
+}
+
+.tool-page :is(.tool-table-panel, .tool-information) {
+  --card-hover-scale: 1.005;
+}
+@media (max-width: 1000px) {
+  .tool-page .tool-resource-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .tool-page {
+    --title: clamp(24px, 6.4vw, 30px);
+    --section-space: 42px;
+  }
+  .tool-page .instrument-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .tool-page .instrument-hero img {
+    height: clamp(170px, 55vw, 260px);
+    align-self: center;
+  }
+  .tool-page .fx-sub {
+    margin: -9px 0 16px 14px;
+    line-height: 1.45;
+  }
+  .tool-table-panel {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 700px) {
+  .tool-page .tool-resource-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tool-resource-card {
+    min-height: 170px;
+  }
+}
+@media (max-width: 600px) {
+  .tool-table-scroll table {
+    min-width: 0;
+    font-size: clamp(12px, 3.35vw, 15px);
+    overflow-wrap: anywhere;
+  }
+  .tool-table-scroll :is(th, td) {
+    height: auto;
+    padding: 12px 3px;
+    vertical-align: top;
+  }
+  .tool-table-scroll :is(th, td):nth-child(1) { width: 28%; }
+  .tool-table-scroll :is(th, td):nth-child(2) { width: 21%; }
+  .tool-table-scroll :is(th, td):nth-child(3) { width: 34%; }
+  .tool-table-scroll :is(th, td):nth-child(4) { width: 17%; }
+}

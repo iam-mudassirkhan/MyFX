@@ -12,8 +12,10 @@ export const tradingConditions = {
   description: 'Initial specifications and trading terms.',
   actionLabel: 'Compare accounts',
   accountLink: compareAccountsPath,
-  artwork: '/foxnance/indices-hero.webp',
-  alt: 'Seven ascending red and silver metallic bars reflected on a dark surface',
+  artwork: '/foxnance/trading-conditions-hero.webp',
+  artworkWidth: 960,
+  artworkHeight: 640,
+  alt: 'Metallic trading specifications clipboard with an engraved chart and silver pen',
   title: 'Trading Conditions | Foxnance',
   meta: 'Explore Foxnance trading specifications and initial trading terms. Final contract specifications, pricing, and conditions are pending confirmation.',
 }

@@ -3,6 +3,23 @@
     { "source": "/markets/forex", "destination": "/index.html" },
     { "source": "/markets/precious-metals", "destination": "/index.html" },
     { "source": "/markets/indices", "destination": "/index.html" },
-    { "source": "/markets/commodities", "destination": "/index.html" }
+    { "source": "/markets/commodities", "destination": "/index.html" },
+    { "source": "/markets/shares-cfds", "destination": "/index.html" },
+    { "source": "/markets/crypto-cfds", "destination": "/index.html" },
+    { "source": "/accounts", "destination": "/index.html" },
+    { "source": "/accounts/compare", "destination": "/index.html" },
+    { "source": "/accounts/trading-conditions", "destination": "/index.html" },
+    { "source": "/platforms/metatrader-5", "destination": "/index.html" },
+    { "source": "/platforms/webtrader", "destination": "/index.html" },
+    { "source": "/ib-partnerships", "destination": "/index.html" },
+    { "source": "/academy", "destination": "/index.html" },
+    { "source": "/tools", "destination": "/index.html" },
+    { "source": "/tools/trading-calculators", "destination": "/index.html" },
+    { "source": "/tools/economic-calendar", "destination": "/index.html" },
+    { "source": "/tools/market-news-and-analysis", "destination": "/index.html" },
+    { "source": "/company/about-us", "destination": "/index.html" },
+    { "source": "/company/contact-us", "destination": "/index.html" },
+    { "source": "/company/help-center", "destination": "/index.html" },
+    { "source": "/company/legal-documents", "destination": "/index.html" }
   ]
 }

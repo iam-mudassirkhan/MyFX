@@ -19,6 +19,10 @@
   width: 100%;
   height: auto;
 }
+.instrument-page .instrument-hero img {
+  aspect-ratio: 586 / 370;
+  object-fit: contain;
+}
 .instrument-hero .fx-kicker {
   gap: 4px;
   color: var(--brand-white);
@@ -67,6 +71,22 @@
 }
 .instrument-page .fx-card:after {
   inset-inline: 1.7%;
+}
+.fx .instrument-page :is(.instrument-table, .instrument-chart) {
+  --glass-panel-surface: var(--glass-surface);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fx .instrument-page :is(.instrument-table, .instrument-chart):hover {
+    z-index: 2;
+    transform: perspective(1400px) translateY(-4px)
+      rotateX(calc(var(--card-tilt-x, 0deg) * 0.25))
+      rotateY(calc(var(--card-tilt-y, 0deg) * 0.25));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx .instrument-page :is(.instrument-table, .instrument-chart) {
+    transform: none !important;
+  }
 }
 .instrument-table {
   padding: 0 14px 6px;

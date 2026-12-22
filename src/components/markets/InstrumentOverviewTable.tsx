@@ -1,5 +1,6 @@
 import type { Instrument } from '../../types/instruments'
 import { Section } from '../ui/Section'
+import { GlassPanel } from '../ui/GlassPanel'
 
 export function InstrumentOverviewTable({ rows }: { rows: Instrument[] }) {
   return (
@@ -8,7 +9,7 @@ export function InstrumentOverviewTable({ rows }: { rows: Instrument[] }) {
       title="Instrument overview"
       subtitle="Example instruments only; actual availability and specifications will be confirmed."
     >
-      <div className="fx-card instrument-table">
+      <GlassPanel className="instrument-table">
         <table aria-labelledby="overview-title">
           <thead>
             <tr>
@@ -27,7 +28,7 @@ export function InstrumentOverviewTable({ rows }: { rows: Instrument[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </GlassPanel>
     </Section>
   )
 }
