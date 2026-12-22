@@ -1,6 +1,6 @@
 import { HeroHeadline } from '../components/home/HeroHeadline'
 import { HeroVideo } from '../components/home/HeroVideo'
-import { quotes } from '../data/homepage'
+import { MarketTicker } from '../components/home/MarketTicker'
 import '../styles/home-hero-actions.css'
 
 export function HomeHero() {
@@ -23,18 +23,7 @@ export function HomeHero() {
           <HeroVideo />
         </div>
       </section>
-      <section className="fx-prices" aria-label="Illustrative prices, not live">
-        <ul className="fx-wrap">
-          {quotes.map(({ symbol, price, change }) => (
-            <li key={symbol}>
-              <span>{symbol}</span>
-              <strong>{price}</strong>
-              <small className={change.startsWith('+') ? '' : 'fx-down'}>{change}</small>
-            </li>
-          ))}
-        </ul>
-        <p className="fx-wrap">Illustrative prices &bull; not live</p>
-      </section>
+      <MarketTicker />
     </>
   )
 }

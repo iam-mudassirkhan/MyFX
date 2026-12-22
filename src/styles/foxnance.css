@@ -4,12 +4,12 @@
 @import './home-glass.css';
 @import './glass.css';
 .fx {
-  --canvas: #000;
-  --surface: #111;
-  --text: #fff;
-  --muted: #b9b9bb;
-  --red: #ff253e;
-  --link: #ff4256;
+  --canvas: var(--brand-black);
+  --surface: var(--brand-black);
+  --text: var(--brand-white);
+  --muted: var(--brand-text-muted);
+  --red: var(--brand-red);
+  --link: var(--brand-red);
   --hairline: #232326;
   --stroke: 1px solid var(--hairline);
   --frame: 1240px;
@@ -24,8 +24,8 @@
   --card-title: clamp(21px, 1.67vw, 24px);
   --bold: 700;
   --motion: 220ms cubic-bezier(0.22, 0.75, 0.28, 1);
-  --gloss: linear-gradient(172deg, #101010 0%, #060606 22%, #000 44%, #000 82%, #0d0708 100%);
-  --button-red: linear-gradient(180deg, #ce2039, #aa0b22);
+  --gloss: linear-gradient(172deg, #101010 0%, #060606 22%, var(--brand-black) 44%, var(--brand-black) 82%, color-mix(in srgb, var(--brand-red) 5%, var(--brand-black)) 100%);
+  --button-red: linear-gradient(180deg, var(--brand-red), var(--brand-red-dark));
   color: var(--text);
   background: var(--canvas);
   font-family: Arial, var(--font-sans);
@@ -59,7 +59,7 @@
     transform var(--motion);
 }
 .fx :focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid var(--brand-white);
   outline-offset: 4px;
 }
 .fx-button {
@@ -71,7 +71,7 @@
   border-radius: var(--control-radius);
   border: 1px solid #414144;
   background: #080808;
-  color: white;
+  color: var(--brand-white);
   font-weight: var(--bold);
   font-size: var(--copy);
   line-height: 1.2;
@@ -79,7 +79,7 @@
 }
 .fx-primary {
   background: var(--button-red);
-  border-color: #e33750;
+  border-color: var(--brand-red);
   box-shadow: inset 0 1px 0 #ffffff2e;
 }
 .fx-secondary {
@@ -88,7 +88,7 @@
 }
 .fx-outline {
   color: var(--link);
-  border-color: #c31b31;
+  border-color: var(--brand-red-dark);
   background: #050505;
 }
 .fx-dark {
@@ -100,7 +100,7 @@
 }
 .fx-button:focus-visible,
 .fx-card:focus-within {
-  border-color: #ff6576;
+  border-color: var(--brand-red-light);
 }
 @media (hover: hover) {
   .fx-button:hover {
@@ -112,14 +112,14 @@
   }
   .fx-primary:hover,
   .fx-outline:hover {
-    border-color: #ff5368;
+    border-color: var(--brand-red);
     box-shadow:
-      0 5px 19px #c8142e36,
+      0 5px 19px color-mix(in srgb, var(--brand-red-dark) 21%, transparent),
       inset 0 1px 0 #ffffff45;
   }
   .fx-outline:hover {
-    background: #1b0609;
-    color: #ff7282;
+    background: color-mix(in srgb, var(--brand-red) 11%, var(--brand-black));
+    color: var(--brand-red);
   }
 }
 .fx-hero {
@@ -151,7 +151,7 @@
   font-size: 14px;
   line-height: 20px;
   font-weight: var(--bold);
-  color: #ccc;
+  color: var(--brand-text-secondary);
 }
 .fx-kicker:before {
   content: '';
@@ -166,7 +166,7 @@
   letter-spacing: -0.013em;
 }
 .fx-headline-accent {
-  color: #ed1f37;
+  color: var(--red);
 }
 .fx-hero-eyebrow {
   display: flex;
@@ -205,7 +205,7 @@
   margin-top: 24px;
   aspect-ratio: 684/410;
   overflow: hidden;
-  background: #111;
+  background: var(--canvas);
 }
 .fx-scene img,
 .fx-scene video {
@@ -223,7 +223,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, #111, transparent 12%), linear-gradient(#111, transparent 16%);
+  background: linear-gradient(90deg, var(--canvas), transparent 12%),
+    linear-gradient(var(--canvas), transparent 16%);
 }
 .fx-prices {
   border-top: var(--stroke);
@@ -244,7 +245,7 @@
   display: block;
   font-size: 15px;
   margin-bottom: 8px;
-  color: #e2e2e4;
+  color: var(--brand-white);
 }
 .fx-prices strong {
   font-size: var(--copy);
@@ -269,7 +270,7 @@
   backdrop-filter: none;
 }
 .fx dialog {
-  color: white;
+  color: var(--brand-white);
   font-family: inherit;
   box-shadow:
     inset 0 1px 0 #ffffff21,
@@ -422,7 +423,7 @@
     margin-inline: calc(-1 * var(--gutter));
   }
   .fx-scene:after {
-    background: linear-gradient(#111, transparent 15%);
+    background: linear-gradient(var(--canvas), transparent 15%);
   }
   .fx-prices ul {
     grid-template-columns: repeat(2, 1fr);

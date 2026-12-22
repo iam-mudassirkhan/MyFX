@@ -11,23 +11,23 @@
   --breakpoint-fx-tablet: 56.25rem;
   --breakpoint-fx-phone: 40rem;
   --font-sans: Inter, Arial, sans-serif;
-  --color-base: #000;
+  --color-base: var(--brand-black);
   --color-secondary: #0a0a0c;
   --color-card: #151518;
-  --color-ink: #f5f5f7;
+  --color-ink: var(--brand-white);
   --color-muted: #a1a1aa;
   --color-line: #27272a;
-  --color-accent: #dc2626;
-  --color-highlight: #ff424c;
+  --color-accent: var(--brand-red);
+  --color-highlight: var(--brand-red);
   --color-positive: #22c55e;
-  --color-negative: #ff535e;
+  --color-negative: var(--brand-red);
 }
 :root {
   color-scheme: dark;
   --header: 78px;
   --gutter: 6%;
   --page: 1520px;
-  --button-fill: linear-gradient(180deg, #ef3445 0%, #cd0d22 34%, #ab0117 74%, #d91a2f);
+  --button-fill: linear-gradient(180deg, var(--brand-red) 0%, var(--brand-red-dark) 55%, var(--brand-red-deep) 85%, var(--brand-red-dark));
   --glass: linear-gradient(180deg, #303033 0%, #151517 14%, #080809 43%, #040405 68%, #121214);
   --rim: linear-gradient(
     122deg,
@@ -61,13 +61,13 @@ a {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid var(--brand-white);
   outline-offset: 4px;
   border-radius: 5px;
 }
 ::selection {
-  background: #8d1820;
-  color: white;
+  background: var(--brand-red-dark);
+  color: var(--brand-white);
 }
 .wrap {
   width: min(calc(100% - 2 * var(--gutter)), var(--page));
@@ -77,8 +77,8 @@ a {
   position: fixed;
   top: -100px;
   left: 15px;
-  background: #fff;
-  color: #000;
+  background: var(--brand-white);
+  color: var(--brand-black);
   padding: 12px;
   z-index: 100;
 }
@@ -98,7 +98,7 @@ a {
   height: 48px;
   border-radius: 12px;
   padding: 0 23px;
-  color: white;
+  color: var(--brand-white);
   transition:
     filter 0.24s,
     border-color 0.25s,

@@ -14,6 +14,8 @@ node_modules/
 !/public/foxnance/academy-globe.webp
 !/public/foxnance/academy-psychology.webp
 !/public/foxnance/home-v2/
+!/public/foxnance/home-icons/
+!/public/foxnance/home-icons/*.webp
 .env
 .env.*
 !.env.example

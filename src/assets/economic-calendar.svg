@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="0.85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f5f5f5"/><stop offset=".13" stop-color="#797b80"/>
+      <stop offset=".32" stop-color="#292b30"/><stop offset=".52" stop-color="#b1b4b9"/>
+      <stop offset=".72" stop-color="#45474c"/><stop offset="1" stop-color="#0e1013"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#aeb0b4"/><stop offset=".2" stop-color="#35373d"/>
+      <stop offset=".65" stop-color="#101115"/><stop offset="1" stop-color="#6d1420"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#42454a"/><stop offset=".16" stop-color="#202227"/>
+      <stop offset=".6" stop-color="#0c0d10"/><stop offset="1" stop-color="#1b1c20"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ff7680"/><stop offset=".19" stop-color="#cd2538"/>
+      <stop offset=".58" stop-color="#810e20"/><stop offset="1" stop-color="#360912"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#c1c3c7"/><stop offset=".16" stop-color="#777a80"/>
+      <stop offset=".5" stop-color="#383a40"/><stop offset="1" stop-color="#1c1e22"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2=".8" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff"/><stop offset=".24" stop-color="#a5a8ad"/>
+      <stop offset=".52" stop-color="#3b3d42"/><stop offset=".8" stop-color="#e2e4e7"/>
+      <stop offset="1" stop-color="#55575b"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#000" stop-opacity=".8"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <g id="cell">
+      <rect x="1" y="2" width="31" height="25" rx="5" fill="#07080a"/>
+      <rect width="31" height="24" rx="5" fill="url(#tile)" stroke="#92949a" stroke-opacity=".5"/>
+      <path d="M5 2h21" stroke="#e4e5e8" stroke-opacity=".4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <ellipse cx="305" cy="357" rx="184" ry="24" fill="url(#shadow)"/>
+  <g transform="matrix(1,-.075,.055,1,-8,21)">
+    <rect x="168" y="92" width="268" height="235" rx="20" fill="url(#side)" stroke="#5e6066"/>
+    <path d="M170 111l15-10h231l16-9H190z" fill="url(#edge)"/>
+    <rect x="153" y="101" width="269" height="235" rx="19" fill="url(#edge)" stroke="#92949a"/>
+    <rect x="157" y="105" width="261" height="226" rx="15" fill="url(#face)"/>
+    <path d="M172 106h231c8 0 14 6 14 14v33H158v-32c0-8 6-15 14-15z" fill="url(#red)"/>
+    <path d="M160 152h255" stroke="#e05261" stroke-opacity=".55"/>
+    <path d="M168 110h232" stroke="#ffb2ba" stroke-opacity=".65" stroke-linecap="round"/>
+    <g fill="#111216" stroke="#e07d86" stroke-opacity=".6">
+      <ellipse cx="218" cy="119" rx="10" ry="5"/><ellipse cx="354" cy="119" rx="10" ry="5"/>
+    </g>
+    <g fill="none" stroke="url(#ring)" stroke-width="9" stroke-linecap="round">
+      <path d="M218 118c-10-10-10-36 1-42 11-5 17 8 15 20"/>
+      <path d="M354 118c-10-10-10-36 1-42 11-5 17 8 15 20"/>
+    </g>
+    <path d="M179 170h222" stroke="#85878d" stroke-opacity=".28"/>
+    <g transform="translate(178 184)">
+      <use href="#cell"/><use href="#cell" x="45"/><use href="#cell" x="90"/><use href="#cell" x="135"/><use href="#cell" x="180"/>
+      <use href="#cell" y="39"/><use href="#cell" x="45" y="39"/>
+      <rect x="91" y="41" width="31" height="24" rx="5" fill="#2a0b12"/>
+      <rect x="90" y="39" width="31" height="24" rx="5" fill="url(#red)" stroke="#fa7381" stroke-opacity=".75"/>
+      <use href="#cell" x="135" y="39"/><use href="#cell" x="180" y="39"/>
+      <use href="#cell" y="78"/><use href="#cell" x="45" y="78"/><use href="#cell" x="90" y="78"/><use href="#cell" x="135" y="78"/>
+    </g>
+    <path d="M172 330h231" stroke="#ee485b" stroke-opacity=".35" stroke-linecap="round"/>
+  </g>
+</svg>

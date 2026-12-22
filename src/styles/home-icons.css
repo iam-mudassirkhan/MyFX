@@ -1,0 +1,46 @@
+/* The homepage renders transparent artwork without the old scene masks. */
+.fx-home .fx-card .fx-home-icon,
+.fx-home .account-glass .fx-home-icon {
+  object-fit: contain;
+  mask-image: none;
+  mix-blend-mode: normal;
+  filter: none;
+}
+
+/* Keep the chart baseline level and turn the artwork slightly in depth. */
+.fx-home #markets .fx-market .fx-home-icon[data-art='indices'] {
+  transform: perspective(800px) rotateY(-8deg) rotateX(3deg);
+  transform-origin: 50% 88%;
+}
+
+.fx-home .fx-market .fx-home-icon,
+.fx-home #tools .fx-market .fx-home-icon {
+  width: 44%;
+  max-width: 190px;
+  height: auto;
+  max-height: 78%;
+  top: 10%;
+  right: 2%;
+}
+
+.fx-home .account-glass .fx-home-icon {
+  width: min(43%, 140px);
+  height: auto;
+  max-height: 36%;
+  top: 44px;
+  right: 4%;
+}
+
+.fx-home .fx-platform .fx-home-icon {
+  width: min(85%, 430px);
+  height: clamp(150px, 22vw, 270px);
+  margin: 12px auto 10px;
+}
+
+@media (max-width: 640px) {
+  .fx-home .fx-market .fx-home-icon,
+  .fx-home #tools .fx-market .fx-home-icon {
+    width: 46%;
+    top: 9%;
+  }
+}

@@ -191,6 +191,21 @@ async function verify(browser) {
   console.log('Desktop, localhost lab', await p.evaluate(() => window.metrics))
   await p.mouse.move(1, 1)
   await layout(p, 1440, 'desktop')
+  const cardIcons = await p.locator('.fx-home-icon').evaluateAll((images) =>
+    images.map((image) => ({
+      source: image.getAttribute('src'),
+      width: image.naturalWidth,
+      mask: getComputedStyle(image).maskImage,
+      blend: getComputedStyle(image).mixBlendMode,
+    })),
+  )
+  assert.equal(cardIcons.length, 15)
+  for (const icon of cardIcons) {
+    assert.match(icon.source, /^\/foxnance\/home-icons\/[a-z0-9-]+\.webp$/)
+    assert.equal(icon.width, 600)
+    assert.equal(icon.mask, 'none')
+    assert.equal(icon.blend, 'normal')
+  }
   await audit(p)
   await button('Company').click()
   await button('Legal documents').first().click()

@@ -5,7 +5,7 @@
   overflow: hidden;
   border: 1px solid #ffffff55;
   border-radius: 14px;
-  color: white;
+  color: var(--brand-white);
   background:
     radial-gradient(ellipse 85% 85% at 18% -40%, #ffffff55, transparent 75%),
     linear-gradient(180deg, #39393de8, #151517e8 58%, #242428e8);
@@ -31,15 +31,15 @@
 }
 
 .fx .fx-hero .fx-actions .fx-primary {
-  border-color: #ff8293b8;
+  border-color: color-mix(in srgb, var(--brand-red-light) 72%, transparent);
   background:
     radial-gradient(ellipse 85% 85% at 18% -40%, #ffd3dbb8, transparent 75%),
-    linear-gradient(180deg, #d9435adf, #ad102cdb 55%, #790c23e8);
+    linear-gradient(180deg, color-mix(in srgb, var(--brand-red) 87%, transparent), color-mix(in srgb, var(--brand-red-dark) 86%, transparent) 55%, color-mix(in srgb, var(--brand-red-deep) 91%, transparent));
   box-shadow:
-    inset 0 1px 2px #ffced5a6,
-    inset 0 -2px 4px #65071d80,
+    inset 0 1px 2px color-mix(in srgb, var(--brand-red-highlight) 65%, transparent),
+    inset 0 -2px 4px color-mix(in srgb, var(--brand-red-deep) 50%, transparent),
     0 6px 16px #0009,
-    0 0 12px #dc26342b;
+    0 0 12px color-mix(in srgb, var(--brand-red) 17%, transparent);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -55,12 +55,12 @@
 
   .fx .fx-hero .fx-actions .fx-primary:hover,
   .fx .fx-hero .fx-actions .fx-primary:focus-visible {
-    border-color: #ffb2bd;
+    border-color: var(--brand-red-highlight);
     box-shadow:
-      inset 0 1px 3px #ffe0e4b0,
-      inset 0 -2px 5px #61071b90,
+      inset 0 1px 3px color-mix(in srgb, var(--brand-red-highlight) 69%, transparent),
+      inset 0 -2px 5px color-mix(in srgb, var(--brand-red-deep) 56%, transparent),
       0 12px 25px #000b,
-      0 0 20px #e52b4859;
+      0 0 20px color-mix(in srgb, var(--brand-red) 35%, transparent);
   }
 }
 

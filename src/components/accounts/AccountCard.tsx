@@ -6,9 +6,11 @@ import { SiteLink } from '../ui/SiteLink'
 export function AccountCard({
   account,
   overview = false,
+  homeArtwork,
 }: {
   account: TradingAccount
   overview?: boolean
+  homeArtwork?: string
 }) {
   const card = useRef<HTMLElement>(null)
   const bounds = useRef<DOMRect | null>(null)
@@ -63,11 +65,11 @@ export function AccountCard({
         <span className="account-badge">{account.badgeLabel}</span>
       )}
       <img
-        className="fx-art"
+        className={homeArtwork ? 'fx-art fx-home-icon' : 'fx-art'}
         alt=""
-        src={account.artwork}
-        width="131"
-        height="124"
+        src={homeArtwork ?? account.artwork}
+        width={homeArtwork ? 600 : 131}
+        height={homeArtwork ? 420 : 124}
         loading="lazy"
         decoding="async"
       />

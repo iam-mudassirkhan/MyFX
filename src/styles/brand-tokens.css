@@ -1,0 +1,18 @@
+/* Change these three values to update the public site's brand palette. */
+:root {
+  --brand-black: #000000;
+  --brand-white: #ffffff;
+  --brand-red: #ed1f37;
+
+  /* Secondary text remains derived from the same white and black. */
+  --brand-text-muted: color-mix(in srgb, var(--brand-white) 73%, var(--brand-black));
+  --brand-text-secondary: color-mix(in srgb, var(--brand-white) 82%, var(--brand-black));
+
+  /* Shades used for glossy surfaces and restrained highlights. */
+  --brand-red-light: color-mix(in srgb, var(--brand-red) 72%, var(--brand-white));
+  --brand-red-highlight: color-mix(in srgb, var(--brand-red) 35%, var(--brand-white));
+  --brand-red-dark: color-mix(in srgb, var(--brand-red) 72%, var(--brand-black));
+  --brand-red-deep: color-mix(in srgb, var(--brand-red) 42%, var(--brand-black));
+  --brand-red-tint: color-mix(in srgb, var(--brand-red) 12%, var(--brand-black));
+  --brand-red-tint-strong: color-mix(in srgb, var(--brand-red) 24%, var(--brand-black));
+}

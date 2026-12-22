@@ -1,0 +1,85 @@
+/* A thin highlight travels along the actual rounded border. */
+.fx :is(.fx-card, .account-glass, .glass-panel, .card-glass, button, .fx-button, .circle, .fx-login, .fx-navigation, .fx-price-card) {
+  --fx-edge-color: var(--brand-red);
+}
+
+/* Red surfaces and red-outlined actions use a white highlight. */
+.fx :is(.account-featured, .fx-primary, .fx-button.fx-outline) {
+  --fx-edge-color: var(--brand-white);
+}
+
+.fx :where(button, .fx-button, .circle, .fx-login, .fx-navigation, .fx-price-card) {
+  position: relative;
+}
+
+/* Navigation items keep their active marker without a moving hover line. */
+.fx .fx-navigation .fx-group > :is(button, a)::after {
+  transition: none;
+}
+.fx .fx-navigation .fx-group > :is(button, a):hover:not([aria-current]):not([aria-expanded='true'])::after {
+  transform: scaleX(0);
+}
+
+.fx .fx-edge-trace {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--fx-edge-color, var(--brand-red));
+}
+
+.fx .fx-edge-trace rect {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.fx .fx-price-card[data-status='ready'] > .fx-edge-trace {
+  height: calc(100% - var(--ticker-credit-space));
+}
+
+@keyframes fx-edge-travel {
+  to { stroke-dashoffset: -1000; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fx .fx-edge-trace rect {
+    animation: fx-edge-travel var(--edge-duration, 3s) linear infinite;
+  }
+  .fx .fx-price-card {
+    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .fx .fx-price-card:hover {
+    transform: translateY(-4px) scale(1.005);
+  }
+  .fx :is(.fx-card, .account-glass, .glass-panel):hover,
+  .fx :is(.fx-card, .account-glass, .glass-panel)[data-tilting]:hover {
+    z-index: 2;
+    transform: perspective(1100px) translateY(-10px) scale(var(--card-hover-scale, 1.06))
+      rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+  }
+  .fx :is(.instrument-table, .instrument-chart, .fx-feature, .fx-about, .academy-journey, .partnership-banner) {
+    --card-hover-scale: 1.012;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .fx .fx-edge-trace rect {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .fx .fx-edge-trace rect:not(:last-child) { display: none; }
+}
+
+@media (forced-colors: active) {
+  .fx .fx-edge-trace { color: Highlight; }
+}

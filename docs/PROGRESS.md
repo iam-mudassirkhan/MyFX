@@ -1,5 +1,25 @@
 # Foxnance progress
 
+## Homepage TradingView prices
+
+- Replaced the illustrative homepage quote strip with TradingView's official dark ticker widget. Symbols are configured in `src/data/tradingView.ts`.
+- The widget loads only on the homepage and shows an unavailable message if its script fails. TradingView may delay data depending on the instrument and exchange.
+- Local Chrome checks at 390, 768 and 1440 px showed the widget receiving quote updates and no failed requests. The widget paginates symbols to fit the available width. Lint, typecheck, build, homepage and ticker tests passed.
+- TradingView supplies the widget and controls data availability. Live production verification and deployment remain with the owner.
+- The ticker uses its two-line layout. TradingView attribution sits below the glossy surface and remains visible and clickable.
+- The revised layout displayed live quotes in desktop Chrome. Tablet and mobile layout checks passed, but TradingView's WebSocket timed out during the live-data checks in this environment.
+
+## Transparent homepage card artwork
+
+- Added 14 generated, transparent 3D WebP icons for market, account, platform and tool cards. The original inner-page assets and feature portraits remain unchanged.
+- Production asset validation, lint, typecheck, build, homepage and theme tests passed. Desktop, tablet and mobile layouts were checked in Chrome.
+
+## Brand palette unification
+
+- Centralized black, white and the existing homepage headline red in `src/styles/brand-tokens.css`. Shared surfaces, headings, accents, controls, charts and the approved logo now use the palette. Gloss and secondary text derive from it.
+- Verified the palette and runtime overrides on all 13 public routes with `npm run test:theme`. The production build, lint, typecheck, homepage and Forex regression checks passed. Desktop and mobile previews were reviewed in Chrome.
+- Embedded artwork retains its original colors. No deployment was performed.
+
 Current scope is Phase 2.6, Crypto CFDs only. No later market pages are authorized.
 
 ## Phase 1 | Foxnance homepage

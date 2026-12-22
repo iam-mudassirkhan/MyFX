@@ -19,8 +19,8 @@
   display: block;
   width: 100%;
   height: auto;
-  mask-image: linear-gradient(90deg, transparent, #000 8% 92%, transparent),
-    linear-gradient(180deg, transparent, #000 5% 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent, var(--brand-black) 8% 92%, transparent),
+    linear-gradient(180deg, transparent, var(--brand-black) 5% 84%, transparent);
   mask-composite: intersect;
 }
 .platform-page .instrument-hero img {
@@ -59,7 +59,7 @@
 }
 .platform-page .fx-outline {
   background: linear-gradient(160deg, #141214, #050505 65%);
-  border-color: #c52940;
+  border-color: var(--brand-red-dark);
   box-shadow: inset 0 1px 2px #ffffff20;
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -74,8 +74,8 @@
   box-shadow: var(--account-panel-inset), 0 18px 40px #000b;
 }
 .fx [data-section='platforms'] .fx-options [aria-current='page'] {
-  color: white;
-  background: #ff253e16;
+  color: var(--brand-white);
+  background: color-mix(in srgb, var(--brand-red) 9%, transparent);
   box-shadow: inset 2px 0 var(--red);
 }
 @media (min-width: 1120px) and (hover: hover) and (pointer: fine) {

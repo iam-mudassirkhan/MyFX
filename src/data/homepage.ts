@@ -42,15 +42,6 @@ export const register: Preview = {
   compare: true,
 }
 
-export const quotes = [
-  { symbol: 'EUR/USD', price: '1.0842', change: '+0.21%' },
-  { symbol: 'XAU/USD', price: '2,650.40', change: '+0.34%' },
-  { symbol: 'GBP/USD', price: '1.2681', change: '−0.10%' },
-  { symbol: 'US 500', price: '5,812.30', change: '+0.12%' },
-  { symbol: 'BTC/USD', price: '96,420.00', change: '+0.42%' },
-  { symbol: 'WTI', price: '70.82', change: '−0.16%' },
-]
-
 const markets: (Omit<Feature, 'body'> & { art: MarketId })[] = [
   {
     title: 'Forex',
@@ -137,7 +128,7 @@ export const tools: Feature[] = [
   },
   {
     title: 'Economic calendar',
-    art: 'indices',
+    art: 'economic-calendar',
     description: 'Follow important market events.',
     body: 'The calendar will show dates, currencies and market events. No live event feed is connected.',
   },

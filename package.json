@@ -7,6 +7,8 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test:home": "node tests/homepage.mjs",
+    "test:ticker": "node tests/market-ticker.mjs",
+    "test:theme": "node tests/brand-theme.mjs",
     "test:webtrader": "node tests/webtrader.mjs",
     "test:partnerships": "node tests/partnerships.mjs",
     "test:academy": "node tests/academy.mjs",

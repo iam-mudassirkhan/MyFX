@@ -34,6 +34,11 @@ const images = [
 ]
 const required = [
   ...images.map((name) => name + '.webp'),
+  ...[
+    'forex', 'metals', 'indices', 'commodities', 'shares', 'crypto',
+    'fox-start', 'fox-edge', 'fox-prime', 'fox-raw',
+    'mt5-desktop', 'webtrader-devices', 'calculator', 'insights', 'economic-calendar',
+  ].map((name) => 'home-icons/' + name + '.webp'),
   'icon.png',
   'home-v2/fox-hero.mp4',
   'home-v2/fox-hero.webp',
@@ -58,5 +63,11 @@ for (const name of required) {
       ? data.toString('hex', 0, 8) === '89504e470d0a1a0a'
       : data.toString('ascii', 4, 8) === 'ftyp'
   assert(valid, 'Invalid media or Git LFS pointer: ' + name)
+  if (name.startsWith('home-icons/')) {
+    assert(
+      data.toString('ascii', 12, 16) === 'VP8X' && (data[20] & 0x10) !== 0,
+      'Homepage icon must include transparency: ' + name,
+    )
+  }
 }
 console.log('Verified', required.length, 'production media files')

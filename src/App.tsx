@@ -17,6 +17,8 @@ import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfds
 import { Modal } from './components/ui/Modal'
 import { accounts, deposit, type Preview } from './data/homepage'
 import { useCardTilt } from './hooks/useCardTilt'
+import { useEdgeMotion } from './hooks/useEdgeMotion'
+import { EdgeTraces } from './components/ui/EdgeTraces'
 import { CompareAccountsPage } from './pages/CompareAccountsPage'
 import { TradingConditionsPage } from './pages/TradingConditionsPage'
 import { accountsPath, compareAccountsPath, tradingConditionsPath, metatrader5Path, replaceLocation } from './routing'
@@ -56,6 +58,7 @@ export function App() {
 function Site({ path }: { path: string }) {
   const [info, open] = useState<Preview | null>(null)
   const cardTilt = useCardTilt()
+  const edgeTargets = useEdgeMotion(cardTilt)
   const close = () => open(null)
   return (
     <div ref={cardTilt} className={path === '/' ? 'fx fx-home' : 'fx'} id="top">
@@ -65,6 +68,7 @@ function Site({ path }: { path: string }) {
       <SiteHeader open={open} />
       <main id="main">{instrumentPages.get(path) ?? <Homepage open={open} />}</main>
       <SiteFooter open={open} />
+      <EdgeTraces targets={edgeTargets} />
       {info && (
         <Modal onClose={close}>
           <div className="fx-kicker">Website preview</div>

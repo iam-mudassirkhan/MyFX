@@ -3,13 +3,13 @@
   padding-bottom: clamp(36px, 2.3vw, 44px);
 }
 .fx-group > a[aria-current='page'] {
-  color: white;
+  color: var(--brand-white);
   font-weight: var(--bold);
 }
 
 .partnership-page .instrument-hero {
   grid-template-columns: minmax(0, 1fr) 47.26%;
-  background: radial-gradient(ellipse 29% 48% at 75% 58%, #170d11, transparent 90%);
+  background: var(--canvas);
 }
 @media (min-width: 1001px) {
   .partnership-page .instrument-hero {
@@ -30,8 +30,8 @@
   justify-self: center;
   object-fit: contain;
   mix-blend-mode: screen;
-  mask-image: linear-gradient(90deg, transparent, #000 8% 92%, transparent),
-    linear-gradient(180deg, transparent, #000 3% 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, var(--brand-black) 8% 92%, transparent),
+    linear-gradient(180deg, transparent, var(--brand-black) 3% 96%, transparent);
   mask-composite: intersect;
 }
 .partnership-page .fx-section > h2 {
@@ -60,7 +60,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: radial-gradient(ellipse 42% 95% at 50% 95%, #29111670, transparent 80%);
+  background: radial-gradient(ellipse 42% 95% at 50% 95%, color-mix(in srgb, color-mix(in srgb, var(--brand-red) 17%, var(--brand-black)) 44%, transparent), transparent 80%);
 }
 .partnership-card-art img {
   width: clamp(125px, 11vw, 158px);
@@ -68,7 +68,7 @@
   object-fit: cover;
   object-position: center top;
   mix-blend-mode: screen;
-  mask-image: linear-gradient(180deg, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, var(--brand-black) 78%, transparent);
 }
 .partnership-card-copy {
   display: flex;
@@ -98,7 +98,7 @@
   text-align: left;
 }
 .partnership-learn:hover {
-  color: #ff8290;
+  color: var(--brand-red);
 }
 .partnership-resource {
   padding: clamp(16px, 1.5vw, 22px);
@@ -122,8 +122,8 @@
   object-fit: contain;
 }
 .partnership-resource-top img:is(.partnership-resource-rings, .partnership-resource-marketing) {
-  mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent),
-    linear-gradient(180deg, transparent, #000 8% 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, var(--brand-black) 9% 91%, transparent),
+    linear-gradient(180deg, transparent, var(--brand-black) 8% 90%, transparent);
   mask-composite: intersect;
 }
 .partnership-resource h3 {
@@ -143,7 +143,7 @@
 }
 .partnership-banner .fx-button {
   color: var(--link);
-  border-color: #b83346;
+  border-color: var(--brand-red-dark);
   border-radius: 13px;
   flex: none;
 }
@@ -168,9 +168,6 @@
   }
   .partnership-page .instrument-hero img {
     height: clamp(210px, 64vw, 290px);
-  }
-  .partnership-page .instrument-hero {
-    background: radial-gradient(ellipse 40% 28% at 50% 82%, #170d11, transparent 90%);
   }
   .partnership-page :is(.fx-two, .fx-three) {
     grid-template-columns: minmax(0, 1fr);

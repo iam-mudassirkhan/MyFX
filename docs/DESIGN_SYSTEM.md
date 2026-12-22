@@ -4,7 +4,9 @@ Use 01_Foxnance_Homepage.png as the primary desktop reference. Reconcile its pla
 
 ## Shared rules
 
-- src/styles/foxnance.css scopes tokens under .fx. Canvas #000, hero #111, text #fff, secondary #b9b9bb, accent #ff253e, links #ff4256. Limit red to accents, selected words and actions. Local Arial and bundled Inter use regular and bold weights.
+- The public brand palette lives in `src/styles/brand-tokens.css`. The canvas and header use `--brand-black` (#000000), primary text uses `--brand-white` (#FFFFFF), and accents use `--brand-red` (#ED1F37), the existing rotating homepage headline red. Secondary text and glossy red shades derive from these values. Update the three base values to change the UI palette site-wide. The approved logo uses its original transparency with the brand colors. Embedded artwork retains its supplied colors.
+- Homepage card icons use transparent 600 × 420 WebP renders in `public/foxnance/home-icons/`. They retain the card's own glass surface without a separate image backdrop. Inner-page artwork and the partnership and Academy portraits remain unchanged. Render prompts are recorded in `docs/HOME_CARD_ARTWORK.md`.
+- `src/styles/foxnance.css` scopes layout and component tokens under .fx. Limit red to accents, selected words and actions. Local Arial and bundled Inter use regular and bold weights.
 - Frame up to 1240 px, gutters up to 100 px, gaps 20 px, section rhythm 57 px. Display up to 64 px, section titles 40 px, card titles 24 px and copy 20 px. Use tabular quote figures.
 - home-cards.css defines market, account, platform, partnership and education treatments. Cards use 22 px corners, one-pixel edges, a restrained lower reflection and a 3 px pointer lift. Use solid red, charcoal, outlined or dark buttons with 10 px corners, 220 ms transitions and white keyboard outlines.
 - home-nav.css handles navigation, drawer and footer. Navigation switches below 1120 px. Grids simplify at 1000 px and stack at 640 px. The hero stacks at 700 px. Shared theme and dialog styles provide base typography, controls and reduced motion. Native dialogs restore focus.

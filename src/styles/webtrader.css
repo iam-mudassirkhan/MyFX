@@ -17,12 +17,12 @@
 }
 
 .webtrader-hero h1 span {
-  color: #ed243c;
+  color: var(--brand-red);
 }
 
 .webtrader-hero p {
   font-size: clamp(18px, 1.6vw, 23px);
-  color: #d0d0d0;
+  color: var(--brand-text-secondary);
   text-wrap: pretty;
   max-width: 590px;
 }

@@ -25,7 +25,7 @@
   content: '';
   width: 19%;
   height: 1px;
-  background: linear-gradient(90deg, #ac0f21, transparent);
+  background: linear-gradient(90deg, var(--brand-red-dark), transparent);
   margin-left: auto;
   flex: none;
 }
@@ -56,7 +56,7 @@
   border: 1px solid transparent;
   background:
     var(--gloss) padding-box,
-    linear-gradient(165deg, #575757, #171717 22%, #1b1b1b 75%, #67202a) border-box;
+    linear-gradient(165deg, #575757, #171717 22%, #1b1b1b 75%, var(--brand-red-deep)) border-box;
   transition:
     transform var(--motion),
     box-shadow var(--motion),
@@ -73,12 +73,12 @@
 .fx-card:before {
   background:
     linear-gradient(11deg, transparent 54%, #ffffff05 54.2%, transparent 77%),
-    radial-gradient(ellipse 68% 12% at 64% 103%, #a71d2ba3, transparent);
+    radial-gradient(ellipse 68% 12% at 64% 103%, color-mix(in srgb, var(--brand-red-dark) 64%, transparent), transparent);
 }
 .fx-card:after {
   inset: 0 5%;
   border-top: 1px solid #ffffff30;
-  border-bottom: 1px solid #d52b3950;
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-red) 31%, transparent);
 }
 .fx-card h3 {
   font-size: var(--card-title);
@@ -146,7 +146,7 @@
   top: 3%;
   right: 3%;
   z-index: -1;
-  mask-image: linear-gradient(90deg, transparent, #000 15%);
+  mask-image: linear-gradient(90deg, transparent, var(--brand-black) 15%);
 }
 .fx-account strong {
   font-size: clamp(34px, 2.92vw, 42px);
@@ -169,7 +169,7 @@
   margin-top: auto;
 }
 .fx-leverage b {
-  color: white;
+  color: var(--brand-white);
 }
 .fx-account .fx-link {
   margin-top: 4px;
@@ -224,7 +224,7 @@
   position: relative;
   align-self: stretch;
   pointer-events: none;
-  background: radial-gradient(ellipse 50% 70% at 50% 52%, #87122280, transparent);
+  background: radial-gradient(ellipse 50% 70% at 50% 52%, color-mix(in srgb, var(--brand-red-dark) 50%, transparent), transparent);
 }
 .fx-portrait:before {
   content: '';
@@ -233,9 +233,9 @@
   background: radial-gradient(
     circle closest-side at 50% 54%,
     transparent 94%,
-    #ee50653d 94.5%,
+    color-mix(in srgb, var(--brand-red) 24%, transparent) 94.5%,
     transparent 95% 106%,
-    #ff718329 106.5%,
+    color-mix(in srgb, var(--brand-red-light) 16%, transparent) 106.5%,
     transparent 107%
   );
   mask-image: linear-gradient(transparent, black 33% 65%, transparent);
@@ -305,14 +305,14 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .fx-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 22px #a4051717;
-    border-color: #74303b;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--brand-red-dark) 9%, transparent);
+    border-color: var(--brand-red-deep);
   }
   .fx-card:hover .fx-art {
     transform: scale(1.032);
   }
   .fx-card:hover .fx-link {
-    color: #ff8291;
+    color: var(--brand-red);
   }
 }
 @media (max-width: 1200px) {

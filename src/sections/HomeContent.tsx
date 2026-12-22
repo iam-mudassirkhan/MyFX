@@ -15,18 +15,21 @@ import {
 import { AccountCard } from '../components/accounts/AccountCard'
 import { academyPath, compareAccountsPath } from '../routing'
 import { useCardTilt } from '../hooks/useCardTilt'
+import '../styles/home-icons.css'
 
 type Props = { open: OpenPreview }
+const homeIcon = (name: string) => '/foxnance/home-icons/' + name + '.webp'
 
 function MarketCard({ entry, open, tool = false }: Props & { entry: Feature; tool?: boolean }) {
   return (
     <article className="fx-card fx-market">
       <img
-        className="fx-art"
+        className="fx-art fx-home-icon"
+        data-art={entry.art}
         alt=""
-        src={'/foxnance/' + entry.art + '.webp'}
-        width={420}
-        height={265}
+        src={homeIcon(entry.art)}
+        width={600}
+        height={420}
         loading="lazy"
       />
       <h3 className={entry.accent ? 'fx-red' : ''}>{entry.title}</h3>
@@ -57,11 +60,11 @@ function TradingPlatformCard({ platform, open }: Props & { platform: (typeof pla
     <article className="fx-card fx-platform">
       <img
         loading="lazy"
-        className="fx-art"
+        className="fx-art fx-home-icon"
         alt={platform.alt}
-        src={'/foxnance/' + platform.art + '.webp'}
-        width="1000"
-        height="618"
+        src={homeIcon(platform.art)}
+        width="600"
+        height="420"
       />
       <h3 className={platform.accent ? 'fx-red' : ''}>{platform.title}</h3>
       <p>{platform.description}</p>
@@ -136,7 +139,12 @@ export function HomeContent({ open }: Props) {
       >
         <div ref={featuredAccountTilt} className="fx-grid fx-four">
           {accounts.map((account) => (
-            <AccountCard key={account.id} account={account} overview={account.isFeatured} />
+            <AccountCard
+              key={account.id}
+              account={account}
+              overview={account.isFeatured}
+              homeArtwork={homeIcon(account.id)}
+            />
           ))}
         </div>
         <div className="fx-compare">

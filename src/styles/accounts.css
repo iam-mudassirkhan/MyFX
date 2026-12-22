@@ -1,6 +1,6 @@
 .fx {
-  --account-panel-reflection: radial-gradient(ellipse 70% 12% at 62% 103%, #a523344f, transparent);
-  --account-panel-inset: inset 0 1px 2px #ffffff40, inset 0 -1px 3px #e32c4330;
+  --account-panel-reflection: radial-gradient(ellipse 70% 12% at 62% 103%, color-mix(in srgb, var(--brand-red-dark) 31%, transparent), transparent);
+  --account-panel-inset: inset 0 1px 2px #ffffff40, inset 0 -1px 3px color-mix(in srgb, var(--brand-red) 19%, transparent);
 }
 
 .accounts-page {
@@ -18,7 +18,7 @@
 }
 
 .account-hero .fx-kicker {
-  color: #eee;
+  color: var(--brand-white);
   font-weight: 500;
 }
 
@@ -30,13 +30,13 @@
 }
 
 .account-hero h1 span {
-  color: #ed243c;
+  color: var(--brand-red);
 }
 .account-hero p {
   max-width: 535px;
   font-size: clamp(18px, 1.6vw, 23px);
   line-height: 1.4;
-  color: #d0d0d0;
+  color: var(--brand-text-secondary);
 }
 .account-hero .fx-button {
   margin-top: 30px;
@@ -47,7 +47,7 @@
   display: block;
   width: 100%;
   height: auto;
-  mask-image: linear-gradient(90deg, transparent, #000 2% 98%, transparent);
+  mask-image: linear-gradient(90deg, transparent, var(--brand-black) 2% 98%, transparent);
 }
 
 .account-types > h2 {
@@ -72,11 +72,11 @@
   border: 1px solid #ffffff26;
   border-radius: 21px;
   background:
-    radial-gradient(ellipse 75% 15% at 65% 103%, #a523344f, transparent),
-    linear-gradient(155deg, #151516, #060606 28%, #020202 65%, #10080a);
+    radial-gradient(ellipse 75% 15% at 65% 103%, color-mix(in srgb, var(--brand-red-dark) 31%, transparent), transparent),
+    linear-gradient(155deg, #151516, #060606 28%, #020202 65%, color-mix(in srgb, var(--brand-red) 7%, var(--brand-black)));
   box-shadow:
     inset 0 1px 2px #ffffff3b,
-    inset 0 -1px 3px #e32c4340,
+    inset 0 -1px 3px color-mix(in srgb, var(--brand-red) 25%, transparent),
     0 7px 22px #0008;
   transition:
     transform 300ms cubic-bezier(0.22, 0.75, 0.28, 1),
@@ -105,7 +105,7 @@
   inset: 0 7%;
   border-radius: 0;
   border-top: 1px solid #ffffff45;
-  border-bottom: 1px solid #d52b3960;
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-red) 38%, transparent);
 }
 .account-glass .fx-art {
   position: absolute;
@@ -114,7 +114,7 @@
   width: min(43%, 131px);
   height: auto;
   z-index: -1;
-  mask-image: linear-gradient(90deg, transparent, #000 15%);
+  mask-image: linear-gradient(90deg, transparent, var(--brand-black) 15%);
   transition: transform 300ms cubic-bezier(0.22, 0.75, 0.28, 1);
 }
 .account-glass h3 {
@@ -149,14 +149,14 @@
   border-radius: 20px;
 }
 .account-featured {
-  border-color: #f04460;
+  border-color: var(--brand-red);
   background:
-    radial-gradient(ellipse 90% 28% at 65% 104%, #c620456f, transparent),
-    linear-gradient(155deg, #421721, #240a12 28%, #0c0407 65%, #290a14);
+    radial-gradient(ellipse 90% 28% at 65% 104%, color-mix(in srgb, var(--brand-red-dark) 44%, transparent), transparent),
+    linear-gradient(155deg, color-mix(in srgb, var(--brand-red) 24%, var(--brand-black)), color-mix(in srgb, var(--brand-red) 15%, var(--brand-black)) 28%, color-mix(in srgb, var(--brand-red) 5%, var(--brand-black)) 65%, color-mix(in srgb, var(--brand-red) 17%, var(--brand-black)));
   box-shadow:
-    inset 0 1px 2px #ffb0ba80,
-    inset 0 -2px 5px #f23a5580,
-    0 6px 23px #bf163440;
+    inset 0 1px 2px color-mix(in srgb, var(--brand-red-highlight) 50%, transparent),
+    inset 0 -2px 5px color-mix(in srgb, var(--brand-red) 50%, transparent),
+    0 6px 23px color-mix(in srgb, var(--brand-red-dark) 25%, transparent);
 }
 .account-featured .fx-art {
   top: 34px;
@@ -166,16 +166,16 @@
   top: 8px;
   right: 10px;
   padding: 3px 8px;
-  border: 1px solid #ff8795a6;
+  border: 1px solid color-mix(in srgb, var(--brand-red-light) 65%, transparent);
   border-radius: 7px;
-  color: white;
-  background: linear-gradient(#bc2540, #800e24);
+  color: var(--brand-white);
+  background: linear-gradient(var(--brand-red-dark), var(--brand-red-deep));
   box-shadow: inset 0 1px 1px #ffffff44;
   font-size: 11px;
   font-weight: 700;
 }
 .account-glass:focus-within {
-  border-color: #ff6576;
+  border-color: var(--brand-red-light);
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .account-glass:hover {
@@ -185,7 +185,7 @@
     box-shadow:
       inset 0 1px 3px #ffffff65,
       0 12px 28px #000c,
-      0 0 16px #e2273a26;
+      0 0 16px color-mix(in srgb, var(--brand-red) 15%, transparent);
   }
   .account-glass:hover::before {
     opacity: 1;
@@ -194,11 +194,11 @@
     transform: scale(1.045);
   }
   .account-featured:hover {
-    border-color: #ff536c;
+    border-color: var(--brand-red);
     box-shadow:
-      inset 0 1px 3px #ffb4be80,
+      inset 0 1px 3px color-mix(in srgb, var(--brand-red-highlight) 50%, transparent),
       0 12px 30px #000c,
-      0 0 21px #e2273a55;
+      0 0 21px color-mix(in srgb, var(--brand-red) 33%, transparent);
   }
   .account-glass[data-tilting] {
     transform: perspective(1100px) translateY(-8px) scale(1.02)
@@ -214,7 +214,7 @@
   border-radius: 21px;
   background:
     var(--account-panel-reflection),
-    linear-gradient(175deg, #151516, #050505 26%, #020202 82%, #12080a);
+    linear-gradient(175deg, #151516, #050505 26%, #020202 82%, color-mix(in srgb, var(--brand-red) 8%, var(--brand-black)));
   box-shadow: var(--account-panel-inset);
 }
 .account-table-wrap {
@@ -234,7 +234,7 @@
   height: 51px;
 }
 .account-table-wrap th {
-  color: white;
+  color: var(--brand-white);
   font-weight: 700;
 }
 .account-table-wrap td {
@@ -245,11 +245,11 @@
   border-top: 1px solid #151515;
 }
 .account-table-wrap tr:target {
-  background: #e32b4326;
-  box-shadow: inset 3px 0 #ff4256;
+  background: color-mix(in srgb, var(--brand-red) 15%, transparent);
+  box-shadow: inset 3px 0 var(--brand-red);
 }
 .account-row-featured th {
-  color: #ff697a;
+  color: var(--brand-red);
 }
 .account-note {
   margin: 12px 3px 0;
@@ -326,6 +326,6 @@
 }
 @media (hover: none), (pointer: coarse) {
   .account-glass .fx-link:active {
-    color: white;
+    color: var(--brand-white);
   }
 }
