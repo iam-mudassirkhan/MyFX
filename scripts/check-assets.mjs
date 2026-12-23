@@ -49,10 +49,7 @@ const required = [
     'mt5-desktop', 'webtrader-devices', 'calculator', 'insights', 'economic-calendar',
   ].map((name) => 'home-icons/' + name + '.webp'),
   'icon.png',
-  'home-v2/fox-hero.mp4',
-  'home-v2/fox-hero.webp',
-  'home-v3/fox-hero.mp4',
-  'home-v3/fox-hero.webp',
+  'home-v3/home-hero-v3.jpg',
   'home-v2/academy.webp',
   'home-v2/academy-640.webp',
   'home-v2/partnership.webp',
@@ -65,6 +62,11 @@ const required = [
 const built = new Set(
   readdirSync('dist/foxnance', { recursive: true }).map((name) => name.replaceAll('\\', '/')),
 )
+for (const oldHero of ['fox-hero', 'home-v2/fox-hero', 'home-v3/fox-hero']) {
+  for (const extension of ['mp4', 'webp']) {
+    assert(!built.has(oldHero + '.' + extension), 'Old homepage media must not be shipped: ' + oldHero)
+  }
+}
 for (const name of required) {
   assert(
     built.has(name),
@@ -74,7 +76,9 @@ for (const name of required) {
   assert(data.equals(readFileSync('public/foxnance/' + name)), 'Changed asset: ' + name)
   const valid = name.endsWith('.webp')
     ? data.toString('ascii', 0, 4) === 'RIFF' && data.toString('ascii', 8, 12) === 'WEBP'
-    : name.endsWith('.png')
+    : name.endsWith('.jpg')
+      ? data.toString('hex', 0, 3) === 'ffd8ff'
+      : name.endsWith('.png')
       ? data.toString('hex', 0, 8) === '89504e470d0a1a0a'
       : data.toString('ascii', 4, 8) === 'ftyp'
   assert(valid, 'Invalid media or Git LFS pointer: ' + name)

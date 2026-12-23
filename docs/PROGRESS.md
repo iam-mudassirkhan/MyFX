@@ -1,5 +1,10 @@
 # Foxnance progress
 
+## Homepage hero image
+
+- Replaced the autoplay hero with the client’s 1600 × 900 JPEG. The production copy retains the original bytes and is approximately 190 KB.
+- The homepage preloads the image. Previous homepage videos and their posters have been removed from public assets and build requirements. If the image fails, the hero text and actions remain available.
+
 ## Academy trading basics
 
 - Connected the Academy Trading basics card to `/academy/trading-basics`.

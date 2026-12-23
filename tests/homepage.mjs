@@ -38,16 +38,22 @@ function observeVitals() {
 async function load(browser, options, fail = false) {
   const context = await browser.newContext(options)
   const page = await context.newPage()
+  const videoRequests = []
+  page.on('request', (request) => {
+    if (/\.mp4(?:\?|$)/i.test(request.url())) videoRequests.push(request.url())
+  })
   await page.addInitScript(observeVitals)
   page.setDefaultTimeout(10000)
-  if (fail) await page.route('**/home-v3/fox-hero.mp4', (route) => route.abort())
+  if (fail) await page.route('**/home-v3/home-hero-v3.jpg', (route) => route.abort())
   page.on('pageerror', (err) => errors.push(err.message))
   page.on('console', (msg) => {
-    if (msg.type() === 'error' && !(fail && msg.location().url.endsWith('/fox-hero.mp4')))
+    if (msg.type() === 'error' && !(fail && msg.location().url.endsWith('/home-hero-v3.jpg')))
       errors.push([msg.text(), msg.location().url])
   })
   await page.goto(url, { waitUntil: 'load', timeout: 45000 })
   await page.locator('h1').waitFor()
+  assert.equal(await page.locator('video').count(), 0)
+  assert.deepEqual(videoRequests, [])
   if (!fail && !options.reducedMotion)
     console.log(
       'Navigation',
@@ -60,7 +66,7 @@ async function load(browser, options, fail = false) {
           paint: performance.getEntriesByType('paint').map((p) => p.startTime),
           media: performance
             .getEntriesByType('resource')
-            .filter((e) => e.name.includes('fox-hero.mp4'))
+            .filter((e) => e.name.includes('home-v3/'))
             .map((e) => [e.startTime, e.duration]),
         }
       }),
@@ -96,15 +102,15 @@ async function layout(page, width, name) {
   assert.deepEqual(result[1], [])
   assert(
     await page
-      .locator('.fx-scene video')
+      .locator('.fx-scene img')
       .evaluate(
-        (video) =>
-          video.videoWidth === 1920 &&
-          video.videoHeight === 1080 &&
-          video.clientWidth <= video.videoWidth &&
-          video.clientHeight <= video.videoHeight,
+        (image) =>
+          image.naturalWidth === 1600 &&
+          image.naturalHeight === 900 &&
+          image.clientWidth <= image.naturalWidth &&
+          image.clientHeight <= image.naturalHeight,
       ),
-    'Expected the full-resolution landscape video without upscaling',
+    'Expected the full-resolution landscape image without upscaling',
   )
   if (name) await page.screenshot({ path: out + '/' + name + '.png', fullPage: true })
 }
@@ -157,18 +163,17 @@ async function verify(browser) {
     ['markets', 'accounts', 'platforms', 'partners', 'academy', 'tools', 'about'],
   )
   assert.equal(await p.locator('#markets article').count(), 6)
-  await p.waitForFunction(() => {
-    const v = document.querySelector('video')
-    return v.currentTime > 0.2 && !v.paused && v.autoplay && v.muted && v.loop && v.playsInline
-  })
+  await p.locator('.fx-scene img').evaluate((image) => image.decode())
+  assert.equal(await p.locator('.fx-scene video').count(), 0)
   await p.waitForTimeout(500)
   const button = (name) => p.getByRole('button', { name, exact: true })
-  await p.locator('.fx-scene').hover()
-  assert.equal(await p.locator('.fx-scene button, .fx-scene video[controls]').count(), 0)
+  const scene = await p.locator('.fx-scene').boundingBox()
+  assert(scene)
+  await p.mouse.move(scene.x + scene.width * 0.75, scene.y + scene.height * 0.5)
+  assert.equal(await p.locator('.fx-scene button').count(), 0)
   await p.emulateMedia({ reducedMotion: 'reduce' })
-  await p.waitForFunction(() => document.querySelector('video').paused)
+  assert.equal(await p.locator('.fx-scene img').evaluate((image) => image.naturalWidth), 1600)
   await p.emulateMedia({ reducedMotion: 'no-preference' })
-  await p.waitForFunction(() => !document.querySelector('video').paused)
   await button('Markets').focus()
   await p.keyboard.press('ArrowDown')
   await p.waitForFunction(() => document.activeElement.textContent === 'Markets overview')
@@ -243,7 +248,7 @@ async function verify(browser) {
   await p.context().close()
   const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
   const m = await load(browser, mobile)
-  await m.waitForFunction(() => document.querySelector('video').currentTime > 0.2)
+  await m.locator('.fx-scene img').evaluate((image) => image.decode())
   await m.waitForTimeout(500)
   await m.locator('.fx-toggle').tap()
   await m.getByRole('button', { name: 'Platforms', exact: true }).tap()
@@ -264,16 +269,13 @@ async function verify(browser) {
   await audit(m)
   await m.context().close()
   const reduced = await load(browser, { ...mobile, reducedMotion: 'reduce' })
-  assert.equal(await reduced.locator('video').getAttribute('src'), null)
-  assert.equal(await reduced.locator('video').getAttribute('autoplay'), null)
-  assert.equal(await reduced.locator('.fx-scene button, .fx-scene video[controls]').count(), 0)
-  assert(await reduced.locator('video').evaluate((video) => video.paused))
+  assert.equal(await reduced.locator('.fx-scene video, .fx-scene button').count(), 0)
+  assert.equal(await reduced.locator('.fx-scene img').evaluate((image) => image.naturalWidth), 1600)
   await reduced.context().close()
   const failed = await load(browser, mobile, true)
-  await failed.waitForFunction(
-    () => document.querySelector('video').error !== null && document.querySelector('video').hidden,
-  )
-  assert(await failed.locator('.fx-scene img').evaluate((img) => img.naturalWidth > 0))
+  await failed.locator('.fx-scene img').waitFor({ state: 'detached' })
+  assert.equal(await failed.locator('video').count(), 0)
+  assert(await failed.getByRole('heading', { level: 1 }).isVisible())
   await failed.context().close()
   console.log('Console errors', errors, 'Accessibility violations', JSON.stringify(violations))
   assert.deepEqual(errors, [])

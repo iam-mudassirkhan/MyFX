@@ -179,7 +179,7 @@ export async function testInstrument({
     await checkRoute(instrument)
     await p.locator('header .fx-logo').click()
     await checkRoute(home)
-    if (!mobile) await p.waitForFunction(() => document.querySelector('video')?.currentTime > 0)
+    if (!mobile) await p.locator('.fx-scene img').evaluate((image) => image.decode())
     assert.match(await p.title(), /^Foxnance /)
     await menu()
     const option = p.getByRole('link', { name: navigationName, exact: true })

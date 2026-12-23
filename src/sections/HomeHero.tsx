@@ -1,5 +1,5 @@
 import { HeroHeadline } from '../components/home/HeroHeadline'
-import { HeroVideo } from '../components/home/HeroVideo'
+import { HeroImage } from '../components/home/HeroImage'
 import { MarketTicker } from '../components/home/MarketTicker'
 import '../styles/home-hero-actions.css'
 
@@ -20,7 +20,7 @@ export function HomeHero() {
               </a>
             </div>
           </div>
-          <HeroVideo />
+          <HeroImage />
         </div>
       </section>
       <MarketTicker />

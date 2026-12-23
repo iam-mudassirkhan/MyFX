@@ -3,8 +3,7 @@
 const sharp = require('sharp')
 const fs = require('node:fs')
 const path = require('node:path')
-const prepareHero = require('./prepare-hero.cjs')
-const [source, logo, video, portraits = path.dirname(logo || '.')] = process.argv.slice(2)
+const [source, logo, portraits = path.dirname(logo || '.')] = process.argv.slice(2)
 if (!source || !logo) throw new Error('Supply the extracted directory and path to logo_2.jpeg')
 const out = path.resolve(__dirname, '../public/foxnance')
 const asset = (group, name) =>
@@ -17,7 +16,7 @@ const webp = (input, name) =>
 
 async function prepare() {
   fs.mkdirSync(out, { recursive: true })
-  await prepareHero(video)
+  fs.mkdirSync(path.join(out, 'home-v2'), { recursive: true })
   for (const [file, name, smallWidth] of [
     ['Partner_v2.jpeg', 'partnership', 400],
     ['Academy_v2.jpeg', 'academy', 640],

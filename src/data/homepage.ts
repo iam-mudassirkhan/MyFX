@@ -133,10 +133,9 @@ export const tools: Feature[] = [
   },
 ]
 export const heroMedia = {
-  video: '/foxnance/home-v3/fox-hero.mp4',
-  poster: '/foxnance/home-v3/fox-hero.webp',
-  width: 1280,
-  height: 720,
+  src: '/foxnance/home-v3/home-hero-v3.jpg',
+  width: 1600,
+  height: 900,
 }
 
 export const partnership = {
