@@ -1,5 +1,6 @@
 import { academy } from './homepage'
 import { toolArtwork } from './toolResources'
+import { tradingBasicsPath } from '../routing'
 
 interface ResourceArtwork {
   src: string
@@ -13,7 +14,7 @@ interface LearningResource {
   title: string
   description: string
   artwork: ResourceArtwork
-  availability: 'planned'
+  availability: 'planned' | 'available'
   destination: string | null
 }
 
@@ -35,8 +36,8 @@ export const learningResources: readonly LearningResource[] = [
     title: 'Trading basics',
     description: 'Learn market fundamentals.',
     artwork: academyBooksArtwork,
-    availability: 'planned',
-    destination: null,
+    availability: 'available',
+    destination: tradingBasicsPath,
   },
   {
     id: 'technical-analysis',

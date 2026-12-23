@@ -166,7 +166,7 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
             ) : (
               <SiteLink
                 href={destination || '/#' + section}
-                aria-current={destination === path ? 'page' : undefined}
+                aria-current={destination === path ? 'page' : destination === academyPath && path.startsWith(academyPath + '/') ? 'location' : undefined}
                 onClick={follow}
               >
                 {label}

@@ -1,5 +1,13 @@
 # Foxnance progress
 
+## Academy trading basics
+
+- Connected the Academy Trading basics card to `/academy/trading-basics`.
+- Added a responsive topic guide covering markets, positions, spreads, trade size, order types, leverage, overnight financing and risk. Examples are illustrative and do not describe Foxnance account terms.
+- Reused the shared instrument hero, glass panels, Academy artwork, header and footer. Added direct-load support and Academy navigation tests.
+- Lint, TypeScript, production build, 84-file asset validation and homepage regression checks passed. Academy navigation, back/forward and reload checks passed in Chrome, Edge, Firefox and WebKit. Responsive and automated accessibility checks passed for Trading basics.
+- Reused the transparent Academy books icon in the Trading basics hero. The topic guide highlights the section being read with the navigation dropdown's active styling and becomes a sticky dropdown on smaller screens. Scroll and dropdown interactions passed the Academy browser checks.
+
 ## Account signup dialog
 
 - The shared Open Account button opens a responsive signup dialog with personal, contact and country details, international phone validation, and an optional email-code verification flow.

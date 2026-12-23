@@ -11,6 +11,8 @@ import { WebTraderPage } from './pages/WebTraderPage'
 import { MetaTrader5Page } from './pages/MetaTrader5Page'
 import { IBPartnershipsPage } from './pages/IBPartnershipsPage'
 import { AcademyPage } from './pages/AcademyPage'
+import { TradingBasicsPage } from './pages/TradingBasicsPage'
+import { tradingBasicsPath } from './routing'
 import { webTraderPath, partnershipsPath, academyPath } from './routing'
 import { SiteLink } from './components/ui/SiteLink'
 import { forexPath, preciousMetalsPath, indicesPath, commoditiesPath, sharesCfdsPath, cryptoCfdsPath, usePagePath } from './routing'
@@ -42,6 +44,7 @@ const instrumentPages = new Map([
   [helpCenterPath, <HelpCenterPage />],
   [legalDocumentsPath, <LegalDocumentsPage />],
   [academyPath, <AcademyPage />],
+  [tradingBasicsPath, <TradingBasicsPage />],
   [partnershipsPath, <IBPartnershipsPage />],
   [metatrader5Path, <MetaTrader5Page />],
   [webTraderPath, <WebTraderPage />],

@@ -36,9 +36,28 @@
   margin-bottom: 16px;
 }
 .academy-resource {
+  position: relative;
   min-width: 0;
   min-height: clamp(190px, 16vw, 230px);
   padding: clamp(16px, 1.5vw, 22px);
+}
+.academy-card-link {
+  color: inherit;
+}
+.academy-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--round);
+}
+.academy-card-link svg {
+  display: inline-block;
+  color: var(--brand-red);
+  vertical-align: middle;
+}
+.academy-card-link:focus-visible::after {
+  outline: 2px solid var(--brand-white);
+  outline-offset: 3px;
 }
 .academy-resource-top {
   display: flex;

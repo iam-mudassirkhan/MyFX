@@ -13,6 +13,7 @@
     { "source": "/platforms/webtrader", "destination": "/index.html" },
     { "source": "/ib-partnerships", "destination": "/index.html" },
     { "source": "/academy", "destination": "/index.html" },
+    { "source": "/academy/trading-basics", "destination": "/index.html" },
     { "source": "/tools", "destination": "/index.html" },
     { "source": "/tools/trading-calculators", "destination": "/index.html" },
     { "source": "/tools/economic-calendar", "destination": "/index.html" },

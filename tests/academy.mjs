@@ -61,10 +61,11 @@ try {
       assert.equal(await cards.count(), 6)
       assert.equal(await cards.locator('img').count(), 6)
       assert.equal(await page.locator('.academy-journey img').count(), 1)
-      assert.deepEqual(await cards.locator('h3').allTextContents(), titles)
+      assert.deepEqual((await cards.locator('h3').allTextContents()).map((title) => title.trim()), titles)
       assert.equal(await cards.locator('.metallic-badge').count(), 6)
       assert.deepEqual(await cards.locator('.metallic-badge').allTextContents(), ['FX', 'CH', 'R', 'M', 'A', 'P'])
-      assert.equal(await cards.locator('a, button, [tabindex]').count(), 0)
+      assert.equal(await cards.locator('a, button, [tabindex]').count(), 1)
+      assert.equal(await cards.first().getByRole('link', { name: 'Trading basics' }).getAttribute('href'), '/academy/trading-basics')
       await cards.last().scrollIntoViewIfNeeded()
       await page.waitForFunction(() => [...document.querySelectorAll('.academy-page img')].every((img) => img.complete && img.naturalWidth > 0))
       await page.locator('.academy-page').evaluate(async (element) => {
@@ -72,6 +73,45 @@ try {
       })
       checkingArtwork = false
       assert.deepEqual(videoRequests, [], 'Homepage video loaded on Academy')
+      await cards.first().getByRole('link', { name: 'Trading basics' }).click()
+      await page.waitForURL('**/academy/trading-basics')
+      await page.getByRole('navigation', { name: 'Trading basics topics' }).waitFor()
+      assert.equal(await page.locator('.basics-topics section').count(), 8)
+      assert.equal(await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Academy' }).getAttribute('aria-current'), 'location')
+      await page.goBack()
+      await page.waitForURL('**/academy')
+      await page.goForward()
+      await page.waitForURL('**/academy/trading-basics')
+      await page.getByRole('navigation', { name: 'Trading basics topics' }).getByRole('link', { name: /Bid, ask and spread/ }).click()
+      await page.waitForURL('**/academy/trading-basics#spread')
+      await page.reload()
+      await page.getByRole('heading', { name: 'Bid, ask and spread' }).waitFor()
+      assert.equal(await page.getByRole('heading', { name: 'Bid, ask and spread' }).count(), 1)
+      assert.match(await page.locator('.trading-basics-page .instrument-hero img').getAttribute('src'), /academy-icon-basics\.webp$/)
+      if (options.channel === 'chrome') {
+        for (const id of ['orders', 'positions']) {
+          await page.locator('#' + id).evaluate((element) => element.scrollIntoView({ behavior: 'instant', block: 'start' }))
+          await page.waitForFunction((topic) => document.querySelector('.basics-index a[aria-current="location"]')?.getAttribute('href') === '#' + topic, id)
+        }
+        await page.setViewportSize({ width: 390, height: 900 })
+        const toggle = page.getByRole('button', { name: /Topic guide/ })
+        await toggle.click()
+        await page.getByRole('navigation', { name: 'Trading basics topics' }).getByRole('link', { name: /Leverage and margin/ }).click()
+        await page.waitForFunction(() => document.querySelector('.basics-index a[aria-current="location"]')?.getAttribute('href') === '#leverage')
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+        assert.match(await toggle.innerText(), /Leverage and margin/)
+      }
+      if (options.channel === 'chrome') {
+        for (const width of [320, 390, 768, 1024, 1440]) {
+          await page.setViewportSize({ width, height: 900 })
+          await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Trading basics overflow at ${width}px`)
+          if (width === 390 || width === 1440) await page.screenshot({ path: output + '/trading-basics-' + width + '.png' })
+        }
+        assert.deepEqual((await new AxeBuilder({ page }).analyze()).violations.map((violation) => violation.id), [])
+        await page.setViewportSize({ width: 1440, height: 900 })
+      }
+      await page.goto(base + route)
       await page.getByRole('link', { name: 'Explore learning' }).focus()
       await page.keyboard.press('Enter')
       await page.waitForFunction(() => location.hash === '#learning-resources')
