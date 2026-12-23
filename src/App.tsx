@@ -11,6 +11,9 @@ import { WebTraderPage } from './pages/WebTraderPage'
 import { MetaTrader5Page } from './pages/MetaTrader5Page'
 import { IBPartnershipsPage } from './pages/IBPartnershipsPage'
 import { AcademyPage } from './pages/AcademyPage'
+import { AcademyLessonPage } from './pages/AcademyLessonPage'
+import { AcademyQuizPage } from './pages/AcademyQuizPage'
+import { allLessonIds, quizPath } from './data/academyCourse'
 import { TradingBasicsPage } from './pages/TradingBasicsPage'
 import { tradingBasicsPath } from './routing'
 import { webTraderPath, partnershipsPath, academyPath } from './routing'
@@ -43,7 +46,6 @@ const instrumentPages = new Map([
   [contactUsPath, <ContactUsPage />],
   [helpCenterPath, <HelpCenterPage />],
   [legalDocumentsPath, <LegalDocumentsPage />],
-  [academyPath, <AcademyPage />],
   [tradingBasicsPath, <TradingBasicsPage />],
   [partnershipsPath, <IBPartnershipsPage />],
   [metatrader5Path, <MetaTrader5Page />],
@@ -89,13 +91,26 @@ function Site({ path }: { path: string }) {
   const cardTilt = useCardTilt()
   const edgeTargets = useEdgeMotion(cardTilt)
   const close = () => open(null)
+  const onOpenAccount = (trigger: HTMLButtonElement) => {
+    signupTrigger.current = trigger
+    open(null)
+    setSignupOpen(true)
+  }
+  const lesson = allLessonIds.find((id) => path === '/academy/' + id)
+  const [chapterId, page] = lesson?.split('/') ?? []
+  const content = path === academyPath ? <AcademyPage onOpenAccount={onOpenAccount} open={open} />
+    : path === quizPath ? <AcademyQuizPage onOpenAccount={onOpenAccount} open={open} />
+    : lesson ? <AcademyLessonPage chapterId={chapterId} page={Number(page)} />
+    : path === toolsPath ? <ToolsPage open={open} />
+    : path === tradingCalculatorsPath ? <TradingCalculatorsPage open={open} />
+    : instrumentPages.get(path) ?? <Homepage open={open} />
   return (
     <div ref={cardTilt} className={path === '/' ? 'fx fx-home' : 'fx'} id="top">
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <SiteHeader open={open} onOpenAccount={(trigger) => { signupTrigger.current = trigger; open(null); setSignupOpen(true) }} />
-      <main id="main">{path === toolsPath ? <ToolsPage open={open} /> : path === tradingCalculatorsPath ? <TradingCalculatorsPage open={open} /> : instrumentPages.get(path) ?? <Homepage open={open} />}</main>
+      <SiteHeader open={open} onOpenAccount={onOpenAccount} />
+      <main id="main">{content}</main>
       <SiteFooter open={open} />
       <EdgeTraces targets={edgeTargets} />
       {signupOpen && (

@@ -1,6 +1,7 @@
 import { academy } from './homepage'
 import { toolArtwork } from './toolResources'
 import { tradingBasicsPath } from '../routing'
+import { lessonPath } from './academyCourse'
 
 interface ResourceArtwork {
   src: string
@@ -45,8 +46,8 @@ export const learningResources: readonly LearningResource[] = [
     title: 'Technical analysis',
     description: 'Read charts and candlesticks.',
     artwork: toolArtwork('chart'),
-    availability: 'planned',
-    destination: null,
+    availability: 'available',
+    destination: lessonPath('technical-analysis', 1),
   },
   {
     id: 'risk-management',
@@ -54,8 +55,8 @@ export const learningResources: readonly LearningResource[] = [
     title: 'Risk management',
     description: 'Understand leverage and risk.',
     artwork: { src: '/foxnance/academy-icon-risk.webp', width: 179, height: 220 },
-    availability: 'planned',
-    destination: null,
+    availability: 'available',
+    destination: lessonPath('risk-management', 1),
   },
   {
     id: 'market-terminology',
@@ -63,8 +64,8 @@ export const learningResources: readonly LearningResource[] = [
     title: 'Market terminology',
     description: 'Explore trading concepts.',
     artwork: { src: '/foxnance/academy-icon-terminology.webp', width: 267, height: 220 },
-    availability: 'planned',
-    destination: null,
+    availability: 'available',
+    destination: lessonPath('market-terminology', 1),
   },
   {
     id: 'fundamental-analysis',
@@ -72,8 +73,8 @@ export const learningResources: readonly LearningResource[] = [
     title: 'Fundamental analysis',
     description: 'Understand economic events.',
     artwork: toolArtwork('globe'),
-    availability: 'planned',
-    destination: null,
+    availability: 'available',
+    destination: lessonPath('fundamental-analysis', 1),
   },
   {
     id: 'market-psychology',
@@ -81,7 +82,7 @@ export const learningResources: readonly LearningResource[] = [
     title: 'Market psychology',
     description: 'Build decision-making awareness.',
     artwork: { src: '/foxnance/academy-icon-psychology.webp', width: 249, height: 220 },
-    availability: 'planned',
-    destination: null,
+    availability: 'available',
+    destination: lessonPath('market-psychology', 1),
   },
 ]

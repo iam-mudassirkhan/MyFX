@@ -1,5 +1,15 @@
 # Foxnance progress
 
+## Academy course and demo assessment
+
+- Added six chapters with two lesson pages each, accessible course navigation and explicit lesson completion. The existing Trading basics topic guide remains available.
+- The final quiz at `/academy/quiz` unlocks after all 12 lessons are marked complete. The six-question demo awards one mark per correct answer, requires five marks to pass and displays 100 demo credits on passing. Retakes do not award additional credits.
+- Progress, the latest score and the demo credit flag are stored in the current browser. They can be edited or cleared locally and have no cash value. A future backend must authenticate users, verify completion and answers, and issue any real credit idempotently.
+- Academy signup opens the existing account dialog. Login uses the existing preview until authentication is connected.
+- Added static production route entries, Vercel rewrites and a dedicated `test:academy-course` browser check.
+- Lint, TypeScript, production build and validation of 81 media files passed. The course flow passed in Chrome, Edge, Firefox and WebKit. Homepage and existing Academy regression tests passed.
+- Automated accessibility checks reported no violations in the tested Academy and lesson views. Responsive lesson widths from 320px to 1440px were checked. Local screenshots are in `.tools/qa/academy-lesson-390.png` and `.tools/qa/academy-lesson-1440.png`.
+
 ## Homepage hero image
 
 - Replaced the autoplay hero with the client’s 1600 × 900 JPEG. The production copy retains the original bytes and is approximately 190 KB.

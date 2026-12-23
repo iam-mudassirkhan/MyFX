@@ -5,6 +5,7 @@ import { GlassPanel } from '../components/ui/GlassPanel'
 import { SiteLink } from '../components/ui/SiteLink'
 import { academyBooksArtwork } from '../data/academy'
 import { tradingTopics } from '../data/tradingBasics'
+import { lessonPath } from '../data/academyCourse'
 import { academyPath } from '../routing'
 import '../styles/instrument.css'
 import '../styles/trading-basics.css'
@@ -75,6 +76,9 @@ export function TradingBasicsPage() {
         accountLink="#topic-guide"
         actionLabel="Explore topics"
       />
+      <div className="course-entry">
+        <SiteLink className="fx-button fx-primary" href={lessonPath('trading-basics', 1)}>Start chapter lessons</SiteLink>
+      </div>
       <div className="basics-layout" id="topic-guide">
         <nav className={'basics-index' + (guideOpen ? ' is-open' : '')} aria-label="Trading basics topics" onKeyDown={(event) => {
           if (event.key === 'Escape' && guideOpen) {

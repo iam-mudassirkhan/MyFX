@@ -64,7 +64,7 @@ try {
       assert.deepEqual((await cards.locator('h3').allTextContents()).map((title) => title.trim()), titles)
       assert.equal(await cards.locator('.metallic-badge').count(), 6)
       assert.deepEqual(await cards.locator('.metallic-badge').allTextContents(), ['FX', 'CH', 'R', 'M', 'A', 'P'])
-      assert.equal(await cards.locator('a, button, [tabindex]').count(), 1)
+      assert.equal(await cards.locator('a, button, [tabindex]').count(), 6)
       assert.equal(await cards.first().getByRole('link', { name: 'Trading basics' }).getAttribute('href'), '/academy/trading-basics')
       await cards.last().scrollIntoViewIfNeeded()
       await page.waitForFunction(() => [...document.querySelectorAll('.academy-page img')].every((img) => img.complete && img.naturalWidth > 0))

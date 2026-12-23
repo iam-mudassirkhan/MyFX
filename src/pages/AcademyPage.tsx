@@ -5,10 +5,17 @@ import { GlassPanel } from '../components/ui/GlassPanel'
 import { Section } from '../components/ui/Section'
 import { SiteLink } from '../components/ui/SiteLink'
 import { academyBooksArtwork, academyHero, learningResources } from '../data/academy'
+import { CourseStatus } from '../components/academy/CourseStatus'
+import { AcademyAccountPanel } from '../components/academy/AcademyAccountPanel'
+import type { OpenPreview } from '../data/homepage'
 import '../styles/instrument.css'
 import '../styles/academy.css'
+import '../styles/academy-course.css'
 
-export function AcademyPage() {
+export function AcademyPage({ onOpenAccount, open }: {
+  onOpenAccount: (trigger: HTMLButtonElement) => void
+  open: OpenPreview
+}) {
   useEffect(() => {
     const title = 'Foxnance Academy | Learn. Trade. Grow.'
     const description = 'Explore Foxnance Academy educational resources covering trading basics, technical analysis, risk management, market terminology, fundamental analysis and market psychology.'
@@ -57,6 +64,9 @@ export function AcademyPage() {
           ))}
         </div>
       </Section>
+      <Section id="course-progress" title="Course progress" subtitle="Complete each lesson to unlock the final demo quiz.">
+        <CourseStatus />
+      </Section>
       <Section
         id="learning-journey"
         title="Your learning journey"
@@ -67,11 +77,14 @@ export function AcademyPage() {
             <img {...academyBooksArtwork} alt="" loading="lazy" decoding="async" />
             <div>
               <h3>Build market knowledge at your own pace.</h3>
-              <p>Educational articles, guides and videos will be added as content is finalized.</p>
+              <p>Work through the six chapters and test your knowledge with the final demo quiz.</p>
             </div>
           </div>
           <SiteLink className="fx-button fx-outline" href="#learning-resources">Start learning</SiteLink>
         </GlassPanel>
+      </Section>
+      <Section id="academy-account" title="Academy account">
+        <AcademyAccountPanel onOpenAccount={onOpenAccount} open={open} />
       </Section>
     </div>
   )

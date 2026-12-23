@@ -12,6 +12,7 @@
     "test:webtrader": "node tests/webtrader.mjs",
     "test:partnerships": "node tests/partnerships.mjs",
     "test:academy": "node tests/academy.mjs",
+    "test:academy-course": "node tests/academy-course.mjs",
     "test:tools": "node tests/tools.mjs",
     "test:company": "node tests/company.mjs",
     "test:signup": "node tests/signup.mjs",
