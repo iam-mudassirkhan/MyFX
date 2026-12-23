@@ -45,6 +45,24 @@
   }
 }
 
+/* Give the two fox feature cards a continuous black surface. */
+.fx-home :is(#partners, #academy) .fx-feature {
+  background:
+    linear-gradient(var(--brand-black), var(--brand-black)) padding-box,
+    var(--glass-rim) border-box;
+  box-shadow: 0 8px 22px #0009;
+}
+
+.fx-home :is(#partners, #academy) .fx-feature::before {
+  background: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fx-home :is(#partners, #academy) .fx-feature:hover {
+    box-shadow: 0 12px 27px #000c;
+  }
+}
+
 /* Keep the homepage fox portraits free of the scene lighting and rings. */
 .fx-home :is(#partners, #academy) .fx-portrait {
   overflow: hidden;
