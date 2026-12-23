@@ -1,5 +1,12 @@
 # Foxnance progress
 
+## Trading tools and economic calendar
+
+- Added interactive forex profit/loss, margin, pip-value and position-size estimates with input validation, manual currency conversion and reset controls.
+- Added calendar date, currency, impact and time-zone filters. The default calendar uses labelled demo events. A configurable same-origin provider endpoint supports loading, stale data and retry states.
+- Live Forex Factory data remains disconnected pending written commercial permission and a server-side provider integration. Setup and assumptions are documented in [ECONOMIC_CALENDAR.md](ECONOMIC_CALENDAR.md).
+- Lint, TypeScript, production build and 81-file asset validation passed. Calculator and mocked provider tests passed, including stale and failed responses. Tools checks passed in Chrome, Edge, Firefox and WebKit, with homepage regression checks passing.
+
 ## Academy course and demo assessment
 
 - Added six chapters with two lesson pages each, accessible course navigation and explicit lesson completion. The existing Trading basics topic guide remains available.
@@ -50,6 +57,9 @@
 - Lint, TypeScript, production build, 62-file asset validation, homepage regression and Tools checks passed. Tools navigation, responsive layouts and accessibility were checked in Chrome, Edge, Firefox and WebKit. Desktop, tablet and mobile screenshots were reviewed locally.
 
 ## Homepage TradingView prices
+
+- The visible ticker advances every 4.5 seconds in one direction. A brief fade returns it to the first quote at the end of each cycle. The pause/resume button was removed. Phone quotes are centered, and sliding pauses during interaction, off screen or when reduced motion is enabled.
+- Local production Chrome checks confirmed actual TradingView sliding at 390px and 1440px. The widget's internal scroll structure is used for alignment, so a TradingView markup change may require an update. Lint, typecheck, build, ticker and homepage tests passed.
 
 - Replaced the illustrative homepage quote strip with TradingView's official dark ticker widget. Symbols are configured in `src/data/tradingView.ts`.
 - The widget loads only on the homepage and shows an unavailable message if its script fails. TradingView may delay data depending on the instrument and exchange.
@@ -300,3 +310,22 @@ The headline now rotates automatically every five seconds without a play or paus
 - Compare Accounts reuses the homepage's transparent account illustrations. Both account page heroes use new transparent black, silver and red artwork. Prompts are recorded in `docs/ACCOUNT_ARTWORK.md`.
 - Account cards and Trading Conditions panels retain pointer lighting and tilt, with static surfaces for touch and reduced-motion settings.
 - Lint, typecheck, build, homepage and Trading Conditions tests passed. The focused Accounts suite passed Chrome, Edge, Firefox and WebKit after a separate WebKit retry following a page-load timeout. Phone, tablet and desktop screenshots were inspected locally. Hosted behavior remains unverified.
+
+## Market Insights
+
+- Expanded the selectable educational guides to commodities and crypto, with market overviews, key drivers, watch topics, research links and related headlines from an optional configured feed. The default TradingView widget remains the general news feed. Live sentiment remains unconnected.
+- Lint, typecheck, production build, homepage tests, mocked Market Insights tests and Tools tests in Chrome, Edge, Firefox and WebKit passed locally. Reviewed the 390px, 768px and 1440px Tools screenshots. No deployment was performed.
+
+- `/tools/market-news-and-analysis` now offers selectable Forex, metals and global indices guides with research links. It reuses the shared hero, glass cards and existing transparent artwork. The Tools and homepage navigation remain connected.
+- The Market updates panel links to the original Forex Factory news page. An optional validated same-origin news endpoint supports filtering, refresh and stale-data warnings. No live feed is connected by default. Commercial rights and a server integration remain pending. See `docs/MARKET_NEWS.md`.
+- Lint, typecheck, production build and validation of 81 production media files passed. Market Insights mocked-feed tests, Tools tests in Chrome, Edge, Firefox and WebKit, and homepage regression tests passed locally. Tools tests included automated accessibility and responsive checks. Desktop and mobile screenshots were inspected in `.tools/qa/tools/market-news-and-analysis-*.png`.
+- No deployment or live verification was performed.
+
+## TradingView tools widgets
+
+- Economic events and Market updates panels retain their glass styling and stay static on hover. Interactive resource cards keep their existing effects.
+
+- Economic Calendar and Market updates default to TradingView's official dark-theme embeds with visible attribution. Each widget loads on its own page and needs a connection to TradingView.
+- A configured custom calendar or news endpoint remains an optional alternative. The widgets do not expose a general-purpose data API. Failed loading offers a retry and a link to TradingView.
+- Browser tests use mocked widget loaders for repeatable navigation and accessibility checks. Lint, typecheck, build, Tools, calculator, insights and homepage suites passed locally. Real Chrome production previews at 390px and 1440px loaded both widgets without reported network errors or page overflow.
+- External widget availability depends on TradingView and the visitor's network. No deployment was performed.

@@ -1,0 +1,57 @@
+.tv-tool-widget {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.tv-tool-host,
+.tv-tool-host .tradingview-widget-container,
+.tv-tool-host .tradingview-widget-container__widget {
+  width: 100%;
+  min-width: 0;
+}
+
+.tv-tool-host .tradingview-widget-container__widget {
+  min-height: 550px;
+}
+
+.tv-tool-host iframe {
+  max-width: 100%;
+  border: 0;
+}
+
+.tv-tool-message {
+  position: absolute;
+  inset: 0 0 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+  background: var(--brand-black);
+  border-radius: 12px;
+}
+
+.tv-tool-credit {
+  margin-top: 10px;
+  font-size: 13px;
+  text-align: right;
+}
+
+.tv-tool-credit a {
+  color: var(--brand-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tv-tool-credit a:hover { color: var(--brand-white); }
+.tv-tool-panel {
+  padding: clamp(14px, 2vw, 28px);
+  min-width: 0;
+}
+
+.tv-tool-intro {
+  margin-bottom: 18px;
+}

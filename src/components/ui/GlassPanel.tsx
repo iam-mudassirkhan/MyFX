@@ -7,11 +7,13 @@ export function GlassPanel({
   className = '',
   id,
   tabIndex,
+  interactive = true,
 }: {
   children: ReactNode
   className?: string
   id?: string
   tabIndex?: number
+  interactive?: boolean
 }) {
   const panel = useRef<HTMLDivElement>(null)
   const bounds = useRef<DOMRect | null>(null)
@@ -57,11 +59,11 @@ export function GlassPanel({
       ref={panel}
       id={id}
       tabIndex={tabIndex}
-      className={'glass-panel ' + className}
-      onPointerEnter={enter}
-      onPointerMove={move}
-      onPointerLeave={reset}
-      onPointerCancel={reset}
+      className={'glass-panel ' + (interactive ? '' : 'glass-panel--static ') + className}
+      onPointerEnter={interactive ? enter : undefined}
+      onPointerMove={interactive ? move : undefined}
+      onPointerLeave={interactive ? reset : undefined}
+      onPointerCancel={interactive ? reset : undefined}
     >
       {children}
     </div>

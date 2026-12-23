@@ -14,6 +14,8 @@
     "test:academy": "node tests/academy.mjs",
     "test:academy-course": "node tests/academy-course.mjs",
     "test:tools": "node tests/tools.mjs",
+    "test:trading-tools": "node tests/trading-tools.mjs",
+    "test:market-insights": "node tests/market-insights.mjs",
     "test:company": "node tests/company.mjs",
     "test:signup": "node tests/signup.mjs",
     "test:signup-integration": "node tests/signup-integration.mjs",

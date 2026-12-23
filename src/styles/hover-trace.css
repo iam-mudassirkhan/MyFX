@@ -60,8 +60,8 @@
   .fx .fx-price-card:hover {
     transform: translateY(-4px) scale(1.005);
   }
-  .fx :is(.fx-card, .account-glass, .glass-panel):hover,
-  .fx :is(.fx-card, .account-glass, .glass-panel)[data-tilting]:hover {
+  .fx :is(.fx-card, .account-glass, .glass-panel:not(.glass-panel--static)):hover,
+  .fx :is(.fx-card, .account-glass, .glass-panel:not(.glass-panel--static))[data-tilting]:hover {
     z-index: 2;
     transform: perspective(1100px) translateY(-10px) scale(var(--card-hover-scale, 1.06))
       rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));

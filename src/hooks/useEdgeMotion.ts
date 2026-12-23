@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react'
 
-const surfaces = '.fx-card, .account-glass, .glass-panel, .card-glass, button:not(.fx-link, .tool-card-action), .fx-button, .circle, .fx-login, .fx-navigation, .fx-price-card'
+const surfaces = '.fx-card, .account-glass, .glass-panel:not(.glass-panel--static), .card-glass, button:not(.fx-link, .tool-card-action), .fx-button, .circle, .fx-login, .fx-navigation, .fx-price-card'
 const pixelsPerSecond = 360
 
 export type EdgeTarget = {

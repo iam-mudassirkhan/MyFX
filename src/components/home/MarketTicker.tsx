@@ -8,7 +8,6 @@ export function MarketTicker() {
   const [status, setStatus] = useState<Status>('loading')
   const [attempt, setAttempt] = useState(0)
   const [height, setHeight] = useState(64)
-
   useEffect(() => {
     const timeout = window.setTimeout(() => setStatus('unavailable'), 25000)
     function receive(event: MessageEvent<unknown>) {
@@ -17,8 +16,10 @@ export function MarketTicker() {
       const message = event.data as { type?: string; status?: string; height?: number }
       if (message.type !== 'foxnance-market-ticker') return
       if (message.status === 'ready' || message.status === 'unavailable') {
+        const nextStatus = message.status
         window.clearTimeout(timeout)
-        setStatus(message.status)
+        // A failed widget stays failed until the visitor explicitly retries.
+        setStatus((previous) => previous === 'unavailable' ? previous : nextStatus)
       }
       if (typeof message.height === 'number' && Number.isFinite(message.height))
         setHeight(Math.max(48, Math.min(240, message.height)))
@@ -63,9 +64,7 @@ export function MarketTicker() {
             </div>
           )}
         </div>
-        <p className="fx-ticker-credit">
-          Prices may be delayed depending on the instrument.
-        </p>
+        <p className="fx-ticker-credit">Prices may be delayed depending on the instrument.</p>
       </div>
     </section>
   )

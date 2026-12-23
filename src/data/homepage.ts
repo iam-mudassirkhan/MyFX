@@ -116,8 +116,8 @@ export const tools: Feature[] = [
   {
     title: 'Trading calculators',
     art: 'calculator',
-    description: 'Margin, pip value and profit / loss.',
-    body: 'The planned calculators cover margin, pip value and profit or loss. Calculations will depend on confirmed contract specifications.',
+    description: 'Profit, margin, pip value and position size.',
+    body: 'Explore illustrative profit and loss, margin, pip value and position size calculations.',
   },
   {
     title: 'Economic calendar',
@@ -129,7 +129,7 @@ export const tools: Feature[] = [
     title: 'Market insights',
     art: 'insights',
     description: 'Explore market news and analysis.',
-    body: 'Market news and analysis will be available after a data provider is connected.',
+    body: 'Explore market themes and research sources. Live news requires an authorised provider.',
   },
 ]
 export const heroMedia = {

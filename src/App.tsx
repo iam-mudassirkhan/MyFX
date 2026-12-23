@@ -102,7 +102,7 @@ function Site({ path }: { path: string }) {
     : path === quizPath ? <AcademyQuizPage onOpenAccount={onOpenAccount} open={open} />
     : lesson ? <AcademyLessonPage chapterId={chapterId} page={Number(page)} />
     : path === toolsPath ? <ToolsPage open={open} />
-    : path === tradingCalculatorsPath ? <TradingCalculatorsPage open={open} />
+    : path === tradingCalculatorsPath ? <TradingCalculatorsPage />
     : instrumentPages.get(path) ?? <Homepage open={open} />
   return (
     <div ref={cardTilt} className={path === '/' ? 'fx fx-home' : 'fx'} id="top">

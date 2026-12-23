@@ -1,0 +1,92 @@
+.calculator-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.calculator-nav a {
+  border: 1px solid #ffffff30;
+  border-radius: 999px;
+  padding: 10px 16px;
+  color: var(--brand-white);
+  background: linear-gradient(180deg, #191919, var(--brand-black));
+}
+.calculator-nav a:hover, .calendar-source-link { color: var(--brand-red); }
+.calculator-section { margin-top: clamp(28px, 3vw, 44px); scroll-margin-top: 24px; }
+.calculator-heading h2 { font-size: clamp(24px, 2.2vw, 32px); }
+.calculator-heading p { margin: 6px 0 14px; }
+.calculator-panel, .calendar-panel { padding: clamp(18px, 2.2vw, 32px); }
+.calculator-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr);
+  gap: clamp(20px, 3vw, 44px);
+}
+.calculator-fields, .calendar-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 16px;
+}
+.calculator-fields label, .calendar-filters label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--brand-white);
+  font-size: 15px;
+  font-weight: 600;
+}
+.calculator-fields :is(input, select), .calendar-filters :is(input, select) {
+  color-scheme: dark;
+  color: var(--brand-white);
+  background: #101010;
+  border: 1px solid #ffffff35;
+  border-radius: 9px;
+  padding: 10px 12px;
+  min-height: 46px;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.calculator-fields input[aria-invalid='true'] { border-color: var(--brand-red); }
+.calculator-fields small { color: var(--brand-text-secondary); font-weight: 400; }
+.calculator-fields .calculator-error { color: var(--brand-red-light); }
+.calculator-reset { justify-self: start; align-self: end; }
+.calculator-result {
+  align-self: stretch;
+  border-left: 1px solid #ffffff25;
+  padding: 8px 0 8px clamp(20px, 2.5vw, 36px);
+}
+.calculator-result > span { color: var(--brand-text-secondary); font-size: 15px; }
+.calculator-result strong { display: block; margin: 8px 0; font-size: clamp(28px, 3.4vw, 48px); overflow-wrap: anywhere; }
+.calculator-result strong small { font-size: 16px; color: var(--brand-red-light); }
+.calculator-disclaimer { margin-top: 14px; font-size: 13px; line-height: 1.5; }
+.calendar-status { margin-bottom: 20px; border-left: 3px solid var(--brand-red); padding-left: 14px; }
+.calendar-status strong { color: var(--brand-white); }
+.calendar-status p { font-size: 15px; margin-top: 4px; }
+.calendar-retry, .calendar-source-link { color: var(--brand-red-light); text-decoration: underline; text-underline-offset: 3px; }
+.calendar-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+.calendar-filters button { grid-column: 1 / -1; justify-self: start; }
+.calendar-table-scroll.tool-table-scroll table { min-width: 800px; table-layout: auto; font-size: 15px; }
+.calendar-table-scroll.tool-table-scroll :is(th, td) { width: auto; padding: 12px 8px; vertical-align: middle; }
+.calendar-table-scroll th { white-space: nowrap; }
+.calendar-table-scroll .impact-high { color: var(--brand-red-light); font-weight: 700; }
+.calendar-table-scroll td:nth-child(4) { text-transform: capitalize; }
+.calendar-empty { padding: 16px 0; }
+.calendar-mobile-events { display: none; }
+@media (max-width: 800px) {
+  .calculator-panel { grid-template-columns: minmax(0, 1fr); }
+  .calculator-result { border-left: 0; border-top: 1px solid #ffffff25; padding: 18px 0 0; }
+  .calendar-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .calculator-fields, .calendar-filters { grid-template-columns: minmax(0, 1fr); }
+  .calendar-filters button, .calculator-reset { width: 100%; }
+  .calendar-table-scroll { display: none; }
+  .calendar-mobile-events { display: grid; gap: 0; }
+  .calendar-mobile-events li { padding: 14px 0; border-top: 1px solid #ffffff22; }
+  .calendar-mobile-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--brand-text-secondary); font-size: 13px; }
+  .calendar-mobile-meta span { color: var(--brand-red-light); text-transform: capitalize; }
+  .calendar-mobile-events h3 { margin: 6px 0; font-size: 18px; }
+  .calendar-mobile-events dl { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+  .calendar-mobile-events dt { color: var(--brand-text-secondary); }
+}

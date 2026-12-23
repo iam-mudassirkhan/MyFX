@@ -13,7 +13,7 @@ import {
   type OpenPreview,
 } from '../data/homepage'
 import { AccountCard } from '../components/accounts/AccountCard'
-import { academyPath, compareAccountsPath, economicCalendarPath, marketNewsPath } from '../routing'
+import { academyPath, compareAccountsPath, economicCalendarPath, marketNewsPath, tradingCalculatorsPath } from '../routing'
 import { useCardTilt } from '../hooks/useCardTilt'
 import '../styles/home-icons.css'
 
@@ -186,7 +186,7 @@ export function HomeContent({ open }: Props) {
       >
         <div className="fx-grid fx-three">
           {tools.map((entry) => (
-            <MarketCard key={entry.art} entry={{ ...entry, path: entry.art === 'economic-calendar' ? economicCalendarPath : entry.art === 'insights' ? marketNewsPath : undefined }} open={open} tool />
+            <MarketCard key={entry.art} entry={{ ...entry, path: entry.art === 'calculator' ? tradingCalculatorsPath : entry.art === 'economic-calendar' ? economicCalendarPath : entry.art === 'insights' ? marketNewsPath : undefined }} open={open} tool />
           ))}
         </div>
       </Section>

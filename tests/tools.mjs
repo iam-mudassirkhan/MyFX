@@ -22,6 +22,10 @@ try {
     try {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
       const page = await context.newPage()
+      await context.route('**/external-embedding/embed-widget-*.js', route => route.fulfill({
+        contentType: 'application/javascript',
+        body: `(() => { const script = document.currentScript; const frame = document.createElement('iframe'); frame.title = 'TradingView test widget'; frame.srcdoc = '<!doctype html><html lang="en"><title>Test widget</title><body>TradingView test data</body></html>'; script.parentNode.append(frame); })()`,
+      }))
       const errors = []
       const videos = []
       page.on('pageerror', error => errors.push(error.message))
@@ -44,27 +48,88 @@ try {
         }
         const violations = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
         assert.deepEqual(violations.violations.map(v => v.id), [], `Accessibility ${route}`)
+        if (index === 1 || index === 2) {
+          const panels = page.locator('.glass-panel--static')
+          assert.equal(await panels.count(), 2)
+          await page.emulateMedia({ reducedMotion: 'no-preference' })
+          for (const panel of await panels.all()) {
+            await panel.scrollIntoViewIfNeeded()
+            await page.mouse.move(0, 0)
+            await page.waitForTimeout(350)
+            const surface = () => panel.evaluate(el => {
+              const style = getComputedStyle(el)
+              return [style.transform, style.boxShadow, style.borderColor, getComputedStyle(el, '::before').opacity, getComputedStyle(el, '::after').opacity, el.style.getPropertyValue('--spot-x')]
+            })
+            const before = await surface()
+            await panel.hover({ position: { x: 30, y: 10 } })
+            await page.waitForTimeout(350)
+            assert(await panel.evaluate(el => el.matches(':hover')), `Panel not hovered: ${route}`)
+            assert.deepEqual(await surface(), before, `Panel changed on hover: ${route}`)
+            assert.equal(await panel.locator(':scope > .fx-edge-trace').count(), 0, `Panel border animated: ${route}`)
+          }
+          await page.emulateMedia({ reducedMotion: 'reduce' })
+        }
+        if (index === 2) {
+          await page.locator('.tv-tool-host iframe').waitFor()
+          await page.getByRole('button', { name: 'Metals outlook' }).click()
+          assert.equal(await page.getByRole('button', { name: 'Metals outlook' }).getAttribute('aria-pressed'), 'true')
+          await page.locator('#insight-detail').getByRole('heading', { name: 'Metals outlook' }).waitFor()
+          await page.getByRole('button', { name: 'Global indices' }).click()
+          await page.locator('#insight-detail').getByRole('heading', { name: 'Global indices' }).waitFor()
+        }
       }
       assert.deepEqual(videos, [], 'Instrument-independent tools pages should not load the home video')
       await page.goto(base + '/tools')
       const cards = page.locator('.tool-resource-card')
       await cards.first().waitFor()
       assert.equal(await cards.count(), 6)
-      await cards.getByRole('button', { name: 'Profit & loss' }).click()
-      await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+      await cards.getByRole('link', { name: 'Profit & loss' }).click()
+      await page.waitForURL(base + routes[3] + '#profit-loss')
+      await page.getByRole('heading', { name: 'Profit & loss' }).waitFor()
+      const profit = page.locator('#profit-loss')
+      assert.match(await profit.locator('.calculator-result strong').innerText(), /50 USD/)
+      await profit.getByLabel('Trade direction').selectOption('sell')
+      assert.match(await profit.locator('.calculator-result strong').innerText(), /-50 USD/)
+      await profit.getByRole('button', { name: 'Reset example' }).click()
+      await page.goBack()
+      await page.waitForURL(base + routes[0])
       await cards.getByRole('link', { name: 'Economic calendar' }).click()
       await page.waitForURL(base + routes[1])
-      assert.equal(await page.locator('tbody tr').count(), 3)
+      await page.locator('.tv-tool-host iframe').first().waitFor()
+      await page.getByRole('link', { name: /Economic Calendar by TradingView/ }).waitFor()
+      await page.getByRole('link', { name: /Top stories by TradingView/ }).waitFor()
       await page.goBack()
       await page.waitForURL(base + routes[0])
       await cards.getByRole('link', { name: 'Market news' }).click()
       await page.waitForURL(base + routes[2])
+      if (options.channel === 'chrome') {
+        const blocked = await context.newPage()
+        let blockedRequests = 0
+        await blocked.route('**/external-embedding/embed-widget-*.js', route => {
+          blockedRequests++
+          return blockedRequests === 1 ? route.abort() : route.fulfill({
+            contentType: 'application/javascript',
+            body: `(() => { const script = document.currentScript; const frame = document.createElement('iframe'); frame.title = 'TradingView test widget'; frame.srcdoc = '<html lang="en"><title>Test widget</title><body>Test data</body></html>'; script.parentNode.append(frame); })()`,
+          })
+        })
+        await blocked.goto(base + routes[2])
+        await blocked.getByRole('button', { name: 'Retry widget' }).click()
+        await blocked.locator('.tv-tool-host iframe').waitFor()
+        await blocked.getByText('Loading TradingView…').waitFor({ state: 'hidden' })
+        assert.equal(blockedRequests, 2)
+        await blocked.close()
+      }
       await page.goBack()
       await page.goForward()
       await page.waitForURL(base + routes[2])
       await page.getByRole('link', { name: 'Explore tools' }).click()
       await page.waitForURL(url => url.pathname === '/tools' && url.hash === '#trading-resources')
       await page.goto(base)
+      await page.getByRole('link', { name: 'Explore tools for Trading calculators' }).click()
+      await page.waitForURL(base + routes[3])
+      await page.getByRole('heading', { name: 'Position size', exact: true }).waitFor()
+      await page.goBack()
+      await page.waitForURL(base + '/')
       const nav = page.getByRole('navigation', { name: 'Main' })
       const toolsTrigger = nav.getByRole('button', { name: 'Tools', exact: true })
       await toolsTrigger.click()
@@ -107,6 +172,7 @@ try {
       await context.close()
 
       const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 3 })
+      await touch.route('**/external-embedding/embed-widget-*.js', route => route.abort())
       const mobile = await touch.newPage()
       await mobile.goto(base)
       await mobile.getByRole('button', { name: 'Open menu' }).tap()
