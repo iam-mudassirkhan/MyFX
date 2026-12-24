@@ -10,7 +10,7 @@ export function LegalDisclosures({ group = 'all' }: { group?: 'all' | 'risk' | '
       )}
       {group !== 'risk' && (
         <>
-          <p><strong>MaziMatic Financial Services Limited</strong> is registered under Saint Lucia Registry of International Business Companies with registration number <strong>2021-03041</strong>.</p>
+          <p><strong>FoxMatic Financial Services Limited</strong> is registered under Saint Lucia Registry of International Business Companies with registration number <strong>2021-03041</strong>.</p>
           <p><strong>Restricted Region:</strong> Our services are not offered in the following regions: <strong>USA, EU member countries, Iceland, Liechtenstein, UAE and Norway</strong>. Furthermore, we are unable to provide accounts to individuals residing in countries that are currently experiencing significant and ongoing risks related to anti-money laundering and the financing of terrorism, as these risks pose a threat to the international financial system.</p>
           <p>The following countries fall under this category: <strong>Afghanistan, Angola, Bahamas, Botswana, Myanmar, Cote d'Ivoire (Ivory Coast), Crimea and Sevastopol, Cuba, Democratic People's Republic of Korea (DPRK), Democratic Republic of Congo, Liberia, Ghana, Iran, Iraq, Mongolia, Pakistan, Panama, Somalia, Sudan, Syria, Trinidad and Tobago, Yemen, Zimbabwe</strong>.</p>
         </>
