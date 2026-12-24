@@ -5,11 +5,11 @@
 }
 
 .fx-home .fx-price-card {
-  --ticker-credit-space: 22px;
+  --ticker-credit-space: 0px;
   position: relative;
   isolation: isolate;
-  padding: 8px 16px 0;
-  border-radius: 22px;
+  padding: 0 6px;
+  border-radius: 12px;
 }
 
 .fx-home .fx-price-card::before {
@@ -46,8 +46,8 @@
     min-width: 0;
   }
   .fx-home .fx-price-card {
-    border-radius: 16px;
-    padding-inline: 10px;
+    border-radius: 12px;
+    padding-inline: 6px;
   }
 }
 
@@ -55,7 +55,7 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 64px;
+  min-height: 46px;
 }
 
 .fx-price-card tv-tickers {
@@ -67,6 +67,7 @@
 
 .fx-ticker-frame {
   display: block;
+  border-radius: 10px;
   width: 100%;
   min-width: 0;
   border: 0;

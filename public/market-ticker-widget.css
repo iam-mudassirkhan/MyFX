@@ -3,11 +3,19 @@ html, body {
   background: transparent;
   color-scheme: dark;
 }
-#ticker, tv-tickers {
+
+#ticker, tv-ticker-tape, tv-tickers {
   display: block;
   width: 100%;
   min-width: 0;
 }
-tv-tickers {
+
+#ticker[data-motion='continuous'] tv-ticker-tape {
+  height: 46px;
+  /* TradingView pauses the tape on hover. Keep the bulletin moving. */
+  pointer-events: none;
+}
+
+tv-ticker-tape, tv-tickers {
   --tv-widget-background-color: transparent;
 }

@@ -7,7 +7,7 @@ export function MarketTicker() {
   const frame = useRef<HTMLIFrameElement>(null)
   const [status, setStatus] = useState<Status>('loading')
   const [attempt, setAttempt] = useState(0)
-  const [height, setHeight] = useState(64)
+  const [height, setHeight] = useState(46)
   useEffect(() => {
     const timeout = window.setTimeout(() => setStatus('unavailable'), 25000)
     function receive(event: MessageEvent<unknown>) {
@@ -22,7 +22,7 @@ export function MarketTicker() {
         setStatus((previous) => previous === 'unavailable' ? previous : nextStatus)
       }
       if (typeof message.height === 'number' && Number.isFinite(message.height))
-        setHeight(Math.max(48, Math.min(240, message.height)))
+        setHeight(Math.max(40, Math.min(160, message.height)))
     }
     window.addEventListener('message', receive)
     return () => {
@@ -32,7 +32,7 @@ export function MarketTicker() {
   }, [attempt])
 
   function retry() {
-    setHeight(64)
+    setHeight(46)
     setStatus('loading')
     setAttempt((value) => value + 1)
   }
@@ -64,7 +64,12 @@ export function MarketTicker() {
             </div>
           )}
         </div>
-        <p className="fx-ticker-credit">Prices may be delayed depending on the instrument.</p>
+        <p className="fx-ticker-credit">
+          <a href="https://www.tradingview.com/markets/?utm_source=my-fx.vercel.app&utm_medium=widget_new&utm_campaign=tickers" target="_blank" rel="noopener noreferrer">
+            Markets today<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          {' '}by TradingView · Prices may be delayed depending on the instrument.
+        </p>
       </div>
     </section>
   )
