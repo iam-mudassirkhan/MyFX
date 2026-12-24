@@ -17,6 +17,11 @@
   padding: clamp(15px, 2.4vw, 36px);
   object-fit: contain;
 }
+.company-page .company-dotted-globe {
+  display: block;
+  width: 100%;
+  height: clamp(230px, 24vw, 350px);
+}
 @media (min-width: 1001px) {
   .company-page .instrument-hero {
     padding-block: 34px 52px;
@@ -192,6 +197,10 @@
     align-items: flex-start;
   }
   .company-page .instrument-hero img {
+    height: clamp(175px, 55vw, 260px);
+    align-self: center;
+  }
+  .company-page .company-dotted-globe {
     height: clamp(175px, 55vw, 260px);
     align-self: center;
   }

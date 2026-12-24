@@ -17,7 +17,7 @@ export const companyHeroes = {
     breadcrumb: 'Company',
     description: 'Discover our approach to global markets.',
     art: 'about-hero',
-    alt: 'Polished metallic globe on a circular stand',
+    alt: 'White dotted globe with a subtle red glow',
     action: { label: 'Contact Foxnance', href: contactUsPath },
   },
   contact: {

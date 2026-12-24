@@ -36,6 +36,19 @@ try {
         assert.equal(await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Company', exact: true }).getAttribute('aria-current'), 'location')
         await page.locator('main img').evaluateAll(images => images.forEach(image => { image.loading = 'eager' }))
         await page.waitForFunction(() => [...document.querySelectorAll('main img')].every(image => image.complete && image.naturalWidth > 0))
+        if (index === 0) {
+          const globe = page.getByRole('img', { name: 'Rotating white dotted globe with a subtle red glow' })
+          await globe.scrollIntoViewIfNeeded()
+          await page.waitForFunction(() => document.querySelector('canvas.company-dotted-globe')?.width > 0)
+          const snapshot = () => globe.evaluate(canvas => canvas.toDataURL())
+          const still = await snapshot()
+          await page.waitForTimeout(250)
+          assert.equal(await snapshot(), still, 'Reduced-motion globe should remain static')
+          await page.emulateMedia({ reducedMotion: 'no-preference' })
+          await page.waitForTimeout(350)
+          assert.notEqual(await snapshot(), still, 'Globe should rotate when motion is enabled')
+          await page.emulateMedia({ reducedMotion: 'reduce' })
+        }
         for (const width of [320, 390, 768, 1024, 1440, 1920]) {
           await page.setViewportSize({ width, height: 900 })
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow ' + route + ' at ' + width)

@@ -6,6 +6,7 @@ import './styles/dialog.css'
 import './styles/foxnance.css'
 import { App } from './App'
 import './styles/hover-trace.css'
+import './styles/card-sizing.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

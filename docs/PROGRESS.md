@@ -1,5 +1,10 @@
 # Foxnance progress
 
+## About Us globe
+
+- Replaced the About Us hero artwork with a locally rendered rotating dotted sphere and restrained red glow. Other company heroes retain their existing artwork.
+- The canvas pauses outside the viewport and respects reduced-motion preferences. Production build, homepage checks and company checks in Chrome, Edge, Firefox and WebKit passed locally.
+
 ## Account entry flow
 
 - Homepage and comparison cards offer Get started with the selected account name, alongside account details. Account entry opens the themed login dialog first, with a Sign up option for new users. Sign-up and login dialogs can switch between each other.
@@ -334,3 +339,9 @@ The headline now rotates automatically every five seconds without a play or paus
 - A configured custom calendar or news endpoint remains an optional alternative. The widgets do not expose a general-purpose data API. Failed loading offers a retry and a link to TradingView.
 - Browser tests use mocked widget loaders for repeatable navigation and accessibility checks. Lint, typecheck, build, Tools, calculator, insights and homepage suites passed locally. Real Chrome production previews at 390px and 1440px loaded both widgets without reported network errors or page overflow.
 - External widget availability depends on TradingView and the visitor's network. No deployment was performed.
+
+## Compact cards across pages
+
+- Applied centered, narrower card groups and compact spacing to inner pages, including market panels, accounts, platforms, partnerships, academy, tools and company pages. Long lesson content retains its reading column on mobile.
+- Compared local browser layouts with the sizing stylesheet enabled and disabled. Checked all main routes at 390px, 768px and 1440px for horizontal overflow. The audit reported none.
+- Local screenshots and audit scripts are stored under the ignored `.tools/qa` directory. No deployment was performed.

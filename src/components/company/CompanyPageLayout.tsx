@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { InstrumentHero } from '../markets/InstrumentHero'
 import { companyHeroes } from '../../data/company'
+import { DottedGlobe } from './DottedGlobe'
 import '../../styles/instrument.css'
 import '../../styles/company.css'
 
@@ -43,6 +44,7 @@ export function CompanyPageLayout({ hero, title, children }: {
         artworkWidth={1000}
         artworkHeight={1000}
         alt={hero.alt}
+        artworkVisual={hero.art === 'about-hero' ? <DottedGlobe /> : undefined}
         accountLink={'action' in hero ? hero.action.href : undefined}
         actionLabel={'action' in hero ? hero.action.label : undefined}
       />

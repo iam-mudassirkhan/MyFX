@@ -1,4 +1,5 @@
 import { SiteLink } from '../ui/SiteLink'
+import type { ReactNode } from 'react'
 
 interface Props {
   name: string
@@ -14,6 +15,7 @@ interface Props {
   artworkHeight?: number
   artworkSrcSet?: string
   artworkSizes?: string
+  artworkVisual?: ReactNode
 }
 
 export function InstrumentHero({
@@ -30,6 +32,7 @@ export function InstrumentHero({
   artworkHeight = 370,
   artworkSrcSet,
   artworkSizes,
+  artworkVisual,
 }: Props) {
   return (
     <section className="instrument-hero" aria-labelledby="instrument-title">
@@ -54,7 +57,7 @@ export function InstrumentHero({
           </SiteLink>
         )}
       </div>
-      <img
+      {artworkVisual ?? <img
         src={artwork}
         srcSet={artworkSrcSet}
         sizes={artworkSizes}
@@ -66,7 +69,7 @@ export function InstrumentHero({
           if (fallback && currentTarget.getAttribute('src') !== fallback)
             currentTarget.src = fallback
         }}
-      />
+      />}
     </section>
   )
 }

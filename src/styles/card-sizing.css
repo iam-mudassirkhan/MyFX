@@ -1,0 +1,92 @@
+/* Compact card groups while keeping reading content and interactive controls at full size. */
+#top.fx:not(.fx-home) :is(.fx-grid, .account-grid, .company-contact-grid, .company-faq-list):has(> :is(.fx-card, .glass-panel, .account-glass)) {
+  width: min(86%, 1080px);
+  margin-inline: auto;
+  gap: clamp(12px, 1.25vw, 18px);
+}
+
+.fx-home #markets > .fx-grid { width: min(81%, 1000px); }
+.fx-home #tools > .fx-grid,
+.fx-home #about { width: min(85%, 1050px); margin-inline: auto; }
+.fx-home :is(#accounts, #platforms) > .fx-grid,
+.fx-home :is(#partners, #academy) .fx-feature { width: min(85%, 1050px); }
+.fx-home #markets .fx-market { min-height: 175px; }
+.fx-home #accounts :is(.fx-account, .account-glass) { min-height: 265px; }
+.fx-home :is(#partners, #academy) .fx-feature { min-height: 285px; }
+.fx-home #platforms .fx-platform { min-height: 385px; }
+
+#top.fx .academy-resource { min-height: clamp(165px, 13.5vw, 195px); }
+#top.fx .tool-resource-card { min-height: clamp(160px, 12.5vw, 180px); }
+#top.fx .partnership-resource { min-height: 180px; }
+#top.fx .account-glass { min-height: 285px; }
+#top.fx:not(.fx-home) .account-glass { padding: 42px 15px 8px; }
+#top.fx:not(.fx-home) .account-glass > strong { margin-top: 43px; }
+#top.fx:not(.fx-home) .account-card-actions { gap: 4px 8px; }
+#top.fx:not(.fx-home) .account-glass .fx-art { width: min(32%, 95px); max-width: 32%; }
+#top.fx:not(.fx-home) .account-glass h3 { max-width: 65%; }
+#top.fx:not(.fx-home) .company-approach-grid .company-card { min-height: clamp(155px, 14vw, 205px); }
+#top.fx:not(.fx-home) .company-card-compact { min-height: 92px; padding-block: 12px; }
+#top.fx:not(.fx-home) .company-faq summary { padding-block: 15px; }
+#top.fx:not(.fx-home) :is(.academy-resource, .tool-resource-card, .partnership-resource) {
+  padding: clamp(14px, 1.15vw, 18px);
+}
+#top.fx:not(.fx-home) :is(.academy-resource-top, .partnership-resource-top) { min-height: 74px; height: 74px; }
+#top.fx:not(.fx-home) .academy-resource-top img { height: 70px; }
+#top.fx:not(.fx-home) .tool-resource-card img { height: clamp(56px, 4.5vw, 65px); margin-bottom: 9px; }
+#top.fx:not(.fx-home) .partnership-card-art { height: clamp(120px, 10.5vw, 150px); }
+.fx-home #accounts .account-glass { min-height: 265px; }
+.fx .platform-experience { min-height: clamp(260px, 28.5vw, 410px); }
+
+#top.fx:not(.fx-home) :is(.company-information, .academy-journey, .partnership-banner,
+  .market-updates-panel, .insight-detail, .conditions-risk-panel, .platform-experience,
+  .instrument-table, .instrument-chart, .conditions-table, .webtrader-panel,
+  .calculator-panel, .tv-tool-panel, .calendar-panel, .academy-course-status,
+  .academy-course-account, .course-quiz-panel) {
+  width: min(90%, 1120px);
+  margin-inline: auto;
+}
+
+/* Long lesson content stays within its existing reading column. */
+#top.fx:not(.fx-home) :is(.basics-topic, .course-lesson-content) {
+  width: 96%;
+  margin-inline: auto;
+}
+
+@media (max-width: 1000px) {
+  #top.fx:not(.fx-home) :is(.fx-grid, .account-grid, .company-contact-grid, .company-faq-list):has(> :is(.fx-card, .glass-panel, .account-glass)) { width: 92%; }
+  #top.fx:not(.fx-home) :is(.company-information, .academy-journey, .partnership-banner,
+    .market-updates-panel, .insight-detail, .conditions-risk-panel, .platform-experience,
+    .instrument-table, .instrument-chart, .conditions-table, .webtrader-panel,
+    .calculator-panel, .tv-tool-panel, .calendar-panel, .academy-course-status,
+    .academy-course-account, .course-quiz-panel) { width: 94%; }
+  .fx-home #markets > .fx-grid { width: 90%; }
+  .fx-home :is(#accounts, #platforms) > .fx-grid,
+  .fx-home :is(#partners, #academy) .fx-feature { width: 90%; }
+  .fx-home #markets .fx-market { min-height: 160px; }
+  .fx-home #accounts :is(.fx-account, .account-glass) { min-height: 245px; }
+  .fx-home :is(#partners, #academy) .fx-feature { min-height: 240px; }
+  .fx-home #platforms .fx-platform, .fx .platform-experience { min-height: 0; }
+}
+
+@media (max-width: 760px) {
+  #top.fx:not(.fx-home) :is(.basics-topic, .course-lesson-content) { width: 100%; }
+  #top.fx:not(.fx-home) :is(.fx-grid, .account-grid, .company-contact-grid, .company-faq-list):has(> :is(.fx-card, .glass-panel, .account-glass)) { width: 96%; }
+  .fx-home #markets > .fx-grid { width: 92%; }
+  .fx-home #tools > .fx-grid, .fx-home #about { width: 90%; }
+  .fx-home :is(#accounts, #platforms) > .fx-grid,
+  .fx-home :is(#partners, #academy) .fx-feature { width: 90%; }
+  .fx-home :is(#partners, #academy) .fx-feature { min-height: 0; }
+  #top.fx:not(.fx-home) :is(.company-information, .academy-journey, .partnership-banner,
+    .market-updates-panel, .insight-detail, .conditions-risk-panel, .platform-experience,
+    .instrument-table, .instrument-chart, .conditions-table, .webtrader-panel,
+    .calculator-panel, .tv-tool-panel, .calendar-panel, .academy-course-status,
+    .academy-course-account, .course-quiz-panel) { width: 98%; }
+}
+
+@media (max-width: 640px) {
+  .fx-home #markets .fx-market { min-height: 144px; }
+  .fx-home #accounts :is(.fx-account, .account-glass) { min-height: 230px; }
+  #top.fx .academy-resource, #top.fx .tool-resource-card { min-height: 160px; }
+  #top.fx .partnership-resource { min-height: 170px; }
+  #top.fx .account-glass:not(.fx-home *) { min-height: 270px; }
+}

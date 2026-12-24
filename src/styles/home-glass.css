@@ -1,4 +1,31 @@
 /* Homepage-specific sizing and the TradingView quote strip. */
+.fx-home .fx-prices {
+  padding-top: clamp(18px, 2vw, 28px);
+  border-top: 0;
+}
+.fx-home .fx-prices > .fx-wrap {
+  width: min(calc(100% - 2 * var(--gutter) - clamp(12px, 3vw, 48px)), 1180px);
+}
+.fx-home .fx-ticker-viewport {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.fx-home .fx-ticker-viewport .fx-ticker-frame {
+  width: 106.383%;
+  transform: scale(0.94);
+  transform-origin: top left;
+}
+.fx-home .fx-ticker-viewport .fx-ticker-frame[aria-hidden='true'] {
+  inset: 0 auto auto 0;
+  width: 106.383%;
+}
+.fx-home .fx-price-card {
+  min-height: 43px;
+}
+
 .fx-home .fx-actions .fx-button {
   min-width: clamp(160px, 17vw, 235px);
   border-radius: 999px;

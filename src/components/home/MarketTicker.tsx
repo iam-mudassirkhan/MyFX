@@ -42,16 +42,18 @@ export function MarketTicker() {
       <div className="fx-wrap">
         <div className="fx-price-card" data-status={status} aria-busy={status === 'loading'}>
           {status !== 'unavailable' && (
-            <iframe
-              key={attempt}
-              ref={frame}
-              className="fx-ticker-frame"
-              title="Live market prices from TradingView"
-              src={'/market-ticker-widget.html?symbols=' + encodeURIComponent(tradingViewSymbols.join(','))}
-              style={{ height }}
-              aria-hidden={status !== 'ready'}
-              tabIndex={status === 'ready' ? 0 : -1}
-            />
+            <div className="fx-ticker-viewport" style={{ height: height * 0.94 }}>
+              <iframe
+                key={attempt}
+                ref={frame}
+                className="fx-ticker-frame"
+                title="Live market prices from TradingView"
+                src={'/market-ticker-widget.html?symbols=' + encodeURIComponent(tradingViewSymbols.join(','))}
+                style={{ height }}
+                aria-hidden={status !== 'ready'}
+                tabIndex={status === 'ready' ? 0 : -1}
+              />
+            </div>
           )}
           {status === 'loading' && <p className="fx-ticker-status" role="status">Loading market prices…</p>}
           {status === 'unavailable' && (
