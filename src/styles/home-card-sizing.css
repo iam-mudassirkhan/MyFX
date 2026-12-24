@@ -1,0 +1,156 @@
+/* Keep the homepage card groups centered within the section headings. */
+.fx-home #markets > .fx-grid {
+  width: min(84%, 1040px);
+  margin-inline: auto;
+}
+
+.fx-home #markets .fx-market {
+  min-height: 185px;
+  padding: 32px 18px 10px;
+}
+
+.fx-home #markets .fx-market :is(h3, p) {
+  width: 59%;
+}
+
+.fx-home #markets .fx-home-icon {
+  width: 39%;
+  top: 12%;
+  right: 2%;
+}
+
+.fx-home #accounts > .fx-grid,
+.fx-home :is(#partners, #academy) .fx-feature {
+  width: min(88%, 1090px);
+  margin-inline: auto;
+}
+
+.fx-home #accounts :is(.fx-account, .account-glass) {
+  min-height: 280px;
+  padding: 38px 18px 8px;
+}
+
+.fx-home #accounts :is(.fx-account, .account-glass) > strong {
+  margin-top: 34px;
+}
+
+.fx-home :is(#partners, #academy) .fx-feature {
+  min-height: 305px;
+  padding-inline: 26px;
+}
+
+.fx-home :is(#partners, #academy) .fx-feature p {
+  margin-bottom: 28px;
+}
+
+.fx-home #platforms > .fx-grid {
+  width: min(88%, 1090px);
+  margin-inline: auto;
+}
+
+.fx-home #platforms .fx-platform {
+  min-height: 410px;
+  padding: 0 24px 20px;
+}
+
+.fx-home #platforms .fx-platform .fx-home-icon {
+  width: min(80%, 360px);
+  height: clamp(140px, 18vw, 240px);
+}
+
+@media (max-width: 1000px) {
+  .fx-home #markets > .fx-grid {
+    width: 92%;
+  }
+
+  .fx-home #markets .fx-market {
+    min-height: 170px;
+    padding-top: 26px;
+  }
+
+  .fx-home #accounts :is(.fx-account, .account-glass) {
+    min-height: 260px;
+    padding-top: 34px;
+  }
+
+  .fx-home #accounts :is(.fx-account, .account-glass) > strong {
+    margin-top: 30px;
+  }
+
+  .fx-home :is(#partners, #academy) .fx-feature {
+    min-height: 255px;
+    padding-inline: 20px;
+  }
+
+  .fx-home #platforms .fx-platform {
+    min-height: 0;
+    padding: 0 18px 18px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1200px) {
+  .fx-home #markets .fx-market :is(h3, p) {
+    width: 66%;
+  }
+
+  .fx-home #markets .fx-market h3 {
+    font-size: clamp(18px, 2.05vw, 23px);
+  }
+
+  .fx-home #markets .fx-home-icon {
+    width: 34%;
+  }
+}
+
+@media (max-width: 760px) {
+  .fx-home #accounts > .fx-grid,
+  .fx-home #platforms > .fx-grid,
+  .fx-home :is(#partners, #academy) .fx-feature {
+    width: 92%;
+  }
+
+  .fx-home :is(#partners, #academy) .fx-feature {
+    min-height: 0;
+    padding: 18px;
+  }
+
+  .fx-home :is(#partners, #academy) .fx-feature .fx-portrait {
+    height: clamp(155px, 48vw, 250px);
+    margin: -18px -18px 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .fx-home #markets > .fx-grid {
+    width: 94%;
+  }
+
+  .fx-home #markets .fx-market {
+    min-height: 150px;
+    padding: 20px 13px 6px;
+  }
+
+  .fx-home #markets .fx-market h3 {
+    font-size: clamp(18px, 5vw, 21px);
+  }
+
+  .fx-home #markets .fx-market p {
+    font-size: clamp(14px, 3.8vw, 16px);
+    margin: 7px 0 8px;
+  }
+
+  .fx-home #markets .fx-home-icon {
+    width: 38%;
+    top: 12%;
+  }
+
+  .fx-home #accounts :is(.fx-account, .account-glass) {
+    min-height: 242px;
+    padding: 32px 16px 8px;
+  }
+
+  .fx-home #accounts .account-glass .fx-home-icon {
+    top: 32px;
+    width: 35%;
+  }
+}

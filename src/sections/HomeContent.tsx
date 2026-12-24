@@ -16,6 +16,7 @@ import { AccountCard } from '../components/accounts/AccountCard'
 import { academyPath, compareAccountsPath, economicCalendarPath, marketNewsPath, tradingCalculatorsPath } from '../routing'
 import { useCardTilt } from '../hooks/useCardTilt'
 import '../styles/home-icons.css'
+import '../styles/home-card-sizing.css'
 
 type Props = { open: OpenPreview }
 const homeIcon = (name: string) => '/foxnance/home-icons/' + name + '.webp'
