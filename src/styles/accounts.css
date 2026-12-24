@@ -160,6 +160,39 @@
   inset: 0;
   border-radius: 20px;
 }
+
+.account-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+}
+
+.fx .account-card-actions .account-start {
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--brand-red-dark);
+  background: linear-gradient(180deg, #262628, #080809 75%);
+  color: var(--brand-white);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.account-card-actions .account-details {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  color: var(--link);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.account-card-actions :is(button, a):focus-visible {
+  outline: 2px solid var(--brand-white);
+  outline-offset: 3px;
+}
 .account-featured {
   border-color: var(--brand-red);
   background:

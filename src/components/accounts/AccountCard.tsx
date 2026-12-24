@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { deposit, leverage, type TradingAccount } from '../../data/tradingAccounts'
 import { compareAccountsPath } from '../../routing'
 import { SiteLink } from '../ui/SiteLink'
+import { useAccountAccess } from '../../auth/AccountAccess'
 
 export function AccountCard({
   account,
@@ -12,6 +13,7 @@ export function AccountCard({
   overview?: boolean
   homeArtwork?: string
 }) {
+  const { start } = useAccountAccess()
   const card = useRef<HTMLElement>(null)
   const bounds = useRef<DOMRect | null>(null)
   const frame = useRef(0)
@@ -80,13 +82,12 @@ export function AccountCard({
         <span>Leverage</span>
         <b>{leverage(account)}</b>
       </div>
-      <SiteLink
-        className="fx-link"
-        href={compareAccountsPath + '#' + account.id}
-        aria-label={'View account ' + account.title}
-      >
-        View account
-      </SiteLink>
+      <div className="account-card-actions">
+        <button type="button" className="account-start" onClick={(event) => start(event.currentTarget, account)} aria-label={'Get started with ' + account.title}>
+          Get started
+        </button>
+        <SiteLink className="account-details" href={compareAccountsPath + '#' + account.id} aria-label={'View account ' + account.title}>View account</SiteLink>
+      </div>
     </article>
   )
 }

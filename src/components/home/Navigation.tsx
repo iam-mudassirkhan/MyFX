@@ -4,6 +4,7 @@ import { toolResources } from '../../data/toolResources'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ChevronDown } from 'lucide-react'
 import { Modal } from '../ui/Modal'
+import { useAccountAccess } from '../../auth/AccountAccess'
 import {
   categories,
   comparison,
@@ -11,7 +12,6 @@ import {
   platforms,
   tools,
   company,
-  login,
   partnership,
   academy,
   type OpenPreview,
@@ -180,6 +180,7 @@ function Navigation({ open, close }: { open: OpenPreview; close: () => void }) {
 }
 
 export function SiteHeader({ open, onOpenAccount }: { open: OpenPreview; onOpenAccount: (trigger: HTMLButtonElement) => void }) {
+  const { logIn } = useAccountAccess()
   const [drawer, setDrawer] = useState(false)
   const close = () => setDrawer(false)
   useEffect(() => {
@@ -200,7 +201,7 @@ export function SiteHeader({ open, onOpenAccount }: { open: OpenPreview; onOpenA
           <Menu size={19} />
         </button>
         <Navigation open={open} close={close} />
-        <button className="fx-login" onClick={() => open(login)}>
+        <button className="fx-login" onClick={(event) => logIn(event.currentTarget)}>
           Login
         </button>
         <button className="fx-button fx-primary" onClick={(event) => onOpenAccount(event.currentTarget)}>

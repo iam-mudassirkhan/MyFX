@@ -1,5 +1,10 @@
 # Foxnance progress
 
+## Account entry flow
+
+- Homepage and comparison cards offer Get started with the selected account name, alongside account details. Account entry opens the themed login dialog first, with a Sign up option for new users. Sign-up and login dialogs can switch between each other.
+- Login requires a same-origin server endpoint configured through `VITE_LOGIN_PATH` returning `{"status":"authenticated"}` and establishing the session. Without it, the dialog explains that login is unavailable and collects no credentials. Account selection is displayed locally and is not submitted to the signup service.
+
 ## Trading tools and economic calendar
 
 - Added interactive forex profit/loss, margin, pip-value and position-size estimates with input validation, manual currency conversion and reset controls.

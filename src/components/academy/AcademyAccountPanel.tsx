@@ -1,10 +1,12 @@
-import { login, type OpenPreview } from '../../data/homepage'
+import type { OpenPreview } from '../../data/homepage'
 import { GlassPanel } from '../ui/GlassPanel'
+import { useAccountAccess } from '../../auth/AccountAccess'
 
-export function AcademyAccountPanel({ onOpenAccount, open }: {
+export function AcademyAccountPanel({ onOpenAccount }: {
   onOpenAccount: (trigger: HTMLButtonElement) => void
   open: OpenPreview
 }) {
+  const { logIn } = useAccountAccess()
   return (
     <GlassPanel className="academy-course-account">
       <div>
@@ -13,7 +15,7 @@ export function AcademyAccountPanel({ onOpenAccount, open }: {
       </div>
       <div className="course-actions">
         <button type="button" className="fx-button fx-primary" onClick={(event) => onOpenAccount(event.currentTarget)}>Sign up</button>
-        <button type="button" className="fx-button fx-outline" onClick={() => open(login)}>Login</button>
+        <button type="button" className="fx-button fx-outline" onClick={(event) => logIn(event.currentTarget)}>Login</button>
       </div>
     </GlassPanel>
   )

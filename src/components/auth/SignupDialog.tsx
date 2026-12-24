@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Globe2, Mail, UserRound } from 'lucide-react'
 import { getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js'
 import { Modal } from '../ui/Modal'
 import { locationCountries, phoneCountries } from '../../data/signupCountries'
@@ -26,7 +26,11 @@ function localToday() {
   ].join('-')
 }
 
-export default function SignupDialog({ onClose }: { onClose: () => void }) {
+export default function SignupDialog({ onClose, onLogin, accountName }: {
+  onClose: () => void
+  onLogin: () => void
+  accountName?: string
+}) {
   const [phoneCountry, setPhoneCountry] = useState<CountryCode | ''>('')
   const [phoneError, setPhoneError] = useState('')
   const [notice, setNotice] = useState('')
@@ -115,11 +119,14 @@ export default function SignupDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Modal onClose={onClose} className="signup-dialog">
+    <Modal onClose={onClose} className="signup-dialog registration-dialog">
+      <div className="login-brand" aria-hidden="true">
+        <img src="/foxnance/brand.webp" alt="" width="580" height="192" />
+        <span>Account access</span>
+      </div>
       <div className="signup-header">
-        <div className="fx-kicker">Foxnance account</div>
         <h2 id="dialog-heading" tabIndex={-1} data-dialog-initial-focus>Create your account</h2>
-        <p>Enter your details to get started with Foxnance.</p>
+        <p>{accountName ? 'Get started with ' + accountName + '.' : 'Enter your details to get started with Foxnance.'}</p>
       </div>
       {stage === 'details' && (
         <>
@@ -130,7 +137,7 @@ export default function SignupDialog({ onClose }: { onClose: () => void }) {
           <div className="signup-divider"><span>or continue with email</span></div>
           <form className="signup-form" onSubmit={submitDetails} onChange={() => { setNotice(''); setPhoneError(''); setGoogleNotice('') }} aria-busy={pending}>
             <fieldset disabled={pending}>
-              <legend className="signup-legend">Personal details</legend>
+              <legend className="signup-legend"><UserRound size={16} aria-hidden="true" />Personal details</legend>
               <div className="signup-grid">
                 <label className="signup-field" htmlFor="signup-name">
                   <span>Full name</span>
@@ -143,7 +150,7 @@ export default function SignupDialog({ onClose }: { onClose: () => void }) {
               </div>
             </fieldset>
             <fieldset disabled={pending}>
-              <legend className="signup-legend">Contact details</legend>
+              <legend className="signup-legend"><Mail size={16} aria-hidden="true" />Contact details</legend>
               <div className="signup-grid">
                 <label className="signup-field" htmlFor="signup-email">
                   <span>Email address</span>
@@ -175,7 +182,7 @@ export default function SignupDialog({ onClose }: { onClose: () => void }) {
               </div>
             </fieldset>
             <fieldset disabled={pending}>
-              <legend className="signup-legend">Country details</legend>
+              <legend className="signup-legend"><Globe2 size={16} aria-hidden="true" />Country details</legend>
               <div className="signup-grid">
                 {[
                   ['birthCountry', 'Country of birth'],
@@ -198,6 +205,7 @@ export default function SignupDialog({ onClose }: { onClose: () => void }) {
               </button>
             </div>
           </form>
+          <div className="signup-switch registration-switch">Already have an account? <button type="button" onClick={onLogin} disabled={pending}>Log in</button></div>
         </>
       )}
       {stage === 'code' && (

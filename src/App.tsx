@@ -38,6 +38,8 @@ import { AboutUsPage } from './pages/AboutUsPage'
 import { ContactUsPage } from './pages/ContactUsPage'
 import { HelpCenterPage } from './pages/HelpCenterPage'
 import { LegalDocumentsPage } from './pages/LegalDocumentsPage'
+import { AccountAccess, type AccountChoice } from './auth/AccountAccess'
+import { LoginDialog } from './components/auth/LoginDialog'
 
 const SignupDialog = lazy(() => import('./components/auth/SignupDialog'))
 
@@ -80,21 +82,35 @@ export function App() {
 
 function Site({ path }: { path: string }) {
   const [info, open] = useState<Preview | null>(null)
-  const [signupOpen, setSignupOpen] = useState(false)
-  const signupTrigger = useRef<HTMLButtonElement | null>(null)
+  const [auth, setAuth] = useState<'signup' | 'login' | null>(null)
+  const [accountChoice, setAccountChoice] = useState<AccountChoice | undefined>()
+  const signupTrigger = useRef<HTMLElement | null>(null)
   useLayoutEffect(() => {
-    if (!signupOpen && signupTrigger.current) {
+    if (!auth && signupTrigger.current) {
       signupTrigger.current.focus({ preventScroll: true })
       signupTrigger.current = null
     }
-  }, [signupOpen])
+  }, [auth])
   const cardTilt = useCardTilt()
   const edgeTargets = useEdgeMotion(cardTilt)
   const close = () => open(null)
-  const onOpenAccount = (trigger: HTMLButtonElement) => {
+  const onOpenAccount = (trigger: HTMLElement, account?: AccountChoice) => {
     signupTrigger.current = trigger
+    setAccountChoice(account)
     open(null)
-    setSignupOpen(true)
+    setAuth('signup')
+  }
+  const onLogin = (trigger: HTMLElement) => {
+    signupTrigger.current = trigger
+    setAccountChoice(undefined)
+    open(null)
+    setAuth('login')
+  }
+  const onStart = (trigger: HTMLElement, account?: AccountChoice) => {
+    signupTrigger.current = trigger
+    setAccountChoice(account)
+    open(null)
+    setAuth('login')
   }
   const lesson = allLessonIds.find((id) => path === '/academy/' + id)
   const [chapterId, page] = lesson?.split('/') ?? []
@@ -105,23 +121,25 @@ function Site({ path }: { path: string }) {
     : path === tradingCalculatorsPath ? <TradingCalculatorsPage />
     : instrumentPages.get(path) ?? <Homepage open={open} />
   return (
+    <AccountAccess.Provider value={{ start: onStart, signUp: onOpenAccount, logIn: onLogin }}>
     <div ref={cardTilt} className={path === '/' ? 'fx fx-home' : 'fx'} id="top">
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <SiteHeader open={open} onOpenAccount={onOpenAccount} />
+      <SiteHeader open={open} onOpenAccount={onStart} />
       <main id="main">{content}</main>
       <SiteFooter open={open} />
       <EdgeTraces targets={edgeTargets} />
-      {signupOpen && (
+      {auth === 'signup' && (
         <Suspense fallback={
-          <Modal onClose={() => setSignupOpen(false)}>
+          <Modal onClose={() => setAuth(null)}>
             <h2 id="dialog-heading">Loading sign-up</h2>
           </Modal>
         }>
-          <SignupDialog onClose={() => setSignupOpen(false)} />
+          <SignupDialog onClose={() => setAuth(null)} onLogin={() => setAuth('login')} accountName={accountChoice?.title} />
         </Suspense>
       )}
+      {auth === 'login' && <LoginDialog onClose={() => setAuth(null)} onSignUp={() => setAuth('signup')} accountName={accountChoice?.title} />}
       {info && (
         <Modal onClose={close}>
           <div className="fx-kicker">Website preview</div>
@@ -162,5 +180,6 @@ function Site({ path }: { path: string }) {
         </Modal>
       )}
     </div>
+    </AccountAccess.Provider>
   )
 }

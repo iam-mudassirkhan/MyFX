@@ -37,6 +37,102 @@ dialog.signup-dialog {
 .signup-header p {
   font-size: 15px;
 }
+
+/* Shared branding and form surfaces for account access. */
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 42px 24px 0;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #ffffff21;
+}
+.login-brand img {
+  display: block;
+  width: 112px;
+  height: auto;
+  flex: none;
+}
+.login-brand span {
+  border-left: 1px solid #ffffff35;
+  padding-left: 14px;
+  color: var(--brand-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+}
+dialog.login-dialog {
+  width: min(480px, calc(100vw - 28px));
+  border-top-color: var(--brand-red);
+}
+.login-dialog .dialog-body {
+  padding: clamp(22px, 3vw, 32px);
+}
+.login-dialog .signup-header {
+  margin-bottom: 22px;
+  padding-right: 0;
+}
+.login-form {
+  display: grid;
+  gap: 15px;
+}
+.login-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 12px;
+  border: 1px solid #ffffff38;
+  border-radius: 12px;
+  background: #0a0a0c;
+  color: var(--brand-text-muted);
+}
+.login-input:focus-within {
+  border-color: var(--brand-red);
+  box-shadow: 0 0 0 2px var(--brand-red-tint);
+}
+.login-input > svg { flex: none; }
+.signup-dialog.login-dialog .login-input input {
+  min-height: 48px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+.login-reveal {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  flex: none;
+  border-radius: 8px;
+  color: var(--brand-text-secondary);
+}
+.login-reveal:hover { color: var(--brand-white); }
+.login-availability {
+  color: var(--brand-text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.login-form .signup-actions { margin-top: 0; }
+.login-dialog .signup-switch {
+  margin: 22px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff21;
+  text-align: center;
+}
+.signup-switch {
+  margin: 0 0 18px;
+  color: var(--brand-text-muted);
+  font-size: 15px;
+}
+.signup-switch button {
+  color: var(--brand-red-light);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 36px;
+}
 .signup-google {
   display: flex;
   align-items: center;
@@ -195,6 +291,12 @@ dialog.signup-dialog {
   margin-top: 4px;
 }
 @media (max-width: 620px) {
+  .login-brand {
+    gap: 8px;
+    margin-right: 36px;
+  }
+  .login-brand img { width: 90px; }
+  .login-brand span { padding-left: 8px; font-size: 11px; }
   dialog.signup-dialog {
     width: calc(100vw - 20px);
     max-height: 94dvh;
@@ -223,4 +325,66 @@ dialog.signup-dialog {
     animation: none;
     transition: none;
   }
+}
+
+/* Registration shares the login panel's branding and restrained red rim. */
+dialog.registration-dialog {
+  width: min(720px, calc(100vw - 32px));
+  border-top-color: var(--brand-red);
+}
+.registration-dialog .signup-header {
+  margin-bottom: 18px;
+}
+.registration-dialog .signup-header h2 {
+  margin-top: 0;
+}
+.registration-dialog .signup-google {
+  background: linear-gradient(180deg, #202022, #080809 80%);
+  border-radius: 14px;
+}
+.registration-dialog .signup-divider {
+  margin: 19px 0 16px;
+}
+.registration-dialog .signup-form fieldset {
+  padding: 4px 16px 16px;
+  border: 1px solid #ffffff26;
+  border-radius: 15px;
+  background: linear-gradient(150deg, #121214, #050505 65%);
+}
+.registration-dialog .signup-form fieldset + fieldset {
+  margin-top: 16px;
+}
+.registration-dialog .signup-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px -4px;
+  padding: 0 8px;
+  font-size: 16px;
+}
+.registration-dialog .signup-legend svg {
+  color: var(--brand-red-light);
+  flex: none;
+}
+.registration-dialog .signup-field :is(input, select),
+.registration-dialog .signup-dial {
+  background: #09090b;
+  border-color: #ffffff36;
+  border-radius: 11px;
+}
+.registration-dialog .signup-actions .fx-primary {
+  min-height: 50px;
+  border-radius: 13px;
+}
+.registration-dialog .registration-switch {
+  margin: 18px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff21;
+  text-align: center;
+}
+@media (max-width: 620px) {
+  dialog.registration-dialog { width: calc(100vw - 20px); }
+  .registration-dialog .signup-form fieldset { padding: 4px 10px 12px; }
+  .registration-dialog .signup-form fieldset + fieldset { margin-top: 12px; }
+  .registration-dialog .signup-divider { margin: 14px 0 12px; }
 }
