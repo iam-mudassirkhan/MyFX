@@ -51,7 +51,7 @@ export function MarketTicker() {
                 src={'/market-ticker-widget.html?symbols=' + encodeURIComponent(tradingViewSymbols.join(','))}
                 style={{ height }}
                 aria-hidden={status !== 'ready'}
-                tabIndex={status === 'ready' ? 0 : -1}
+                tabIndex={-1}
               />
             </div>
           )}

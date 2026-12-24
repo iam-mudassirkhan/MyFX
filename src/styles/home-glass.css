@@ -1,6 +1,6 @@
 /* Homepage-specific sizing and the TradingView quote strip. */
 .fx-home .fx-prices {
-  padding-top: clamp(18px, 2vw, 28px);
+  padding-top: clamp(8px, 1vw, 14px);
   border-top: 0;
 }
 .fx-home .fx-prices > .fx-wrap {
@@ -17,6 +17,7 @@
   width: 106.383%;
   transform: scale(0.94);
   transform-origin: top left;
+  pointer-events: none;
 }
 .fx-home .fx-ticker-viewport .fx-ticker-frame[aria-hidden='true'] {
   inset: 0 auto auto 0;

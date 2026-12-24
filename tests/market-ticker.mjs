@@ -51,6 +51,8 @@ try {
     assert.equal(await frame.evaluate(() => window.testInfiniteTicker.speed), 39)
     assert.equal((await ticker.getAttribute('symbols')).split(',').length, 6)
     assert.equal(await page.locator('.fx-ticker-frame').evaluate((el) => el.clientHeight), 46)
+    assert.equal(await page.locator('.fx-ticker-frame').evaluate((el) => getComputedStyle(el).pointerEvents), 'none')
+    assert.equal(await frame.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden')
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
     assert.equal(await page.getByRole('button', { name: /auto-slide/ }).count(), 0)
     await page.frameLocator('.fx-ticker-frame').locator('body').evaluate(() => window.failTicker())

@@ -91,6 +91,77 @@
   border-top: 1px solid color-mix(in srgb, var(--brand-white) 14%, transparent);
 }
 .risk-disclosure-copy h3 { color: var(--brand-white); }
+.cookie-policy-copy a { color: var(--brand-red); text-decoration: underline; text-underline-offset: 3px; }
+.policy-draft-copy { margin-top: 24px; color: var(--brand-text-muted); line-height: 1.65; }
+.policy-draft-copy section {
+  margin-top: clamp(28px, 4vw, 44px);
+  padding-top: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--brand-white) 14%, transparent);
+}
+.policy-draft-copy h3 { color: var(--brand-white); }
+.related-policies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 32px;
+}
+.related-policies a { color: var(--brand-red); text-decoration: underline; text-underline-offset: 3px; }
+.agreement-reading .agreement-contents {
+  margin-top: 24px;
+  padding: 12px 0;
+  border-block: 1px solid color-mix(in srgb, var(--brand-white) 15%, transparent);
+}
+.agreement-policy-page .legal-draft-note {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 2px solid var(--brand-red);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.agreement-policy-page h2 { letter-spacing: -.025em; }
+.agreement-contents summary {
+  width: fit-content;
+  color: var(--brand-white);
+  font-weight: 600;
+  cursor: pointer;
+}
+.agreement-contents summary::marker { color: var(--brand-red); }
+.agreement-contents ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  margin: 14px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.agreement-contents a {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 5px 0;
+  color: var(--brand-text-muted);
+  text-decoration: none;
+}
+.agreement-contents a:hover, .agreement-contents a:focus-visible { color: var(--brand-white); text-decoration: underline; }
+.agreement-contents a span, .agreement-section-number {
+  color: var(--brand-red);
+  font-variant-numeric: tabular-nums;
+  font-size: .8em;
+  font-weight: 600;
+}
+.agreement-reading section { scroll-margin-top: 110px; }
+.agreement-reading section h3 { display: flex; align-items: baseline; gap: 12px; }
+.agreement-reading section p { max-width: 78ch; }
+.agreement-reading .related-policies {
+  display: block;
+  padding-top: 22px;
+  border-top: 1px solid color-mix(in srgb, var(--brand-white) 14%, transparent);
+}
+.agreement-reading .related-policies h3 { color: var(--brand-white); margin-bottom: 12px; }
+.agreement-reading .related-policies > div { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+@media (max-width: 600px) {
+  .agreement-contents ol { grid-template-columns: 1fr; }
+}
 .terms-policy-copy {
   margin-top: 24px;
   color: var(--brand-text-muted);
@@ -154,42 +225,43 @@
   isolation: isolate;
   overflow: clip;
 }
-.fx-footer::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: auto 0 0;
-  height: clamp(520px, 65vw, 1050px);
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 58% 44% at 50% 100%, color-mix(in srgb, var(--brand-red) 95%, var(--brand-black)), transparent 100%),
-    radial-gradient(ellipse 85% 68% at 50% 105%, color-mix(in srgb, var(--brand-red) 58%, var(--brand-black)), transparent 100%),
-    radial-gradient(ellipse 100% 86% at 50% 105%, color-mix(in srgb, var(--brand-red) 26%, var(--brand-black)), transparent 100%);
-}
 .fx-footer-signature {
+  position: relative;
+  isolation: isolate;
   display: flex;
   justify-content: center;
-  align-items: flex-end;
-  padding: clamp(24px, 4vw, 64px) 6% 0;
+  align-items: center;
+  min-height: clamp(170px, 22vw, 320px);
+  padding: clamp(22px, 3vw, 44px) 6%;
+  overflow: hidden;
   pointer-events: none;
+  background:
+    radial-gradient(ellipse 35% 68% at 50% 72%, color-mix(in srgb, var(--brand-red) 72%, var(--brand-black)), transparent 100%),
+    radial-gradient(ellipse 66% 105% at 50% 100%, color-mix(in srgb, var(--brand-red) 32%, var(--brand-black)), transparent 100%),
+    linear-gradient(180deg, var(--brand-black), color-mix(in srgb, var(--brand-red) 8%, var(--brand-black)));
+}
+.fx-footer-signature::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand-red) 55%, transparent), transparent);
+}
+.fx-footer-horizon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  opacity: .65;
 }
 .fx-footer-signature-mark {
-  width: min(88%, 1100px);
+  width: min(65%, 680px);
   aspect-ratio: 580 / 192;
   position: relative;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / .55));
 }
-.fx-footer-signature-mark img { display: block; width: 100%; height: auto; opacity: .45; }
-@supports (mask-image: url('/foxnance/brand.webp')) {
-  .fx-footer-signature-mark img { visibility: hidden; }
-  .fx-footer-signature-mark::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--brand-black);
-    opacity: .58;
-    mask: url('/foxnance/brand.webp') center / contain no-repeat;
-  }
-}
+.fx-footer-signature-mark img { display: block; width: 100%; height: auto; }
 .fx-footer .fx-footer-grid { grid-template-columns: 1.35fr repeat(4, minmax(0, 1fr)); }
 .about-introduction { max-width: 760px; line-height: 1.6; margin-top: 12px; }
 
@@ -204,8 +276,8 @@
   .fx-footer .fx-footer-grid { grid-template-columns: 1fr; gap: 18px; }
   .fx-footer .fx-legal-links { gap: 2px 16px; }
   .fx-footer .fx-legal-links a { min-height: 36px; }
-  .fx-footer-signature-mark { width: 100%; }
+  .fx-footer-signature-mark { width: min(88%, 420px); }
 }
 @media (forced-colors: active) {
-  .fx-footer::before, .fx-footer-signature { display: none; }
+  .fx-footer-signature { display: none; }
 }

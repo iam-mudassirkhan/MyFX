@@ -1,3 +1,4 @@
+import footerSignature from '../../assets/footer-signature.svg'
 import { SiteLink } from '../ui/SiteLink'
 import { academyPath, partnershipsPath, toolsPath, tradingCalculatorsPath, economicCalendarPath, marketNewsPath, usePagePath } from '../../routing'
 import { toolResources } from '../../data/toolResources'
@@ -288,8 +289,22 @@ export function SiteFooter({ open }: { open: OpenPreview }) {
         </div>
       </div>
       <div className="fx-footer-signature" aria-hidden="true">
+        <svg className="fx-footer-horizon" viewBox="0 0 1440 260" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="footer-horizon-line" x1="0" x2="1">
+              <stop offset="0" stopColor="#ed1f37" stopOpacity="0" />
+              <stop offset=".5" stopColor="#ed1f37" stopOpacity=".55" />
+              <stop offset="1" stopColor="#ed1f37" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke="url(#footer-horizon-line)" strokeWidth="1">
+            <path d="M-100 243 Q720 158 1540 243" />
+            <path d="M-100 257 Q720 174 1540 257" />
+            <path d="M-100 273 Q720 190 1540 273" />
+          </g>
+        </svg>
         <div className="fx-footer-signature-mark">
-          <img src="/foxnance/brand.webp" alt="" width="580" height="192" />
+          <img src={footerSignature} alt="" width="580" height="192" />
         </div>
       </div>
     </footer>

@@ -36,6 +36,8 @@ try {
           ? page.locator('.risk-disclosure-copy')
         : slug === 'restricted-jurisdictions'
           ? page.locator('.risk-disclosure-copy')
+        : slug === 'cookie-policy'
+          ? page.locator('.cookie-policy-copy')
         : page.getByText('Draft for review.', { exact: false })
       await policyContent.waitFor()
       await page.reload()
@@ -69,6 +71,23 @@ try {
         assert.equal(await page.locator('.risk-disclosure-copy li').count(), 29)
         assert.equal(await page.locator('article.fx-card').count(), 0)
         await page.getByRole('heading', { name: 'Restricted Region', exact: true }).waitFor()
+      }
+      if (slug === 'cookie-policy') {
+        assert.equal(await page.locator('article.fx-card').count(), 0)
+        await page.getByRole('heading', { name: 'Third-party market widgets' }).waitFor()
+        await page.locator('.cookie-policy-copy').getByRole('link', { name: 'Privacy Policy', exact: true }).waitFor()
+        await page.locator('.cookie-policy-copy .agreement-contents summary').click()
+        await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Managing your choices' }).click()
+        assert.equal(await page.evaluate(() => location.hash), '#managing-your-choices')
+      }
+      if (slug === 'deposit-withdrawal-policy' || slug === 'client-agreement') {
+        assert.equal(await page.locator('article.fx-card').count(), 0)
+        await page.locator('.policy-draft-copy').waitFor()
+        await page.getByRole('navigation', { name: 'Related policies' }).waitFor()
+        await page.locator('.agreement-contents summary').click()
+        const contents = page.getByRole('navigation', { name: 'On this page' })
+        await contents.getByRole('link').first().click()
+        assert(await page.evaluate(() => location.hash.length > 1))
       }
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await page.getByRole('link', { name: 'All legal documents' }).click()

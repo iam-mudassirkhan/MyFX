@@ -45,15 +45,27 @@ export const legalDocuments: LegalDocument[] = [
   {
     slug: 'deposit-withdrawal-policy', art: 'deposit-withdrawal', title: 'Deposit and Withdrawal Policy', summary: 'Funding and withdrawal information.',
     sections: [
-      { heading: 'Funding methods', body: 'Available payment methods, currencies, limits and any charges will be listed once the payment arrangements are confirmed.' },
-      { heading: 'Withdrawal requests', body: 'Requests may require identity or payment ownership checks. Processing times and applicable restrictions will be confirmed before services launch.' },
+      { heading: 'Depositing funds', body: 'Funding options, supported currencies, minimum amounts and any applicable charges will be provided when payment arrangements are confirmed. Check the details for your selected method before submitting a deposit. Foxnance’s KYC & AML Policy states that cash is not accepted or paid out.' },
+      { heading: 'Verification', body: 'Identity and payment ownership checks may be required before funds can be credited or paid out. You may be asked to provide supporting documents under the KYC & AML Policy.' },
+      { heading: 'Requesting a withdrawal', body: 'Confirm your account and payout details before submitting a request. Available methods, limits and expected processing times depend on the payment arrangements and checks applicable to your request. These details remain subject to confirmation.' },
+      { heading: 'Trading volume requirements', body: 'The Terms and Conditions describe withdrawal eligibility by deposited amount and count closed trades only. The examples in those terms are 0.25 lot for a $100 deposit and 1.00 lot for a $1,000 deposit. Review the full terms before requesting a withdrawal. The applicable requirements and their legal permissibility must be confirmed before launch.' },
+      { heading: 'Review and delays', body: 'The Terms and Conditions describe circumstances in which a request may be delayed, rejected or adjusted when the stated trading volume has not been completed. Verification or payment processing may also require additional information. Contact support if you need clarification about a request.' },
+      { heading: 'Bonus credit', body: 'The Terms and Conditions describe promotional and bonus credit as non-withdrawable trading credit. Any applicable bonus conditions should be reviewed separately from deposited funds.' },
+      { heading: 'Contact', body: 'For questions about funding or withdrawals, contact support@foxnance.com.' },
     ],
   },
   {
     slug: 'client-agreement', art: 'client-agreement', title: 'Client Agreement', summary: 'The framework for a client relationship.',
     sections: [
-      { heading: 'Agreement scope', body: 'The final agreement will identify the contracting entity, eligible services, responsibilities and the terms governing the relationship.' },
-      { heading: 'Execution and complaints', body: 'Execution arrangements, complaint procedures and dispute resolution details will be supplied in the approved agreement before an account is opened.' },
+      { heading: 'Scope of the agreement', body: 'This agreement is intended to describe the relationship between Foxnance and a client using its trading services. The contracting legal entity, governing law and applicable service terms must be confirmed in the approved agreement before an account is opened.' },
+      { heading: 'Account eligibility and verification', body: 'Account availability depends on eligibility, residence and verification. Applicants may be asked to provide identity, address and other information under the KYC & AML Policy. Review the Restricted Jurisdictions page for the published service restrictions.' },
+      { heading: 'Services and trading risks', body: 'The website describes forex and CFD products. Availability and specifications depend on the applicable account and instrument terms. Leveraged trading involves substantial risk and can magnify losses. Read the Risk Disclosure and assess your circumstances before trading.' },
+      { heading: 'Client responsibilities', body: 'Provide accurate information when applying, keep your account access details secure and notify support if you suspect unauthorized access. Review the Terms and Conditions, including the provisions on prohibited trading practices and bonus credit.' },
+      { heading: 'Orders and execution', body: 'Order handling, execution arrangements and instrument specifications must be set out in the approved trading terms. Market movements can affect execution prices, and a stop order may not execute at the requested price.' },
+      { heading: 'Costs and funding', body: 'Review the applicable spreads, swaps and other disclosed costs before trading. Funding and withdrawal arrangements are described in the Deposit and Withdrawal Policy. Unconfirmed account specifications should not be treated as final.' },
+      { heading: 'Personal information', body: 'The Privacy Policy explains how personal information is handled. The KYC & AML Policy describes verification and monitoring practices.' },
+      { heading: 'Complaints and disputes', body: 'Contact support@foxnance.com with questions or complaints. The approved agreement must specify the complaints process, applicable time limits and dispute resolution arrangements.' },
+      { heading: 'Changes and termination', body: 'The final agreement will specify how changes are communicated and how either party may end the relationship. Review the applicable terms before accepting them.' },
     ],
   },
   {
@@ -73,3 +85,7 @@ export const legalDocuments: LegalDocument[] = [
 ]
 
 export const legalDocumentPath = (slug: string) => `/company/legal-documents/${slug}`
+
+export function policySectionId(heading: string) {
+  return heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}

@@ -1,5 +1,7 @@
 html, body {
   margin: 0;
+  width: 100%;
+  overflow: hidden;
   background: transparent;
   color-scheme: dark;
 }
