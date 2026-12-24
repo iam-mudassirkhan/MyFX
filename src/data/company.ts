@@ -54,17 +54,6 @@ export const companyApproach = [
   { title: 'Our values', description: 'Clarity and considered information.', art: 'values' },
 ]
 
-export const companyPolicies = [
-  { title: 'Terms and Conditions', art: 'terms' },
-  { title: 'Privacy Policy', art: 'privacy' },
-  { title: 'Risk Disclosure', art: 'risk' },
-  { title: 'AML & KYC Policy', art: 'aml-kyc' },
-  { title: 'Deposit and Withdrawal Policy', art: 'deposit-withdrawal' },
-  { title: 'Client Agreement', art: 'client-agreement' },
-  { title: 'Restricted Jurisdictions', art: 'jurisdictions' },
-  { title: 'Cookie Policy', art: 'cookies' },
-]
-
 export const companyQuestions = [
   {
     question: 'How do I open an account?',

@@ -38,6 +38,8 @@ import { AboutUsPage } from './pages/AboutUsPage'
 import { ContactUsPage } from './pages/ContactUsPage'
 import { HelpCenterPage } from './pages/HelpCenterPage'
 import { LegalDocumentsPage } from './pages/LegalDocumentsPage'
+import { LegalPolicyPage } from './pages/LegalPolicyPage'
+import { legalDocuments, legalDocumentPath } from './data/legalDocuments'
 import { AccountAccess, type AccountChoice } from './auth/AccountAccess'
 import { LoginDialog } from './components/auth/LoginDialog'
 
@@ -114,11 +116,13 @@ function Site({ path }: { path: string }) {
   }
   const lesson = allLessonIds.find((id) => path === '/academy/' + id)
   const [chapterId, page] = lesson?.split('/') ?? []
+  const legalPolicy = legalDocuments.find((document) => legalDocumentPath(document.slug) === path)
   const content = path === academyPath ? <AcademyPage onOpenAccount={onOpenAccount} open={open} />
     : path === quizPath ? <AcademyQuizPage onOpenAccount={onOpenAccount} open={open} />
     : lesson ? <AcademyLessonPage chapterId={chapterId} page={Number(page)} />
     : path === toolsPath ? <ToolsPage open={open} />
     : path === tradingCalculatorsPath ? <TradingCalculatorsPage />
+    : legalPolicy ? <LegalPolicyPage slug={legalPolicy.slug} />
     : instrumentPages.get(path) ?? <Homepage open={open} />
   return (
     <AccountAccess.Provider value={{ start: onStart, signUp: onOpenAccount, logIn: onLogin }}>

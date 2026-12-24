@@ -17,6 +17,7 @@
     "test:trading-tools": "node tests/trading-tools.mjs",
     "test:market-insights": "node tests/market-insights.mjs",
     "test:company": "node tests/company.mjs",
+    "test:legal": "node tests/legal-footer.mjs",
     "test:signup": "node tests/signup.mjs",
     "test:signup-integration": "node tests/signup-integration.mjs",
     "test:mt5": "node tests/metatrader-5.mjs",

@@ -205,6 +205,6 @@ export const company: Preview[] = [
   {
     title: 'Legal documents',
       path: legalDocumentsPath,
-    body: 'Client-approved policies, agreements and risk disclosures are pending. No final documents are available in this preview.',
+      body: 'Explore draft policies, agreements and risk disclosures. Final documents remain subject to approval.',
   },
 ]

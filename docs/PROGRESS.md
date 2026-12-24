@@ -345,3 +345,15 @@ The headline now rotates automatically every five seconds without a play or paus
 - Applied centered, narrower card groups and compact spacing to inner pages, including market panels, accounts, platforms, partnerships, academy, tools and company pages. Long lesson content retains its reading column on mobile.
 - Compared local browser layouts with the sizing stylesheet enabled and disabled. Checked all main routes at 390px, 768px and 1440px for horizontal overflow. The audit reported none.
 - Local screenshots and audit scripts are stored under the ignored `.tools/qa` directory. No deployment was performed.
+
+## Legal footer and policy drafts
+
+- Added linked policy drafts and a responsive footer disclosure area. Policy routes include local build entries and Vercel rewrites.
+- The supplied registration reference is displayed as unverified. The legal entity, address, jurisdiction, restrictions and final policy wording require client and legal review before publication.
+- Policy wording is original draft content. No competitor policy text or jurisdiction list has been republished.
+- Added a responsive red footer glow and oversized Foxnance logo signature using the existing brand asset. Local phone, tablet and desktop previews showed no horizontal overflow.
+
+## Client-supplied legal disclosures
+
+- Applied the supplied wording to the shared footer and Company Legal Documents page, including the risk and restricted-jurisdiction pages.
+- The supplied entity name and registration number are displayed as provided. Their relationship to Foxnance and the jurisdiction restrictions should be verified before publication.

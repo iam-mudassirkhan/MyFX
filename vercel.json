@@ -23,6 +23,7 @@
     { "source": "/company/about-us", "destination": "/index.html" },
     { "source": "/company/contact-us", "destination": "/index.html" },
     { "source": "/company/help-center", "destination": "/index.html" },
-    { "source": "/company/legal-documents", "destination": "/index.html" }
+    { "source": "/company/legal-documents", "destination": "/index.html" },
+    { "source": "/company/legal-documents/:policy", "destination": "/index.html" }
   ]
 }

@@ -7,6 +7,7 @@ import './styles/foxnance.css'
 import { App } from './App'
 import './styles/hover-trace.css'
 import './styles/card-sizing.css'
+import './styles/legal-footer.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

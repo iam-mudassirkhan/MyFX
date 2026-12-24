@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { copyFile, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { allLessonIds } from './src/data/academyCourse.ts'
+import { legalDocuments } from './src/data/legalDocuments.ts'
 
 export default defineConfig({
   plugins: [
@@ -13,7 +14,7 @@ export default defineConfig({
       name: 'public-route-entries',
       apply: 'build',
       async closeBundle() {
-        for (const route of ['platforms/webtrader', 'ib-partnerships', 'academy', 'academy/trading-basics', 'academy/quiz', ...allLessonIds.map((id) => 'academy/' + id), 'tools', 'tools/trading-calculators', 'tools/economic-calendar', 'tools/market-news-and-analysis', 'company/about-us', 'company/contact-us', 'company/help-center', 'company/legal-documents']) {
+        for (const route of ['platforms/webtrader', 'ib-partnerships', 'academy', 'academy/trading-basics', 'academy/quiz', ...allLessonIds.map((id) => 'academy/' + id), 'tools', 'tools/trading-calculators', 'tools/economic-calendar', 'tools/market-news-and-analysis', 'company/about-us', 'company/contact-us', 'company/help-center', 'company/legal-documents', ...legalDocuments.map((document) => 'company/legal-documents/' + document.slug)]) {
           const directory = resolve('dist', route)
           await mkdir(directory, { recursive: true })
           await copyFile(resolve('dist/index.html'), resolve(directory, 'index.html'))

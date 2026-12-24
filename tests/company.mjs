@@ -105,7 +105,13 @@ try {
 
       await page.goto(base + routes[0])
       await page.emulateMedia({ reducedMotion: 'no-preference' })
-      await page.locator('.company-card').first().hover()
+      const card = page.locator('.company-card').first()
+      await card.scrollIntoViewIfNeeded()
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      const bounds = await card.boundingBox()
+      assert(bounds)
+      await page.mouse.move(bounds.x + bounds.width * 0.3, bounds.y + bounds.height * 0.4)
+      await page.mouse.move(bounds.x + bounds.width * 0.6, bounds.y + bounds.height * 0.5)
       await page.waitForFunction(() => !!document.querySelector('.company-card[data-tilting]'))
       await context.close()
 

@@ -1,6 +1,8 @@
 import { SiteLink } from '../ui/SiteLink'
 import { academyPath, partnershipsPath, toolsPath, tradingCalculatorsPath, economicCalendarPath, marketNewsPath, usePagePath } from '../../routing'
 import { toolResources } from '../../data/toolResources'
+import { legalDocuments, legalDocumentPath } from '../../data/legalDocuments'
+import { LegalDisclosures } from '../company/LegalDisclosures'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, ChevronDown } from 'lucide-react'
 import { Modal } from '../ui/Modal'
@@ -225,15 +227,16 @@ const footerLinks: { heading: string; links: Link[] }[] = [
       { label: 'Markets', section: 'markets' },
       { label: 'Accounts', section: 'accounts' },
       { label: 'Trading conditions', info: conditions },
-      { label: 'Platforms', section: 'platforms' },
     ],
   },
+  { heading: 'Platforms', links: previews(platforms) },
   {
     heading: 'Resources',
     links: [
       { label: 'IB & Partnerships', info: partnership },
       { label: 'Academy', info: academy },
       { label: 'Trading tools', info: { title: 'Trading tools', body: '', path: toolsPath } },
+      { label: 'Economic calendar', info: { title: 'Economic calendar', body: '', path: economicCalendarPath } },
       { label: 'Market analysis', info: toolResources.find((resource) => resource.id === 'news')! },
     ],
   },
@@ -270,11 +273,23 @@ export function SiteFooter({ open }: { open: OpenPreview }) {
           ))}
         </div>
         <div className="fx-risk">
-          <p>
-            Risk warning: Trading leveraged products involves a high risk of loss. This is a design
-            preview. Company details, market data and trading conditions are pending confirmation.
-          </p>
-          <p>&copy; 2026 Foxnance</p>
+          <div className="fx-legal-heading">
+            <p>&copy; 2026 <strong>Foxnance.</strong> All rights reserved.</p>
+            <nav className="fx-legal-links" aria-label="Legal policies">
+              {legalDocuments.slice(0, 4).map((document) => (
+                <SiteLink key={document.slug} href={legalDocumentPath(document.slug)}>{document.title}</SiteLink>
+              ))}
+              <SiteLink href="/company/legal-documents">All policies</SiteLink>
+            </nav>
+          </div>
+          <div className="fx-legal-disclosures">
+            <LegalDisclosures />
+          </div>
+        </div>
+      </div>
+      <div className="fx-footer-signature" aria-hidden="true">
+        <div className="fx-footer-signature-mark">
+          <img src="/foxnance/brand.webp" alt="" width="580" height="192" />
         </div>
       </div>
     </footer>
