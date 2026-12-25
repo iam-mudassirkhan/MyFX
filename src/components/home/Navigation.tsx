@@ -1,3 +1,4 @@
+import { FooterLightPulse } from './FooterLightPulse'
 import { SiteLink } from '../ui/SiteLink'
 import { academyPath, partnershipsPath, toolsPath, tradingCalculatorsPath, economicCalendarPath, marketNewsPath, usePagePath } from '../../routing'
 import { toolResources } from '../../data/toolResources'
@@ -299,6 +300,7 @@ export function SiteFooter({ open }: { open: OpenPreview }) {
             loading="lazy"
             decoding="async"
           />
+          <FooterLightPulse />
         </SiteLink>
       </div>
     </footer>

@@ -232,8 +232,22 @@
   display: block;
   width: 100%;
 }
+.fx-footer-banner-link {
+  position: relative;
+}
 .fx-footer-banner-link img {
   height: auto;
+}
+.fx-footer-light-pulse {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .fx-footer-light-pulse { display: none; }
 }
 .fx-footer-banner-link:focus-visible {
   outline: 2px solid var(--brand-white);
