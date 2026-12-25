@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useSyncExternalStore } from 'react'
 
 // Coordinates follow the light in the approved 1600 × 533 footer artwork.
+// The artwork below the tagline is covered and the wave is drawn only once.
 const wavePath = [
   'M0 476',
   'C13.33 474.33 26.67 473.35 40 471 C53.33 468.65 66.67 462.2 80 459 C93.33 455.8 106.67 452.78 120 451',
@@ -31,7 +32,7 @@ export function FooterLightPulse() {
 
   useEffect(() => {
     const svg = svgRef.current
-    if (!svg || !('IntersectionObserver' in window)) return
+    if (reducedMotion || !svg || !('IntersectionObserver' in window)) return
     // Pause the SVG timeline when the footer is offscreen or the tab is hidden.
     const update = (visible: boolean) => {
       if (visible && !document.hidden) svg.unpauseAnimations()
@@ -52,8 +53,6 @@ export function FooterLightPulse() {
     }
   }, [reducedMotion])
 
-  if (reducedMotion) return null
-
   return (
     <svg
       ref={svgRef}
@@ -64,6 +63,32 @@ export function FooterLightPulse() {
       focusable="false"
     >
       <defs>
+        <linearGradient id={id + '-cover'} x1="0" y1="373" x2="0" y2="399" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <radialGradient
+          id={id + '-ambient'}
+          cx="800"
+          cy="475"
+          r="850"
+          gradientUnits="userSpaceOnUse"
+          gradientTransform="translate(0 413.25) scale(1 .13)"
+        >
+          <stop offset="0" stopColor="#b80021" stopOpacity=".38" />
+          <stop offset=".45" stopColor="#a5001b" stopOpacity=".22" />
+          <stop offset="1" stopColor="#800014" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={id + '-wave'}>
+          <stop offset="0" stopColor="#ed1f37" stopOpacity="0" />
+          <stop offset=".14" stopColor="#e91533" stopOpacity=".72" />
+          <stop offset=".5" stopColor="#ff2541" stopOpacity=".95" />
+          <stop offset=".86" stopColor="#c60b29" stopOpacity=".58" />
+          <stop offset="1" stopColor="#a90022" stopOpacity=".12" />
+        </linearGradient>
+        <filter id={id + '-soften'} x="-10%" y="-200%" width="120%" height="500%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
         <radialGradient id={id + '-glow'}>
           <stop offset="0" stopColor="#ff3049" stopOpacity=".65" />
           <stop offset=".38" stopColor="#ed1f37" stopOpacity=".28" />
@@ -81,20 +106,29 @@ export function FooterLightPulse() {
           <stop offset="1" stopColor="#ed1f37" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <g opacity="0">
-        <animate
-          attributeName="opacity"
-          values="0;0;1;1;0;0"
-          keyTimes="0;.025;.09;.91;.975;1"
-          dur="5s"
-          repeatCount="indefinite"
-        />
-        <animateMotion path={wavePath} calcMode="paced" rotate="auto" dur="5s" repeatCount="indefinite" />
-        <ellipse cx="-18" cy="0" rx="64" ry="15" fill={'url(#' + id + '-glow)'} />
-        <ellipse cx="0" cy="0" rx="27" ry="9" fill={'url(#' + id + '-glow)'} />
-        <path d="M-58 0 Q-22 -2 1 0 Q-22 2 -58 0Z" fill={'url(#' + id + '-trail)'} />
-        <ellipse cx="0" cy="0" rx="12" ry="2.2" fill={'url(#' + id + '-core)'} />
+      <rect x="0" y="373" width="1600" height="160" fill={'url(#' + id + '-cover)'} />
+      <rect x="0" y="390" width="1600" height="143" fill={'url(#' + id + '-ambient)'} />
+      <g fill="none" stroke={'url(#' + id + '-wave)'}>
+        <path d={wavePath} strokeWidth="14" opacity=".65" filter={'url(#' + id + '-soften)'} />
+        <path d={wavePath} strokeWidth="3" opacity=".3" />
+        <path d={wavePath} strokeWidth="1.4" />
       </g>
+      {!reducedMotion && (
+        <g opacity="0">
+          <animate
+            attributeName="opacity"
+            values="0;0;1;1;0;0"
+            keyTimes="0;.025;.09;.91;.975;1"
+            dur="5s"
+            repeatCount="indefinite"
+          />
+          <animateMotion path={wavePath} calcMode="paced" rotate="auto" dur="5s" repeatCount="indefinite" />
+          <ellipse cx="-18" cy="0" rx="64" ry="15" fill={'url(#' + id + '-glow)'} />
+          <ellipse cx="0" cy="0" rx="27" ry="9" fill={'url(#' + id + '-glow)'} />
+          <path d="M-58 0 Q-22 -2 1 0 Q-22 2 -58 0Z" fill={'url(#' + id + '-trail)'} />
+          <ellipse cx="0" cy="0" rx="12" ry="2.2" fill={'url(#' + id + '-core)'} />
+        </g>
+      )}
     </svg>
   )
 }

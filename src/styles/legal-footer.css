@@ -246,7 +246,7 @@
   pointer-events: none;
   overflow: hidden;
 }
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+@media (forced-colors: active) {
   .fx-footer-light-pulse { display: none; }
 }
 .fx-footer-banner-link:focus-visible {
