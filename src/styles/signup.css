@@ -93,11 +93,21 @@ dialog.login-dialog {
 }
 .login-input > svg { flex: none; }
 .signup-dialog.login-dialog .login-input input {
+  flex: 1;
+  width: 0;
   min-height: 48px;
   padding: 8px 0;
   border: 0;
   background: transparent;
   outline: none;
+}
+.signup-dialog.login-dialog .login-input input:focus-visible {
+  border: 0;
+  outline: none;
+}
+.login-reveal:focus-visible {
+  outline: 2px solid var(--brand-red);
+  outline-offset: 2px;
 }
 .login-reveal {
   display: grid;

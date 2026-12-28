@@ -22,6 +22,17 @@ Use /sign-in on either server. Remove the shell flag before building a standard 
 
 All demo accounts use the fictional password **123456**. The UI keeps a versioned demo role marker in sessionStorage across refreshes in the same tab. Storage restrictions fall back to memory. The role marker is not a server session or authorization credential. Demo sign-in sends no credential request. It is intended for local or explicitly configured demo previews.
 
+For a hosted client review, create a separate **protected Vercel Preview** deployment from a non-production branch.
+
+1. In the Vercel project settings, set `VITE_DASHBOARD_DEMO=true` for **Preview** only. Leave `VITE_LOGIN_PATH` unset in that preview.
+2. Enable Deployment Protection and redeploy the preview after changing the environment variables. Share a protected access link with the client.
+3. Open `/sign-in` on that preview and use the fictional credentials in the table. The client role opens the Client Dashboard. Admin, Super Admin and Sales currently open their development-status screens.
+
+The build checks the Vercel deployment environment. Hosted production rejects demo login even if the demo flag is set. A hosted build with an unknown environment also rejects it. If the preview environment is not detected, check Vercel's system environment variable exposure and redeploy. Local development still enables the demo by default. Local production previews require the explicit demo flag.
+
+The demo flag enables all four fictional roles. Their credentials and browser session markers provide no real authorization. Never use demo mode with real client data. A production dashboard requires server-side authentication, authorization and a backend session.
+
+See [Vercel environment variables](https://vercel.com/docs/environment-variables/managing-environment-variables) and [shareable links](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/sharable-links).
 ## Architecture
 
 - App.tsx loads the portal as a separate route chunk and reuses the public LoginDialog and its API adapter. Portal.tsx restores the session and applies the role boundary. routes.ts owns role paths and permissions.ts owns the client overview permission lookup.

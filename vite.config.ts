@@ -10,6 +10,11 @@ import { roleLanding, signInPath } from './src/dashboard/routes.ts'
 let outputDirectory = resolve('dist')
 
 export default defineConfig({
+  define: {
+    'import.meta.env.FOXNANCE_DEPLOYMENT_ENV': JSON.stringify(
+      process.env.VERCEL_ENV || (process.env.VERCEL === '1' ? 'unknown-hosted' : 'local'),
+    ),
+  },
   plugins: [
     react(),
     tailwindcss(),

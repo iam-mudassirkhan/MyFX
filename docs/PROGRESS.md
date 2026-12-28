@@ -411,3 +411,15 @@ The headline now rotates automatically every five seconds without a play or paus
 - Browser persistence and frontend permissions are demonstration mechanisms. Production requires server-side authorization, payment confirmation, an authoritative ledger and reconciliation. Physical devices, native Safari and hosted behavior remain unverified. The FoxMatic/MaziMatic legal entity mismatch remains pending client confirmation.
 
 Phase 4.1.5 is ready for local review. Phase 4.1.6 Withdraw Funds awaits approval. No push or deployment was performed.
+
+## Login focus and preview guidance
+
+- Fixed the nested focus outline on the login email and password fields. The outer field retains a visible focus indicator and the password visibility button retains keyboard focus styling.
+- Chrome, Edge, Firefox and Windows WebKit passed the focused login checks. Desktop and mobile captures are in .tools/qa/login-focus. ESLint, TypeScript, production build, 81 media validations and the homepage regression passed. The homepage screenshot check timed out once and passed on retry.
+- The standard build keeps demo login disabled. A protected Vercel Preview can be configured for fictional client review as described in CLIENT_DASHBOARD.md. No deployment or environment setting was changed.
+
+## Hosted dashboard review access
+
+- Added deployment-aware demo access. Vercel Preview requires an explicit demo flag, and Vercel Production rejects shared demo credentials even when the flag is set. Unknown hosted environments are denied.
+- A simulated Vercel Preview build passed Chrome sign-in, invalid-password and refresh checks for all four roles. A simulated Production build rejected demo sign-in and redirected protected routes. No hosted deployment or Vercel settings were changed.
+- ESLint, TypeScript, the standard production build, 81 production media validations and the homepage regression passed. The protected preview setup is documented in CLIENT_DASHBOARD.md.
