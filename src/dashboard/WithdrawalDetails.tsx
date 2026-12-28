@@ -59,7 +59,7 @@ export function WithdrawalDetails({ request, owner, accountReference, service }:
     <div className="deposit-actions">
       <SiteLink className="portal-primary" href={destinations.overview.path}>Return to Dashboard</SiteLink>
       <SiteLink className="accounts-secondary" href={destinations.accounts.path + '/' + encodeURIComponent(request.accountId)}>View Trading Account</SiteLink>
-      <SiteLink className="accounts-secondary" href={destinations.transactions.path}>View Transactions</SiteLink>
+      <SiteLink className="accounts-secondary" href={destinations.transactions.path + '?accountId=' + encodeURIComponent(request.accountId)}>View Transactions</SiteLink>
       {canCancelWithdrawal(request.status) && <button type="button" className="accounts-secondary" onClick={() => { setError(''); setConfirm(true) }}>Cancel withdrawal</button>}
     </div>
     <SiteLink className="accounts-back" href={destinations.withdraw.path}><ArrowLeft size={15} aria-hidden="true" />Back to Withdraw Funds</SiteLink>

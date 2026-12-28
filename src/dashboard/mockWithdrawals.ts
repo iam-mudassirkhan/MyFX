@@ -2,6 +2,7 @@ import type { TradingAccount } from './domain'
 import type { AccountEligibility } from './kycDomain'
 import { defaultFundingPolicy } from './mockDeposits'
 import type { FinancialRecord, MockFinancialRepository } from './mockFinancialRepository'
+import { transferReservation } from './transferConfig'
 import { reservationFor, withdrawalFunds, withdrawalOptions, withdrawalQuote } from './withdrawalConfig'
 import type { WithdrawalEligibility, WithdrawalOptions, WithdrawalPayoutService, WithdrawalPositionState, WithdrawalReviewService, WithdrawalService } from './withdrawalDomain'
 
@@ -15,7 +16,7 @@ export function createMockWithdrawals(repository: MockFinancialRepository, autho
   }
   function eligibleAccounts(owner: string, record: FinancialRecord): WithdrawalEligibility[] {
     const kyc = eligibility(owner)
-    const reservations = record.withdrawals.map(reservationFor)
+    const reservations = [...record.withdrawals.map(reservationFor), ...record.transfers.map(transferReservation)]
     return repository.applyBalances(owner, baseAccounts(owner), record).map((account) => {
       const funding = defaultFundingPolicy(account, kyc)
       const positions = positionState(account)

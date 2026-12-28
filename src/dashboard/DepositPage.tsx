@@ -181,7 +181,7 @@ export function DepositStatus({ request, accountReference, options }: { request:
       <button className="accounts-secondary" onClick={() => void copyId()}><Copy size={16} />Copy reference</button><span role="status">{copy}</span>
       <div className="deposit-actions"><SiteLink className="portal-primary" href={destinations.overview.path}>Return to Dashboard</SiteLink>
         <SiteLink className="accounts-secondary" href={destinations.accounts.path + '/' + encodeURIComponent(request.accountId)}>View Trading Account</SiteLink>
-        <SiteLink className="accounts-secondary" href={destinations.transactions.path}>View Transactions</SiteLink></div>
+        <SiteLink className="accounts-secondary" href={destinations.transactions.path + '?accountId=' + encodeURIComponent(request.accountId)}>View Transactions</SiteLink></div>
     </GlassPanel>
   </div>
 }

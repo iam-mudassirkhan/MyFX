@@ -108,6 +108,10 @@ Local verification uses the development server at http://127.0.0.1:5176/client/f
 
 Run `node tests/withdrawal-service.mjs` for the financial checks and `node tests/withdrawal-workflow.mjs http://127.0.0.1:4188 chrome msedge firefox webkit` for browser coverage.
 
+## Phase 4.1.7 internal transfer and transaction history
+
+See [Internal transfer and transaction history](TRANSFER_HISTORY_ARCHITECTURE.md) for the shared settlement, eligibility, query and persistence contracts. Both modules are completed for local review. Phase 4.1.8 remains pending approval.
+
 ## Moving to a real backend
 
 1. Provide server-side sign-in, session renewal and logout. Replace demo session restore with a server session endpoint, then resolve profile, roles and granted permissions from the server. Enforce every authorization decision on server endpoints.
@@ -138,7 +142,7 @@ The development run also checks service isolation and a failed detail request wi
 - 4.1.4 — KYC Verification — Completed for local review.
 - 4.1.5 — Deposit Funds — Completed for local review.
 - 4.1.6 — Withdraw Funds and fund reservations — Completed for local review.
-- 4.1.7 — Internal Transfer and Transaction History — Pending.
+- 4.1.7 — Internal Transfer and Transaction History — Completed for local review.
 - 4.1.8 — IB / Partner Dashboard — Pending.
 - 4.1.9 — Reports and Statements — Pending.
 - 4.1.10 — Promotions and Bonuses — Pending.

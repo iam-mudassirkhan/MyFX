@@ -4,6 +4,8 @@ import { mockAccountRepository } from './mockAccountRepository'
 import { mockVerification, mockVerificationRepository, verificationEligibility } from './mockVerification'
 import { statusLabels } from './kycConfig'
 import { createMockDeposits } from './mockDeposits'
+import { createMockTransfers } from './mockTransfers'
+import { createMockHistory } from './mockHistory'
 import { createMockWithdrawals } from './mockWithdrawals'
 import { withdrawalLabels } from './withdrawalConfig'
 import { mockFinancialRepository } from './mockFinancialRepository'
@@ -68,14 +70,20 @@ function summary() {
   return summaryFor(ownedAccounts(clientId).filter((account) => account.kind === 'live'))
 }
 
+const positionSnapshot = (account: TradingAccount) => account.id === 'live-start' ? 'clear' as const : account.id === 'live-prime' ? 'open' as const : 'unknown' as const
+
 const deposits = createMockDeposits(mockFinancialRepository, (id) => id === clientId,
   (id, signal) => prepare(id, signal, () => ownedAccounts(id)), mockVerification)
 
+const history = createMockHistory(mockFinancialRepository, (id) => id === clientId, baseAccounts, transactions)
+
 export const demoServices: PortalServices = {
   deposits,
+  transfers: createMockTransfers(mockFinancialRepository, (id) => id === clientId, baseAccounts, verificationEligibility, positionSnapshot),
+  history,
   // Position state is explicit for the two fictional live accounts. Other snapshots are unavailable.
   withdrawals: createMockWithdrawals(mockFinancialRepository, (id) => id === clientId, baseAccounts, verificationEligibility,
-    (account) => account.id === 'live-start' ? 'clear' : account.id === 'live-prime' ? 'open' : 'unknown'),
+    positionSnapshot),
   verification: mockVerification,
   dashboard: {
     summary: (userId, signal) => prepare(userId, signal, summary),
@@ -105,6 +113,10 @@ export const demoServices: PortalServices = {
         description: 'Your simulated withdrawal request was updated.',
         at: request.history.at(-1)!.at, read: false,
         href: '/client/funds/withdraw/' + request.id, linkLabel: 'View withdrawal details',
+      })), ...mockFinancialRepository.read(userId).transfers.map((t) => ({
+        id: t.id + '-' + t.status, title: 'Internal transfer · ' + t.status.replaceAll('_', ' '),
+        description: 'Your simulated transfer was updated.', at: t.history.at(-1)!.at, read: false,
+        href: '/client/funds/transfer/' + t.id, linkLabel: 'View transfer details',
       })), ...notifications].sort((a, b) => b.at.localeCompare(a.at)),
     })),
   },
@@ -129,13 +141,11 @@ export const demoServices: PortalServices = {
       })
     }),
   },
-  transactions: { recent: (userId, signal) => prepare(userId, signal, () => ({
-    items: [...transactions, ...mockFinancialRepository.read(userId).deposits.map((d): FinancialTransaction => ({
-      id: d.id, reference: d.id, accountId: d.accountId, type: 'deposit', amount: d.amounts.requested,
-      at: d.createdAt, status: d.status,
-    })), ...mockFinancialRepository.read(userId).withdrawals.map((request): FinancialTransaction => ({
-      id: request.id, reference: request.id, accountId: request.accountId, type: 'withdrawal',
-      amount: usd(-request.amounts.debit.minor), at: request.createdAt, status: request.status,
-    }))].sort((a, b) => b.at.localeCompare(a.at)),
-  })) },
+  transactions: { async recent(userId, signal) {
+    const page = await history.list(userId, { limit: 5 }, signal)
+    return { items: page.items.map((t): FinancialTransaction => ({
+      id: t.id, reference: t.legacy ? undefined : t.id, accountId: t.accountId, type: t.type,
+      amount: t.amount, at: t.createdAt, status: t.status, detailPath: t.detailPath ?? '/client/funds/transactions/' + t.id,
+    })) }
+  } },
 }

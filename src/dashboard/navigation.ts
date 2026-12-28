@@ -17,7 +17,7 @@ export const destinations = {
   demo: destination('trading-accounts/open-demo', 'Open Demo Account', CirclePlus),
   deposit: destination('funds/deposit', 'Deposit', ArrowDownToLine),
   withdraw: destination('funds/withdraw', 'Withdraw', ArrowUpFromLine),
-  transfer: destination('funds/internal-transfer', 'Internal Transfer', ArrowLeftRight),
+  transfer: destination('funds/transfer', 'Internal Transfer', ArrowLeftRight),
   transactions: destination('funds/transactions', 'Transactions', FileChartColumn),
   partner: destination('partner/dashboard', 'IB Dashboard', Handshake),
   referrals: destination('partner/referral-links', 'Referral Links', Link2),

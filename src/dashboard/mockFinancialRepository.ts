@@ -3,6 +3,8 @@ import type { BalanceMovement, DepositDraft, DepositOptions, DepositRequest, Fin
 import type { TradingAccount } from './domain'
 import { assertWithdrawalTransition, canCancelWithdrawal, withdrawalLabels } from './withdrawalConfig'
 import type { PayoutOutcome, WithdrawalDraft, WithdrawalEvent, WithdrawalRequest, WithdrawalReviewDecision, WithdrawalReviewer } from './withdrawalDomain'
+import type { InternalTransfer, TransferStatus, TransferDraft } from './transferDomain'
+import { assertTransferTransition, transferLabels } from './transferConfig'
 import { browserMockStorage, withMockLock, type MockStoragePort } from './mockStorage'
 
 export const financialStorePrefix = 'foxnance.demo-financial.v1.'
@@ -13,6 +15,7 @@ export interface FinancialRecord {
   ownerId: string
   deposits: DepositRequest[]
   withdrawals: WithdrawalRequest[]
+  transfers: InternalTransfer[]
   movements: BalanceMovement[]
 }
 const statuses: TransactionStatus[] = ['pending', 'processing', 'completed', 'failed', 'rejected', 'cancelled', 'expired']
@@ -55,7 +58,7 @@ export class MockFinancialRepository {
   private key(owner: string) { return financialStorePrefix + encodeURIComponent(owner) }
   read(owner: string): FinancialRecord {
     const key = this.key(owner)
-    const empty = (): FinancialRecord => ({ version: 1, ownerId: owner, deposits: [], withdrawals: [], movements: [] })
+    const empty = (): FinancialRecord => ({ version: 1, ownerId: owner, deposits: [], withdrawals: [], transfers: [], movements: [] })
     if (this.unavailable.has(key)) return this.memory.get(key) ?? empty()
     let raw: string | null
     try {
@@ -68,8 +71,10 @@ export class MockFinancialRepository {
     if (record.version !== 1 || record.ownerId !== owner || !Array.isArray(record.deposits) || !Array.isArray(record.movements)) throw new Error('Invalid financial record.')
     // Older records already use this key and schema. The new collection is additive.
     if (record.withdrawals === undefined) record.withdrawals = []
+    if (record.transfers === undefined) record.transfers = []
+    if (!Array.isArray(record.transfers)) throw new Error('Invalid transfer collection.')
     if (!Array.isArray(record.withdrawals)) throw new Error('Invalid withdrawal collection.')
-    const ids = new Set<string>(), keys = new Set<string>(), moved = new Set<string>()
+    const ids = new Set<string>(), keys = new Set<string>()
     for (const d of record.deposits) {
       if (d.ownerId !== owner || !uuid.test(d.idempotencyKey) || d.id !== 'dep-' + d.idempotencyKey ||
         ids.has(d.id) || keys.has(d.idempotencyKey) || typeof d.accountId !== 'string' ||
@@ -85,21 +90,49 @@ export class MockFinancialRepository {
       if (ids.has(request.id)) throw new Error('Duplicate transaction.')
       ids.add(request.id)
     }
+    for (const t of record.transfers) {
+      const q = t.quote
+      if (t.ownerId !== owner || !uuid.test(t.idempotencyKey) || t.id !== 'tr-' + t.idempotencyKey ||
+        ids.has(t.id) || !t.sourceId || !t.destinationId || t.sourceId === t.destinationId ||
+        !Number.isFinite(Date.parse(t.createdAt)) || !Array.isArray(t.history) || t.history[0]?.status !== 'pending' ||
+        t.history.at(-1)?.status !== t.status || !Object.hasOwn(transferLabels, t.status) ||
+        !q || ![q.requested, q.fee, q.debit, q.credit, q.sourceAfter, q.destinationAfter, q.availableAfter].every((m) => m && validMoney(m)) ||
+        q.requested.minor <= 0 || q.credit.minor !== q.requested.minor ||
+        BigInt(q.debit.minor) !== BigInt(q.credit.minor) + BigInt(q.fee.minor)) throw new Error('Invalid transfer record.')
+      for (const [i, event] of t.history.entries()) {
+        if (!Object.hasOwn(transferLabels, event.status) || !Number.isFinite(Date.parse(event.at))) throw new Error('Invalid transfer history.')
+        if (i) assertTransferTransition(t.history[i - 1].status, event.status)
+      }
+      ids.add(t.id)
+    }
+    const movementIds = new Set<string>()
     for (const m of record.movements) {
       const deposit = record.deposits.find((item) => item.id === m.transactionId)
       const withdrawal = record.withdrawals.find((item) => item.id === m.transactionId)
-      const transaction = deposit ?? withdrawal
-      const credit = deposit?.amounts.credited?.minor
-      const debit = withdrawal?.amounts.debit.minor
-      const expected = credit ?? (debit === undefined ? undefined : -debit)
-      if (!transaction || transaction.status !== 'completed' || moved.has(transaction.id) ||
-        m.id !== (deposit ? 'credit-' : 'debit-') + transaction.id || m.accountId !== transaction.accountId ||
-        expected === undefined || m.amount?.minor !== expected || m.amount.currency !== 'USD' ||
-        !Number.isFinite(Date.parse(m.at))) throw new Error('Invalid balance movement.')
-      moved.add(transaction.id)
+      const transfer = record.transfers.find((item) => item.id === m.transactionId)
+      let expectedId: string, accountId: string, expected: number
+      if (deposit?.status === 'completed' && deposit.amounts.credited) {
+        expectedId = 'credit-' + deposit.id; accountId = deposit.accountId; expected = deposit.amounts.credited.minor
+      } else if (withdrawal?.status === 'completed') {
+        expectedId = 'debit-' + withdrawal.id; accountId = withdrawal.accountId; expected = -withdrawal.amounts.debit.minor
+      } else if (transfer?.status === 'completed' && m.id === 'fee-' + transfer.id && transfer.quote.fee.minor > 0) {
+        expectedId = m.id; accountId = 'simulation-transfer-fees'; expected = transfer.quote.fee.minor
+      } else if (transfer?.status === 'completed' && m.id === 'debit-' + transfer.id) {
+        expectedId = m.id; accountId = transfer.sourceId; expected = -transfer.quote.debit.minor
+      } else if (transfer?.status === 'completed') {
+        expectedId = 'credit-' + transfer.id; accountId = transfer.destinationId; expected = transfer.quote.credit.minor
+      } else throw new Error('Invalid balance movement.')
+      if (m.id !== expectedId || movementIds.has(m.id) || m.accountId !== accountId ||
+        m.amount?.minor !== expected || m.amount.currency !== 'USD' || !Number.isFinite(Date.parse(m.at))) throw new Error('Invalid balance movement.')
+      movementIds.add(m.id)
     }
-    if ([...record.deposits, ...record.withdrawals].some((item) => item.status === 'completed' && !moved.has(item.id)))
-      throw new Error('Missing balance movement.')
+    for (const item of record.deposits.filter((d) => d.status === 'completed'))
+      if (!movementIds.has('credit-' + item.id)) throw new Error('Missing balance movement.')
+    for (const item of record.withdrawals.filter((d) => d.status === 'completed'))
+      if (!movementIds.has('debit-' + item.id)) throw new Error('Missing balance movement.')
+    for (const item of record.transfers.filter((d) => d.status === 'completed'))
+      if (!movementIds.has('debit-' + item.id) || !movementIds.has('credit-' + item.id) ||
+        (item.quote.fee.minor > 0 && !movementIds.has('fee-' + item.id))) throw new Error('Incomplete transfer movements.')
     this.memory.set(key, record)
     return record
   }
@@ -169,6 +202,43 @@ export class MockFinancialRepository {
       const request = create(record, new Date().toISOString())
       validateWithdrawalRecord(request, owner)
       return { record: { ...record, withdrawals: [...record.withdrawals, request] }, result: request }
+    })
+  }
+  private transferMovements(request: InternalTransfer, at: string): BalanceMovement[] {
+    return [
+      { id: 'debit-' + request.id, transactionId: request.id, accountId: request.sourceId, amount: { ...request.quote.debit, minor: -request.quote.debit.minor }, at },
+      { id: 'credit-' + request.id, transactionId: request.id, accountId: request.destinationId, amount: request.quote.credit, at },
+      ...(request.quote.fee.minor > 0 ? [{ id: 'fee-' + request.id, transactionId: request.id, accountId: 'simulation-transfer-fees', amount: request.quote.fee, at }] : []),
+    ]
+  }
+  submitTransfer(owner: string, draft: TransferDraft, key: string, create: (record: FinancialRecord, at: string) => InternalTransfer) {
+    if (!uuid.test(key)) throw new Error('Invalid transfer reference.')
+    return this.update(owner, (record) => {
+      const existing = record.transfers.find((item) => item.idempotencyKey === key)
+      if (existing) {
+        if (existing.sourceId !== draft.sourceId || existing.destinationId !== draft.destinationId ||
+          existing.quote.requested.minor !== parseAmount(draft.amount)) throw new Error('Reference already used.')
+        return { record, result: existing }
+      }
+      const at = new Date().toISOString()
+      const request = create(record, at)
+      const movements = request.status === 'completed' ? [...record.movements, ...this.transferMovements(request, at)] : record.movements
+      return { record: { ...record, transfers: [...record.transfers, request], movements }, result: request }
+    })
+  }
+  transitionTransfer(owner: string, id: string, status: TransferStatus, authorize: { id: string; permissions: readonly string[] },
+    revalidate: (record: FinancialRecord, request: InternalTransfer) => InternalTransfer['quote']) {
+    if (!authorize.id || authorize.id === owner || !authorize.permissions.includes('finance:simulate-transfer')) throw new Error('Authorized processor required.')
+    return this.update(owner, (record) => {
+      const current = record.transfers.find((t) => t.id === id)
+      if (!current) throw new Error('Transfer unavailable.')
+      if (current.status === status) return { record, result: current }
+      assertTransferTransition(current.status, status)
+      const quote = status === 'completed' ? revalidate(record, current) : current.quote
+      const at = new Date().toISOString()
+      const next = { ...current, quote, status, history: [...current.history, { status, at }] }
+      return { record: { ...record, transfers: record.transfers.map((t) => t.id === id ? next : t),
+        movements: status === 'completed' ? [...record.movements, ...this.transferMovements(next, at)] : record.movements }, result: next }
     })
   }
   private updateWithdrawal(owner: string, id: string, nextEvent: (request: WithdrawalRequest) => WithdrawalEvent) {

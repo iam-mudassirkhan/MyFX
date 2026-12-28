@@ -78,7 +78,8 @@ function AccountActions({ account }: { account: TradingAccount }) {
     <SiteLink href={destinations.accounts.path + '/' + encodeURIComponent(account.id)}>View account details <ArrowRight size={14} aria-hidden="true" /></SiteLink>
     {account.kind === 'live' && account.status === 'active' &&
       <><SiteLink href={destinations.deposit.path + '?accountId=' + encodeURIComponent(account.id)}>Deposit funds <ArrowRight size={14} aria-hidden="true" /></SiteLink>
-      <SiteLink href={destinations.withdraw.path + '?accountId=' + encodeURIComponent(account.id)}>Withdraw funds <ArrowRight size={14} aria-hidden="true" /></SiteLink></>}
+      <SiteLink href={destinations.withdraw.path + '?accountId=' + encodeURIComponent(account.id)}>Withdraw funds <ArrowRight size={14} aria-hidden="true" /></SiteLink>
+      <SiteLink href={destinations.transfer.path + '?accountId=' + encodeURIComponent(account.id)}>Internal transfer <ArrowRight size={14} aria-hidden="true" /></SiteLink></>}
   </PortalMenu>
 }
 
@@ -137,9 +138,9 @@ function TransactionsPanel({ service, userId }: { service: PortalServices['trans
           ? withdrawalLabels[transaction.status as keyof typeof withdrawalLabels] : transaction.status
         return <li key={transaction.id}>
           <span className={'portal-transaction-icon ' + tone}><Icon size={20} aria-hidden="true" /></span>
-          <div>{transaction.reference ? <SiteLink href={detail + '/' + transaction.reference}>{label}</SiteLink> : <strong>{label}</strong>}
+          <div>{transaction.reference ? <SiteLink href={transaction.detailPath ?? detail + '/' + transaction.reference}>{label}</SiteLink> : <strong>{label}</strong>}
             <time dateTime={transaction.at}>{transactionDate(transaction.at)}{transaction.reference && ' · ' + status}</time></div>
-          <strong className={tone}>{money(transaction.amount, true)}</strong>
+          <strong className={tone}>{money(transaction.amount, transaction.type !== 'transfer')}</strong>
         </li>
       })}</ul> : <p className="portal-data-state">No recent transactions.</p>}
   </GlassPanel>

@@ -199,6 +199,20 @@ function AccountDeposits({ services, userId, accountId }: { services: PortalServ
   </GlassPanel>
 }
 
+function AccountTransfers({ services, userId, accountId }: { services: PortalServices; userId: string; accountId: string }) {
+  const load = useCallback((signal: AbortSignal) => services.history.list(userId, { accountId, type: 'transfer', limit: 10 }, signal), [services, userId, accountId])
+  const { state, retry } = usePortalResource(load)
+  if (state.status === 'success' && !state.data.items.length) return null
+  return <GlassPanel className="portal-panel accounts-information" interactive={false}>
+    <h2>Internal transfers</h2>
+    {state.status !== 'success' ? <ResourceStatus status={state.status} retry={retry} /> : <dl className="accounts-fields">
+      {state.data.items.filter(t => !t.legacy).map(t => <div key={t.id}><dt><SiteLink href={destinations.transactions.path + '/' + t.id}>{t.id}</SiteLink></dt>
+        <dd>{money({ ...t.amount, minor: t.destinationId === accountId ? t.amount.minor : -t.amount.minor }, true)} · {t.status.replaceAll('_', ' ')}</dd></div>)}
+    </dl>}
+    <SiteLink className="accounts-back" href={destinations.transactions.path + '?accountId=' + encodeURIComponent(accountId)}>View account transactions</SiteLink>
+  </GlassPanel>
+}
+
 function AccountWithdrawals({ services, userId, accountId }: { services: PortalServices; userId: string; accountId: string }) {
   const load = useCallback(async (signal: AbortSignal) => {
     const [accounts, requests] = await Promise.all([
@@ -241,12 +255,14 @@ export function AccountDetailsPage({ session, services, accountId }: { session: 
         {state.data.kind === 'live' && <>
           <AccountWithdrawals services={services} userId={userId} accountId={accountId} />
           <AccountDeposits services={services} userId={userId} accountId={accountId} />
+          <AccountTransfers services={services} userId={userId} accountId={accountId} />
         </>}
         {state.data.kind === 'live' && state.data.status === 'pending' && <VerificationIndicator service={services.verification} userId={userId} />}
         <div className="accounts-detail-grid">
           <PerformancePanel service={services.dashboard} accounts={services.accounts} accountId={accountId} userId={userId} />
           <AccountActions account={state.data} />
         </div>
+        <SiteLink className="accounts-secondary" href={destinations.transactions.path + '?accountId=' + encodeURIComponent(accountId)}>View transaction history</SiteLink>
         <p className="portal-footnote">Financial and performance data are simulated. Account actions are planned and do not move funds.</p>
       </>}
   </div>

@@ -1,0 +1,9 @@
+.transfer-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: var(--portal-gap); align-items: start; }
+.transfer-form, .transfer-selectors { display: grid; min-width: 0; gap: 14px; }
+.portal .transfer-form.portal-panel, .portal .transfer-account-card { padding: clamp(14px, 1.7vw, 24px); }
+.transfer-account-card { min-width: 0; display: grid; gap: 10px; }
+.transfer-direction { display: flex; align-items: center; justify-content: center; color: var(--portal-accent-text); }
+.transfer-form h2 { display: flex; align-items: center; gap: 8px; }
+.transfer-page :is(select,input) { min-width: 0; }
+@media (max-width: 1220px) { .transfer-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .transfer-page :is(button,a.portal-primary,a.accounts-secondary) { min-height: 44px; } }
