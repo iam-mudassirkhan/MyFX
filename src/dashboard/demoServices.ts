@@ -3,6 +3,8 @@ import { mockAccountCreation } from './mockAccountCreation'
 import { mockAccountRepository } from './mockAccountRepository'
 import { mockVerification, mockVerificationRepository } from './mockVerification'
 import { statusLabels } from './kycConfig'
+import { createMockDeposits } from './mockDeposits'
+import { mockFinancialRepository } from './mockFinancialRepository'
 import type { AccountSummary, FinancialTransaction, Money, PerformanceRange, PortalNotification, PortalServices, TradingAccount } from './domain'
 
 const usd = (minor: number): Money => ({ minor, currency: 'USD' })
@@ -44,7 +46,8 @@ const owners: Readonly<Record<string, string>> = {
   [foreignAccount.id]: 'other-demo-client',
 }
 function ownedAccounts(userId: string) {
-  return [...records.filter((account) => owners[account.id] === userId), ...mockAccountRepository.accounts(userId)]
+  return mockFinancialRepository.applyBalances(userId,
+    [...records.filter((account) => owners[account.id] === userId), ...mockAccountRepository.accounts(userId)])
 }
 function summaryFor(live: readonly TradingAccount[]): AccountSummary {
   const balance = live.reduce((total, account) => total + account.balance.minor, 0)
@@ -61,7 +64,11 @@ function summary() {
   return summaryFor(ownedAccounts(clientId).filter((account) => account.kind === 'live'))
 }
 
+const deposits = createMockDeposits(mockFinancialRepository, (id) => id === clientId,
+  (id, signal) => prepare(id, signal, () => ownedAccounts(id)), mockVerification)
+
 export const demoServices: PortalServices = {
+  deposits,
   verification: mockVerification,
   dashboard: {
     summary: (userId, signal) => prepare(userId, signal, summary),
@@ -81,7 +88,11 @@ export const demoServices: PortalServices = {
         const latest = request.history.at(-1)!
         return { id: request.id + '-' + latest.status, title: 'Verification · ' + statusLabels[latest.status],
           description: 'Your simulated verification request was updated.', at: latest.at, read: false }
-      }), ...notifications],
+      }), ...mockFinancialRepository.read(userId).deposits.slice().reverse().map((d) => ({
+        id: d.id + '-' + d.status, title: 'Deposit · ' + d.status,
+        description: 'Your simulated deposit request was updated.', at: d.history.at(-1)!.at, read: false,
+        href: '/client/funds/deposit/' + d.id,
+      })), ...notifications],
     })),
   },
   accounts: {
@@ -105,5 +116,10 @@ export const demoServices: PortalServices = {
       })
     }),
   },
-  transactions: { recent: (userId, signal) => prepare(userId, signal, () => ({ items: transactions })) },
+  transactions: { recent: (userId, signal) => prepare(userId, signal, () => ({
+    items: [...transactions, ...mockFinancialRepository.read(userId).deposits.map((d): FinancialTransaction => ({
+      id: d.id, reference: d.id, accountId: d.accountId, type: 'deposit', amount: d.amounts.requested,
+      at: d.createdAt, status: d.status,
+    }))].sort((a, b) => b.at.localeCompare(a.at)),
+  })) },
 }

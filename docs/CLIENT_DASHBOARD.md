@@ -28,7 +28,7 @@ All demo accounts use the fictional password **123456**. The UI keeps a versione
 - PortalShell.tsx and navigation.ts supply the role-aware shell, responsive native drawer, navigation and header controls. ClientOverview.tsx and PerformancePanel.tsx render the dashboard, reusing GlassPanel, SiteLink, Modal and the Foxnance design tokens. Icons are bundled Lucide vectors and the banner illustration is inline SVG.
 - domain.ts defines service contracts and models. usePortalResource.ts owns cancellable reads, pending and error states, and retries. demoServices.ts supplies the current fictional data. Small paged responses reserve a cursor for future modules. Monetary amounts use integer USD minor units. Financial totals include only the sample live accounts. Timestamps are ISO UTC.
 - My Accounts and View All Accounts open /client/trading-accounts. Account references and action menus link to /client/trading-accounts/:accountId. Platform information uses the nested /platform route. The previous /client/accounts route remains available. Live and demo summaries are separate, with local search, status filtering and sorting over the returned account list.
-- Open Live and Demo Account use the account creation workflow below. KYC Verification uses the shared verification service. Funds, IB, reports, promotions, notifications, support and settings routes open development-status screens. Funds links carry an accountId query parameter for planned integration. The header has an overview-level notification preview with a tab-local read action. The language menu exposes English, the supported language. Admin, Super Admin and Sales land on development-status screens.
+- Open Live and Demo Account use the account creation workflow below. KYC Verification and Deposit Funds use shared service contracts. Other funds, IB, reports, promotions, notifications, support and settings routes open development-status screens. Funds links carry an accountId query parameter. The header has an overview-level notification preview with a tab-local read action. The language menu exposes English, the supported language. Admin, Super Admin and Sales land on development-status screens.
 - Account detail, category summary and illustrative performance reads extend the shared TradingAccountService. The mock service checks ownership on every account read and returns null for unknown or foreign account IDs. Only active live accounts show money actions. Account number copying uses the browser clipboard and reports failure accessibly.
 
 ## Phase 4.1.3 account creation
@@ -65,6 +65,28 @@ Run the focused checks with the existing local demo preview.
 
 Browser screenshots remain in the ignored .tools/qa/kyc directory. Standard production builds disable demo authentication.
 
+## Phase 4.1.5 deposits
+
+The Funds menu, dashboard quick action, account menus and account details open /client/funds/deposit. An account identifier is a preselection hint and is checked against the current client's accounts. The flow selects an eligible account and simulated payment category, validates a USD amount, reviews the separate financial values and submits a pending request. The detail page provides a reference, timestamp, status, copy action and navigation. Browser Back and Forward move between the form and review.
+
+The provisional policy in mockDeposits.ts requires an active live account and approved KYC. Pending provisioning, restricted, unverified and demo accounts cannot receive deposits. The normal demo starts with KYC required. The focused tests use an isolated synthetic approved-KYC fixture; there is no client approval control. Bank transfer, card, e-wallet and digital asset are demonstration categories only. Limits and quick amounts in depositConfig.ts are provisional. Fees, total payable and expected credit are unconfigured in the default scenario. No exchange rates, provider credentials or processing times are assumed.
+
+financialDomain.ts defines the typed deposit service, request, payment method, review, attempt, status history and balance movement models. The mock service validates ownership, eligibility, currency and amount before submitting. Decimal inputs are parsed into integer USD minor units with overflow checks. The isolated fee test configures explicit synthetic fees to verify the requested amount, payable amount and credited amount independently.
+
+Requests start pending. The shared lifecycle permits processing or terminal outcomes and rejects changes to terminal states. Only the separate simulated reviewer boundary can complete a request, and only when the credit amount is known. No reviewer controls are exposed in the client UI. A completed request and its single balance movement are written together. Account reads derive balance and equity from movements, preserving used margin and floating P&L. Pending and unsuccessful requests do not change balances. Dashboard transactions, account details, summaries and notifications read the shared records.
+
+Synthetic financial records use the separate versioned foxnance.demo-financial.v1. key per mock client. Existing account and KYC keys are preserved without migration or reset. A per-request idempotency key survives review refreshes in sessionStorage, and repeated submissions and completion events reuse the original record. Web Locks serialize writes where available. Storage failures fall back to page memory, and browsers without Web Locks cannot guarantee cross-tab serialization. Browser storage and client-side roles are editable and provide no production security or financial guarantees. Independent submissions in different tabs can create separate requests.
+
+Future withdrawal, transfer and transaction-history modules can reuse the status and movement concepts. Production requires server-owned accounts and eligibility, authenticated review permissions, durable idempotency, an authoritative ledger and reconciliation. A payment integration needs server-created checkout sessions, signed and replay-protected webhooks, provider references, confirmed fees and currencies, failure and timeout handling, audited review and MT5 synchronization. No provider SDK, real payment credentials or live funding is connected. The FoxMatic/MaziMatic legal entity mismatch remains pending client confirmation.
+
+Run the local demo preview with:
+
+    $env:VITE_DASHBOARD_DEMO = 'true'
+    node node_modules/vite/bin/vite.js build --outDir .tools/deposit-preview
+    node node_modules/vite/bin/vite.js preview --outDir .tools/deposit-preview --host 127.0.0.1 --port 4186 --bypass-lock
+
+Focused checks use node tests/deposit-service.mjs and node tests/deposit-workflow.mjs http://127.0.0.1:4186 chrome msedge firefox webkit. Browser captures are ignored under .tools/qa/deposits. Standard production builds disable demo authentication.
+
 ## Moving to a real backend
 
 1. Provide server-side sign-in, session renewal and logout. Replace demo session restore with a server session endpoint, then resolve profile, roles and granted permissions from the server. Enforce every authorization decision on server endpoints.
@@ -93,7 +115,7 @@ The development run also checks service isolation and a failed detail request wi
 - 4.1.2 — My Trading Accounts and Account Details — Completed for local review.
 - 4.1.3 — Open Live and Demo Trading Accounts — Completed for local review.
 - 4.1.4 — KYC Verification — Completed for local review.
-- 4.1.5 — Deposit Funds — Pending.
+- 4.1.5 — Deposit Funds — Completed for local review.
 - 4.1.6 — Withdraw Funds — Pending.
 - 4.1.7 — Internal Transfer and Transaction History — Pending.
 - 4.1.8 — IB / Partner Dashboard — Pending.

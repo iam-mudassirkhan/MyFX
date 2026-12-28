@@ -1,0 +1,45 @@
+.deposit-page { display: grid; gap: var(--portal-gap); min-width: 0; padding: 8px; margin: -8px; overflow: clip; }
+.deposit-header, .deposit-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.deposit-header h1 { font-size: clamp(28px, 3vw, 42px); font-weight: 700; letter-spacing: -.04em; }
+.deposit-header p, .deposit-muted, .deposit-config p { color: var(--brand-text-secondary); line-height: 1.5; }
+.deposit-eyebrow, .deposit-demo, .deposit-heading { color: var(--brand-red-light) !important; display: flex; align-items: center; gap: 7px; }
+.deposit-eyebrow { font-size: 12px; font-weight: 650; }
+.deposit-demo { border: 1px solid #ed1f3755; border-radius: 7px; padding: 6px 10px; }
+.deposit-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: var(--portal-gap); align-items: start; }
+.deposit-form, .deposit-config, .deposit-summary { min-width: 0; }
+.portal .deposit-config, .portal .deposit-summary { padding: clamp(16px, 1.8vw, 28px); }
+.deposit-config h2, .deposit-summary h2 { font-size: clamp(20px, 1.7vw, 26px); font-weight: 680; letter-spacing: -.025em; }
+.deposit-config, .deposit-summary { display: grid; gap: 14px; }
+.deposit-heading { justify-content: flex-start; }
+.deposit-heading h2 { color: white; }
+.deposit-field { display: grid; gap: 7px; color: var(--brand-text-secondary); font-weight: 550; }
+.deposit-field :is(input, select) { width: 100%; min-height: 44px; border: 1px solid var(--portal-border); border-radius: 8px; color: white; background: #101012; padding: 8px 12px; font: inherit; }
+.deposit-methods { min-width: 0; border: 0; padding: 0; margin: 0; }
+.deposit-methods legend { margin-bottom: 8px; color: var(--brand-text-secondary); font-weight: 550; }
+.deposit-method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.portal .deposit-method { min-width: 0; border-radius: 12px; }
+.deposit-method label { display: grid; gap: 5px; cursor: pointer; padding: 13px; height: 100%; position: relative; }
+.deposit-method svg { color: var(--brand-red-light); }
+.deposit-method span { font-size: 12px; color: var(--brand-text-secondary); }
+.deposit-method input { position: absolute; top: 12px; right: 12px; accent-color: var(--brand-red); width: 17px; height: 17px; }
+.portal .deposit-selected { --glass-rim: linear-gradient(140deg, #ed1f37, #ed1f3760); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .portal .deposit-method[data-tilting] { transform: perspective(900px) translateY(-3px) rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg)); }
+}
+.deposit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.deposit-warning, .deposit-unavailable { padding: 10px; border: 1px solid #ed1f3745; border-radius: 8px; color: var(--brand-text-secondary); }
+.deposit-warning { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.deposit-warning svg, .deposit-warning a { color: var(--brand-red-light); }
+.deposit-unavailable summary { cursor: pointer; }
+.deposit-unavailable ul { padding-left: 20px; }
+.deposit-muted { font-size: 13px; }
+.deposit-ack { display: flex; align-items: center; gap: 9px; }
+.deposit-ack input { width: 19px; height: 19px; accent-color: var(--brand-red); flex: none; }
+.deposit-config .portal-primary { width: fit-content; min-height: 42px; }
+.deposit-page dd { overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .deposit-layout { grid-template-columns: minmax(0, 1fr); }
+  .deposit-layout--review .deposit-summary { grid-row: 1; }
+}
+@media (max-width: 420px) { .deposit-method-grid { grid-template-columns: minmax(0, 1fr); } .deposit-actions > * { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .deposit-method { transform: none !important; } }

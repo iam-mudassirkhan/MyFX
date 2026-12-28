@@ -76,6 +76,8 @@ function QuickActions() {
 function AccountActions({ account }: { account: TradingAccount }) {
   return <PortalMenu label={'Actions for ' + account.reference} className="portal-account-menu" trigger={<Ellipsis size={20} aria-hidden="true" />}>
     <SiteLink href={destinations.accounts.path + '/' + encodeURIComponent(account.id)}>View account details <ArrowRight size={14} aria-hidden="true" /></SiteLink>
+    {account.kind === 'live' && account.status === 'active' &&
+      <SiteLink href={destinations.deposit.path + '?accountId=' + encodeURIComponent(account.id)}>Deposit funds <ArrowRight size={14} aria-hidden="true" /></SiteLink>}
   </PortalMenu>
 }
 
@@ -128,10 +130,11 @@ function TransactionsPanel({ service, userId }: { service: PortalServices['trans
     {state.status !== 'success' ? <ResourceStatus status={state.status} retry={retry} />
       : state.data.items.length ? <ul>{state.data.items.map((transaction) => {
         const { icon: Icon, label } = transactionTypes[transaction.type]
-        const tone = transaction.amount.minor < 0 ? 'portal-negative' : 'portal-positive'
+        const tone = transaction.status !== 'completed' ? 'portal-muted' : transaction.amount.minor < 0 ? 'portal-negative' : 'portal-positive'
         return <li key={transaction.id}>
           <span className={'portal-transaction-icon ' + tone}><Icon size={20} aria-hidden="true" /></span>
-          <div><strong>{label}</strong><time dateTime={transaction.at}>{transactionDate(transaction.at)}</time></div>
+          <div>{transaction.reference ? <SiteLink href={destinations.deposit.path + '/' + transaction.reference}>{label}</SiteLink> : <strong>{label}</strong>}
+            <time dateTime={transaction.at}>{transactionDate(transaction.at)}{transaction.reference && ' · ' + transaction.status}</time></div>
           <strong className={tone}>{money(transaction.amount, true)}</strong>
         </li>
       })}</ul> : <p className="portal-data-state">No recent transactions.</p>}

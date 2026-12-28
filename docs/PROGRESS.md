@@ -397,3 +397,17 @@ The headline now rotates automatically every five seconds without a play or paus
 - Dashboard, trading accounts and account creation flows passed Chrome, Edge, Firefox and Windows WebKit. KYC workflow checks passed those browsers on the local demo preview. Chrome checked 320–2560 px, touch, reduced motion and automated accessibility. Local screenshots are in .tools/qa/kyc.
 - The lazy KYC chunk measured approximately 4.65 kB gzip JavaScript and 1.46 kB gzip CSS. Physical devices, native Safari, hosted behavior and real backend authorization remain unverified.
 - Phase 4.1.4 is complete for local review. Phase 4.1.5 Deposit Funds remains pending approval. No push or deployment was performed.
+
+## Phase 4.1.5 | Deposit Funds
+
+- Added the responsive deposit configuration, review, confirmation and status page inside the existing client shell. The design follows the deposit panel in the approved dashboard reference, with shared glass surfaces and red accents.
+- Connected the Funds menu, quick action and account actions. Account preselection is checked against the current mock client and KYC eligibility. Pending and demo accounts cannot be funded.
+- Added typed financial contracts, a versioned per-client mock repository, integer amount validation, status history and idempotent balance movements. Dashboard, account views, recent transactions and notifications share the same records.
+- The default payment categories and limits are provisional. Fees and credited amounts remain unconfigured. Isolated tests provide synthetic approved eligibility and explicit fees to verify completed and unsuccessful outcomes. No real payment or MT5 connection is active.
+- Service tests verify duplicate protection, ownership, balance preservation and single credit. A synchronization test checks account, dashboard, transaction and notification results. The development failure fixture verifies retry with the same request key.
+- TypeScript, ESLint, the standard build and validation of 81 production media files passed. Local browser checks cover responsive layouts, keyboard, touch, reduced motion, accessibility and the deposit workflow. Browser captures are in .tools/qa/deposits.
+- Sequential local preview runs passed the dashboard, account list and details, account creation, KYC and deposit workflows in Chrome, Edge, Firefox and Windows WebKit. The deposit page chunk measured approximately 4.49 kB gzip JavaScript and 1.13 kB gzip CSS. One localhost dashboard reload reported a 10 ms response and 184 ms first paint.
+- Homepage and TradingView ticker regressions passed, along with signup integration and a standard-build smoke check of 30 public routes and disabled demo authentication. Signup passed in Chrome, Edge and Firefox. Windows WebKit passed the isolated signup check with axe run directly on the page after the Playwright accessibility helper closed the browser on two attempts.
+- Browser persistence and frontend permissions are demonstration mechanisms. Production requires server-side authorization, payment confirmation, an authoritative ledger and reconciliation. Physical devices, native Safari and hosted behavior remain unverified. The FoxMatic/MaziMatic legal entity mismatch remains pending client confirmation.
+
+Phase 4.1.5 is ready for local review. Phase 4.1.6 Withdraw Funds awaits approval. No push or deployment was performed.

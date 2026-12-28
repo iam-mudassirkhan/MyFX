@@ -12,6 +12,7 @@ import { destinations } from './navigation'
 import { money, transactionDate } from './format'
 import type { PortalServices, PortalSession, TradingAccount } from './domain'
 import { VerificationIndicator } from './VerificationIndicator'
+import { transactionLabels } from './depositConfig'
 import './trading-accounts.css'
 
 const accountPath = (id: string) => destinations.accounts.path + '/' + encodeURIComponent(id)
@@ -180,6 +181,19 @@ function AccountInformation({ account }: { account: TradingAccount }) {
   </>
 }
 
+function AccountDeposits({ services, userId, accountId }: { services: PortalServices; userId: string; accountId: string }) {
+  const load = useCallback((signal: AbortSignal) => services.deposits.forAccount(userId, accountId, signal), [services, userId, accountId])
+  const { state, retry } = usePortalResource(load)
+  if (state.status === 'success' && !state.data.length) return null
+  return <GlassPanel className="portal-panel accounts-information" interactive={false}>
+    <h2>Deposit requests</h2>
+    {state.status !== 'success' ? <ResourceStatus status={state.status} retry={retry} /> : <dl className="accounts-fields">
+      {state.data.map((d) => <div key={d.id}><dt><SiteLink href={destinations.deposit.path + '/' + d.id}>{d.id}</SiteLink></dt>
+        <dd>{money(d.amounts.requested)} · {transactionLabels[d.status]}</dd></div>)}
+    </dl>}
+  </GlassPanel>
+}
+
 export function AccountDetailsPage({ session, services, accountId }: { session: PortalSession; services: PortalServices; accountId: string }) {
   const userId = session.user.id
   const load = useCallback((signal: AbortSignal) => services.accounts.detail(userId, accountId, signal), [services, userId, accountId])
@@ -192,6 +206,7 @@ export function AccountDetailsPage({ session, services, accountId }: { session: 
         <SiteLink className="accounts-back" href={destinations.accounts.path}><ArrowLeft size={16} aria-hidden="true" />Back to My Trading Accounts</SiteLink>
       </GlassPanel> : <>
         <div className="accounts-detail-grid"><AccountInformation account={state.data} /></div>
+        {state.data.kind === 'live' && <AccountDeposits services={services} userId={userId} accountId={accountId} />}
         {state.data.kind === 'live' && state.data.status === 'pending' && <VerificationIndicator service={services.verification} userId={userId} />}
         <div className="accounts-detail-grid">
           <PerformancePanel service={services.dashboard} accounts={services.accounts} accountId={accountId} userId={userId} />
