@@ -1,4 +1,5 @@
 import type { Role } from './routes'
+import type { AccountCreationService } from './creationDomain'
 
 export type Permission = 'client:overview' | 'client:accounts'
 export type Money = Readonly<{ minor: number; currency: 'USD' }>
@@ -97,6 +98,7 @@ export interface DashboardService {
   notifications(userId: string, signal: AbortSignal): Promise<Page<PortalNotification>>
 }
 export interface TradingAccountService {
+  creation: AccountCreationService
   list(userId: string, signal: AbortSignal): Promise<Page<TradingAccount>>
   detail(userId: string, accountId: string, signal: AbortSignal): Promise<TradingAccount | null>
   summary(userId: string, kind: TradingAccount['kind'], signal: AbortSignal): Promise<AccountSummary>

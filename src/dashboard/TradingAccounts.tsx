@@ -55,7 +55,7 @@ export function TradingAccountsPage({ session, services }: { session: PortalSess
   const userId = session.user.id
   const load = useCallback((signal: AbortSignal) => services.accounts.list(userId, signal), [services, userId])
   const { state, retry } = usePortalResource(load)
-  const [kind, setKind] = useState<Kind>('live')
+  const [kind, setKind] = useState<Kind>(() => new URLSearchParams(location.search).get('kind') === 'demo' ? 'demo' : 'live')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
   const [sort, setSort] = useState<Sort>('Account number')

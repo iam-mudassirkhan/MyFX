@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ArrowLeft, ShieldAlert, Wrench } from 'lucide-react'
 import { SiteLink } from '../components/ui/SiteLink'
 import { GlassPanel } from '../components/ui/GlassPanel'
@@ -12,7 +12,10 @@ import { destinations } from './navigation'
 import { hasPermission } from './permissions'
 import { portalRole, roleLabels, roleLanding, signInPath } from './routes'
 import type { PortalSession } from './domain'
+import { useAccountRevision } from './useAccountRevision'
 import './portal.css'
+
+const AccountCreationPage = lazy(() => import('./AccountCreationPage'))
 
 function StatusPanel({ title, message, href, action, denied = false }: {
   title: string; message: string; href: string; action: string; denied?: boolean
@@ -28,6 +31,7 @@ function StatusPanel({ title, message, href, action, denied = false }: {
 
 export default function Portal({ path }: { path: string }) {
   const [session, setSession] = useState<PortalSession | null>()
+  const accountRevision = useAccountRevision()
   useEffect(() => {
     let active = true
     void demoAuthentication.restore().then((current) => {
@@ -45,23 +49,26 @@ export default function Portal({ path }: { path: string }) {
   const accountRoot = '/client/trading-accounts'
   const accountMatch = path.match(/^\/client\/trading-accounts\/([^/]+)(\/platform)?$/)
   const accountsAllowed = session.role === 'CLIENT' && hasPermission(session, 'client:accounts')
+  const creationKind = path === destinations.live.path || path === '/client/accounts/open-live' ? 'live'
+    : path === destinations.demo.path || path === '/client/accounts/open-demo' ? 'demo' : null
   const home = roleLanding[session.role]
   const clientOverview = session.role === 'CLIENT' && (path === home || path === '/client') && hasPermission(session, 'client:overview')
   const module = Object.values(destinations).find((item) => item.path === path)
   const title = session.role === 'CLIENT' ? module?.label ?? 'Client module' : roleLabels[session.role] + ' Dashboard'
   return (
-    <PortalShell path={path} session={session} service={demoServices.dashboard} signOut={() => {
+    <PortalShell path={creationKind ? destinations[creationKind].path : path} session={session} service={demoServices.dashboard} signOut={() => {
       void demoAuthentication.signOut().then(() => setSession(null))
     }}>
       {!allowed
         ? <StatusPanel denied title="Access denied" message="This area belongs to a different portal role." href={home} action="Back to your dashboard" />
-        : clientOverview ? <ClientOverview session={session} services={demoServices} />
-          : (path === accountRoot || path === '/client/accounts' || accountMatch) && !accountsAllowed
+        : clientOverview ? <ClientOverview key={accountRevision} session={session} services={demoServices} />
+          : (path === accountRoot || path === '/client/accounts' || accountMatch || creationKind) && !accountsAllowed
             ? <StatusPanel denied title="Access denied" message="Your profile does not have access to trading accounts." href={home} action="Back to your dashboard" />
-          : (path === accountRoot || path === '/client/accounts') ? <TradingAccountsPage session={session} services={demoServices} />
+          : creationKind ? <Suspense fallback={<p role="status">Opening account setup…</p>}><AccountCreationPage key={creationKind} kind={creationKind} session={session} services={demoServices} /></Suspense>
+          : (path === accountRoot || path === '/client/accounts') ? <TradingAccountsPage key={accountRevision} session={session} services={demoServices} />
           : accountMatch ? (accountMatch[2]
             ? <PlatformInformation session={session} services={demoServices} accountId={accountMatch[1]} />
-            : <AccountDetailsPage key={accountMatch[1]} session={session} services={demoServices} accountId={accountMatch[1]} />)
+            : <AccountDetailsPage key={accountMatch[1] + ':' + accountRevision} session={session} services={demoServices} accountId={accountMatch[1]} />)
           : <StatusPanel title={title} message="This module is planned for a later phase. Actions and data for this module are currently unavailable."
             href={path === home || session.role !== 'CLIENT' ? '/' : home}
             action={path === home || session.role !== 'CLIENT' ? 'Public website' : 'Back to dashboard'} />}

@@ -1,4 +1,6 @@
 import { accounts as accountTypes } from '../data/tradingAccounts'
+import { mockAccountCreation } from './mockAccountCreation'
+import { mockAccountRepository } from './mockAccountRepository'
 import type { AccountSummary, FinancialTransaction, Money, PerformanceRange, PortalNotification, PortalServices, TradingAccount } from './domain'
 
 const usd = (minor: number): Money => ({ minor, currency: 'USD' })
@@ -40,7 +42,7 @@ const owners: Readonly<Record<string, string>> = {
   [foreignAccount.id]: 'other-demo-client',
 }
 function ownedAccounts(userId: string) {
-  return records.filter((account) => owners[account.id] === userId)
+  return [...records.filter((account) => owners[account.id] === userId), ...mockAccountRepository.accounts(userId)]
 }
 function summaryFor(live: readonly TradingAccount[]): AccountSummary {
   const balance = live.reduce((total, account) => total + account.balance.minor, 0)
@@ -74,12 +76,14 @@ export const demoServices: PortalServices = {
     notifications: (userId, signal) => prepare(userId, signal, () => ({ items: notifications })),
   },
   accounts: {
+    creation: mockAccountCreation,
     list: (userId, signal) => prepare(userId, signal, () => ({ items: ownedAccounts(userId) })),
     detail: (userId, id, signal) => prepare(userId, signal, () => ownedAccounts(userId).find((account) => account.id === id) ?? null),
     summary: (userId, kind, signal) => prepare(userId, signal, () => summaryFor(ownedAccounts(userId).filter((account) => account.kind === kind))),
     performance: (userId, id, range, signal) => prepare(userId, signal, () => {
       const account = ownedAccounts(userId).find((item) => item.id === id)
       if (!account) return null
+      if (account.id.startsWith('sim-')) return []
       const end = Date.UTC(2025, 0, 29, 18)
       const finish = account.equity.minor
       const start = finish - Math.min(finish, Math.round(finish * Math.min(days[range], 90) / 900))

@@ -123,7 +123,8 @@ for (const name of names.length ? names : ['chrome']) {
     await page.getByRole('link', { name: 'Back to My Trading Accounts' }).click()
     await reaches(page, root)
     await page.getByRole('link', { name: 'Open Live Account' }).first().click()
-    await reaches(page, '/client/accounts/open-live')
+    await reaches(page, root + '/open-live')
+    await page.getByRole('heading', { name: 'Open Trading Account' }).waitFor()
     await page.goBack()
     await reaches(page, root)
     if (name === 'chrome') {

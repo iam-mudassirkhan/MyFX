@@ -15,7 +15,7 @@ function PortalNavigation({ path, home, client, unread, onNavigate }: {
 }) {
   const [expanded, setExpanded] = useState<string[]>(() => groups.map((group) => group.label))
   const link = ({ label, path: href, icon: Icon }: Destination) => (
-    <SiteLink className="portal-nav-link" key={href} href={href} aria-current={href === path || (href === destinations.accounts.path && path.startsWith(href + '/')) ? 'page' : undefined} onClick={onNavigate}>
+    <SiteLink className="portal-nav-link" key={href} href={href} aria-current={href === path || (href === destinations.accounts.path && path.startsWith(href + '/') && path !== destinations.live.path && path !== destinations.demo.path) ? 'page' : undefined} onClick={onNavigate}>
       <Icon size={16} aria-hidden="true" /><span>{label}</span>
       {href === destinations.notifications.path && unread && <i className="portal-unread" aria-label="Unread notifications" />}
     </SiteLink>
