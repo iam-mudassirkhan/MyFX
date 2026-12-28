@@ -11,6 +11,7 @@ import { usePortalResource } from './usePortalResource'
 import { destinations } from './navigation'
 import { money, transactionDate } from './format'
 import type { PortalServices, PortalSession, TradingAccount } from './domain'
+import { VerificationIndicator } from './VerificationIndicator'
 import './trading-accounts.css'
 
 const accountPath = (id: string) => destinations.accounts.path + '/' + encodeURIComponent(id)
@@ -73,6 +74,8 @@ export function TradingAccountsPage({ session, services }: { session: PortalSess
   }, [items, kind, search, status, sort, descending])
   return <div className="accounts-page">
     <AccountHeader />
+    {kind === 'live' && items.some((a) => a.kind === 'live' && a.status === 'pending') &&
+      <VerificationIndicator service={services.verification} userId={userId} />}
     <Summary services={services.accounts} userId={userId} kind={kind} />
     <GlassPanel className="portal-panel accounts-list" interactive={false}>
       <div className="accounts-section-title"><h2>Trading Accounts</h2><span>Simulated accounts</span></div>
@@ -189,6 +192,7 @@ export function AccountDetailsPage({ session, services, accountId }: { session: 
         <SiteLink className="accounts-back" href={destinations.accounts.path}><ArrowLeft size={16} aria-hidden="true" />Back to My Trading Accounts</SiteLink>
       </GlassPanel> : <>
         <div className="accounts-detail-grid"><AccountInformation account={state.data} /></div>
+        {state.data.kind === 'live' && state.data.status === 'pending' && <VerificationIndicator service={services.verification} userId={userId} />}
         <div className="accounts-detail-grid">
           <PerformancePanel service={services.dashboard} accounts={services.accounts} accountId={accountId} userId={userId} />
           <AccountActions account={state.data} />

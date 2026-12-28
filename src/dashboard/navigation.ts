@@ -23,7 +23,7 @@ export const destinations = {
   referrals: destination('partner/referral-links', 'Referral Links', Link2),
   commissions: destination('partner/commission-history', 'Commission History', FileChartColumn),
   affiliates: destination('partner/sub-affiliates', 'Sub-Affiliates', Users),
-  kyc: destination('kyc', 'KYC Verification', ShieldCheck),
+  kyc: destination('kyc-verification', 'KYC Verification', ShieldCheck),
   reports: destination('reports', 'Reports', FileChartColumn),
   promotions: destination('promotions', 'Promotions', Gift),
   notifications: destination('notifications', 'Notifications', Bell),

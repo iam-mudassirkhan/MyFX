@@ -387,3 +387,13 @@ The headline now rotates automatically every five seconds without a play or paus
 - Local production-preview creation, account list/details and dashboard flows passed Chrome, Edge, Firefox and Windows WebKit. A WebKit account-list click timed out once and passed on an isolated rerun. Chrome checked 320–2560 px, touch, reduced motion, keyboard and automated accessibility. Development fixtures verified loading failure, retry, submission failure, retained selections and restricted eligibility.
 - Creation screenshots are in .tools/qa/account-creation. The lazy creation chunk was approximately 3.98 kB gzip JavaScript and 1.79 kB gzip CSS. One localhost dashboard reload reported a 26 ms response and 152 ms first paint. Physical devices, native Safari and hosted performance remain unverified.
 - Phase 4.1.4 KYC Verification awaits approval. No push or deployment was performed.
+
+## Phase 4.1.4 | KYC Verification
+
+- Added the client verification overview, four-step fictional workflow, sample previews, draft resume, review and submission, status history and corrective resubmission. Real document uploads and personal data entry are unavailable.
+- Added a typed verification service and separate versioned mock persistence. Account eligibility, dashboard indicators, account details and notification previews use the shared status. KYC approval never activates or funds a live account.
+- Added future reviewer and secure-upload boundaries without implementing Admin pages or a real provider. Sample requirements and transitions remain provisional. The FoxMatic/MaziMatic legal entity mismatch is unchanged pending client confirmation.
+- ESLint, TypeScript, production build and validation of 81 production media files passed. KYC service tests and the development error, retry and duplicate-submission fixture passed. Homepage, ticker and signup regressions passed. A standard production smoke check verified 30 public routes and disabled demo authentication.
+- Dashboard, trading accounts and account creation flows passed Chrome, Edge, Firefox and Windows WebKit. KYC workflow checks passed those browsers on the local demo preview. Chrome checked 320–2560 px, touch, reduced motion and automated accessibility. Local screenshots are in .tools/qa/kyc.
+- The lazy KYC chunk measured approximately 4.65 kB gzip JavaScript and 1.46 kB gzip CSS. Physical devices, native Safari, hosted behavior and real backend authorization remain unverified.
+- Phase 4.1.4 is complete for local review. Phase 4.1.5 Deposit Funds remains pending approval. No push or deployment was performed.

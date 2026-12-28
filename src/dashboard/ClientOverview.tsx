@@ -12,6 +12,7 @@ import { PerformancePanel } from './PerformancePanel'
 import { PortalMenu } from './PortalMenu'
 import { usePortalResource } from './usePortalResource'
 import { ResourceStatus } from './ResourceStatus'
+import { VerificationIndicator } from './VerificationIndicator'
 
 const candles = [41, 46, 42, 49, 53, 50, 62, 60, 67, 58, 55, 64, 60, 67, 64, 82, 75, 73, 95, 89, 105, 100, 111, 103, 115, 126, 119, 136, 123, 131, 144, 138, 148, 139, 151, 157, 151, 161]
 
@@ -150,6 +151,7 @@ export function ClientOverview({ session, services }: { session: PortalSession; 
       <AccountsPanel service={services.accounts} userId={userId} />
       <TransactionsPanel service={services.transactions} userId={userId} />
     </div>
+    <VerificationIndicator service={services.verification} userId={userId} />
     <p className="portal-footnote">Demonstration data only. Balances reflect the sample live accounts. All times are in UTC.</p>
   </div>
 }

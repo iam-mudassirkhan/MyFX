@@ -7,8 +7,11 @@ import { destinations } from './navigation'
 import { money } from './format'
 import { ResourceStatus } from './ResourceStatus'
 import { usePortalResource } from './usePortalResource'
+import { useVerificationRevision } from './useAccountRevision'
 import type { PortalServices, PortalSession } from './domain'
 import type { AccountCreationResult, AccountCreationService, AccountKind, CreationDraft, CreationEligibility, CreationErrors, CreationOptions } from './creationDomain'
+import type { VerificationStatus } from './kycDomain'
+import { statusGuidance } from './kycPresentation'
 import './account-creation.css'
 
 type Step = 'configure' | 'review' | 'success'
@@ -46,7 +49,7 @@ function TypeSelection({ options, draft, change }: { options: CreationOptions; d
   </fieldset>
 }
 
-function EligibilityNote({ kind, eligibility }: { kind: AccountKind; eligibility: CreationEligibility }) {
+function EligibilityNote({ kind, eligibility, verificationStatus }: { kind: AccountKind; eligibility: CreationEligibility; verificationStatus?: VerificationStatus }) {
   if (kind === 'demo') return <p className="creation-note"><ShieldCheck size={18} aria-hidden="true" />Demo accounts use virtual funds only. Real deposits and withdrawals are unavailable.</p>
   const message = {
     eligible: 'Your simulated request will still require provisioning and approval.',
@@ -54,7 +57,9 @@ function EligibilityNote({ kind, eligibility }: { kind: AccountKind; eligibility
     verification_pending: 'Verification is pending. Your simulated request can be recorded for review.',
     restricted: 'Live account requests are unavailable for this profile.',
   }[eligibility]
-  return <div className="creation-note"><CircleAlert size={18} aria-hidden="true" /><div>{message}
+  const guidance = eligibility === 'verification_required' && (verificationStatus === 'rejected' || verificationStatus === 'additional_information')
+    ? statusGuidance[verificationStatus] : message
+  return <div className="creation-note"><CircleAlert size={18} aria-hidden="true" /><div>{guidance}
     {(eligibility === 'verification_required' || eligibility === 'verification_pending') &&
       <SiteLink href={destinations.kyc.path}> View KYC verification <ArrowRight size={13} aria-hidden="true" /></SiteLink>}
   </div></div>
@@ -89,7 +94,7 @@ function Configuration({ options, draft, change, errors }: {
   </GlassPanel>
 }
 
-function Review({ draft, options, eligibility }: { draft: CreationDraft; options: CreationOptions; eligibility: CreationEligibility }) {
+function Review({ draft, options, eligibility, verificationStatus }: { draft: CreationDraft; options: CreationOptions; eligibility: CreationEligibility; verificationStatus?: VerificationStatus }) {
   const type = options.types.find((item) => item.id === draft.typeId)
   const fields = [
     ['Account category', kindLabel(draft.kind)], ['Account type', type?.title ?? 'Unavailable'],
@@ -101,12 +106,12 @@ function Review({ draft, options, eligibility }: { draft: CreationDraft; options
   return <GlassPanel className="portal-panel creation-review" interactive={false}>
     <h2>Review your configuration</h2>
     <dl className="accounts-fields">{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <EligibilityNote kind={draft.kind} eligibility={eligibility} />
+    <EligibilityNote kind={draft.kind} eligibility={eligibility} verificationStatus={verificationStatus} />
   </GlassPanel>
 }
 
-function CreationFlow({ kind, options, eligibility, service, userId }: {
-  kind: AccountKind; options: CreationOptions; eligibility: CreationEligibility; service: AccountCreationService; userId: string
+function CreationFlow({ kind, options, eligibility, verificationStatus, service, userId }: {
+  kind: AccountKind; options: CreationOptions; eligibility: CreationEligibility; verificationStatus?: VerificationStatus; service: AccountCreationService; userId: string
 }) {
   const tilt = useCardTilt('.creation-type-card')
   const [draft, setDraft] = useState(() => defaultDraft(kind, options))
@@ -196,7 +201,7 @@ function CreationFlow({ kind, options, eligibility, service, userId }: {
       <form className="creation-form" onSubmit={review}>
         <TypeSelection options={options} draft={draft} change={change} />
         <Configuration options={options} draft={draft} change={change} errors={errors} />
-        <EligibilityNote kind={kind} eligibility={eligibility} />
+        <EligibilityNote kind={kind} eligibility={eligibility} verificationStatus={verificationStatus} />
         {Object.values(errors).length > 0 && <p className="creation-error" role="alert">{Object.values(errors).join(' ')}</p>}
         <div className="creation-buttons">
           <SiteLink className="accounts-secondary" href={destinations.accounts.path}>Cancel</SiteLink>
@@ -205,7 +210,7 @@ function CreationFlow({ kind, options, eligibility, service, userId }: {
       </form>
     </>}
     {step === 'review' && <>
-      <Review draft={draft} options={options} eligibility={eligibility} />
+      <Review draft={draft} options={options} eligibility={eligibility} verificationStatus={verificationStatus} />
       {errors.request && <p role="alert" className="creation-error">{errors.request}</p>}
       <div className="creation-buttons">
         <button className="accounts-secondary" type="button" onClick={back} disabled={pending}><ArrowLeft size={16} aria-hidden="true" />Back</button>
@@ -236,13 +241,15 @@ export default function AccountCreationPage({ kind, session, services }: {
   kind: AccountKind; session: PortalSession; services: PortalServices
 }) {
   const service = services.accounts.creation
+  const verificationRevision = useVerificationRevision()
   const load = useCallback(async (signal: AbortSignal) => {
-    const [options, eligibility] = await Promise.all([service.options(signal), service.eligibility(session.user.id, signal)])
-    return { options, eligibility }
-  }, [service, session.user.id])
-  const { state, retry } = usePortalResource(load)
+    const [options, eligibility, verification] = await Promise.all([service.options(signal), service.eligibility(session.user.id, signal),
+      kind === 'live' ? services.verification.eligibility(session.user.id, signal) : Promise.resolve(undefined)])
+    return { options, eligibility, verificationStatus: verification?.verificationStatus }
+  }, [service, services.verification, session.user.id, kind])
+  const { state, retry } = usePortalResource(load, verificationRevision)
   if (state.status !== 'success') return <GlassPanel className="portal-panel" interactive={false}><ResourceStatus status={state.status} retry={retry} /></GlassPanel>
   if (!state.data.options.types.length) return <GlassPanel className="portal-panel" interactive={false}><h1>Account options unavailable</h1>
     <button type="button" className="accounts-secondary" onClick={retry}>Try again</button></GlassPanel>
-  return <CreationFlow key={kind} kind={kind} options={state.data.options} eligibility={state.data.eligibility} service={service} userId={session.user.id} />
+  return <CreationFlow key={kind} kind={kind} options={state.data.options} eligibility={state.data.eligibility} verificationStatus={state.data.verificationStatus} service={service} userId={session.user.id} />
 }

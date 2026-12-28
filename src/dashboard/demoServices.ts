@@ -1,6 +1,8 @@
 import { accounts as accountTypes } from '../data/tradingAccounts'
 import { mockAccountCreation } from './mockAccountCreation'
 import { mockAccountRepository } from './mockAccountRepository'
+import { mockVerification, mockVerificationRepository } from './mockVerification'
+import { statusLabels } from './kycConfig'
 import type { AccountSummary, FinancialTransaction, Money, PerformanceRange, PortalNotification, PortalServices, TradingAccount } from './domain'
 
 const usd = (minor: number): Money => ({ minor, currency: 'USD' })
@@ -60,6 +62,7 @@ function summary() {
 }
 
 export const demoServices: PortalServices = {
+  verification: mockVerification,
   dashboard: {
     summary: (userId, signal) => prepare(userId, signal, summary),
     performance: (userId, range, signal) => prepare(userId, signal, () => {
@@ -73,7 +76,13 @@ export const demoServices: PortalServices = {
         return { at: new Date(Math.round(end - duration * (1 - progress))).toISOString(), equity: usd(minor) }
       })
     }),
-    notifications: (userId, signal) => prepare(userId, signal, () => ({ items: notifications })),
+    notifications: (userId, signal) => prepare(userId, signal, () => ({
+      items: [...mockVerificationRepository.read(userId).requests.slice().reverse().map((request) => {
+        const latest = request.history.at(-1)!
+        return { id: request.id + '-' + latest.status, title: 'Verification · ' + statusLabels[latest.status],
+          description: 'Your simulated verification request was updated.', at: latest.at, read: false }
+      }), ...notifications],
+    })),
   },
   accounts: {
     creation: mockAccountCreation,

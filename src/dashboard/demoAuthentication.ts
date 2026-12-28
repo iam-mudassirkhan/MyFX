@@ -22,7 +22,7 @@ function demoSession(role: Role): PortalSession {
       clientReference: role === 'CLIENT' ? 'FX10045678' : undefined,
       language: 'en',
     },
-    permissions: role === 'CLIENT' ? ['client:overview', 'client:accounts'] : [],
+    permissions: role === 'CLIENT' ? ['client:overview', 'client:accounts', 'client:kyc'] : [],
   }
 }
 

@@ -1,7 +1,8 @@
 import type { Role } from './routes'
 import type { AccountCreationService } from './creationDomain'
+import type { VerificationService } from './kycDomain'
 
-export type Permission = 'client:overview' | 'client:accounts'
+export type Permission = 'client:overview' | 'client:accounts' | 'client:kyc'
 export type Money = Readonly<{ minor: number; currency: 'USD' }>
 export type Timestamp = string
 
@@ -60,10 +61,6 @@ export interface PortalNotification {
   at: Timestamp
   read: boolean
 }
-export interface KycStatus {
-  userId: string
-  status: 'unverified' | 'in_review' | 'verified' | 'rejected'
-}
 export interface SupportTicket {
   id: string
   userId: string
@@ -108,6 +105,7 @@ export interface TransactionService {
   recent(userId: string, signal: AbortSignal): Promise<Page<FinancialTransaction>>
 }
 export interface PortalServices {
+  verification: VerificationService
   dashboard: DashboardService
   accounts: TradingAccountService
   transactions: TransactionService

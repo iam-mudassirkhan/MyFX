@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+const req = createRequire(new URL('../.tools/package.json', import.meta.url))
+const { chromium } = req('playwright-core')
+const base = process.argv[2] ?? 'http://127.0.0.1:5186'
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  const page = await browser.newPage()
+  await page.route(/\/src\/dashboard\/mockVerification\.ts(?:\?|$)/, async (route) => {
+    const response = await route.fetch()
+    const body = await response.text()
+    await route.fulfill({ response, body: body + '\nconst originalSubmit = mockVerification.submit; let attempts = 0; mockVerification.submit = async (...args) => { window.__kycAttempts = ++attempts; await new Promise(resolve => setTimeout(resolve, 350)); if (attempts === 1) throw Error("fixture"); return originalSubmit(...args); };' })
+  })
+  await page.goto(base + '/sign-in')
+  await page.getByLabel('Email address').fill('client@foxnance.com')
+  await page.getByLabel('Password', { exact: true }).fill('123456')
+  await page.getByRole('button', { name: 'Log in', exact: true }).click()
+  await page.waitForURL('**/client/dashboard')
+  await page.goto(base + '/client/kyc-verification')
+  const click = (name) => page.getByRole('button', { name, exact: true }).click()
+  await click('Start verification')
+  await page.getByLabel('Demo profile').selectOption('fictional-john')
+  await click('Continue')
+  await page.getByRole('button', { name: 'Select sample-a' }).click()
+  await click('Continue')
+  await page.getByRole('button', { name: 'Select sample-a' }).click()
+  await click('Continue')
+  await page.getByLabel('I understand this is a simulated frontend demonstration.').check()
+  await click('Submit demo request')
+  await page.getByRole('alert').filter({ hasText: 'Your selections are retained' }).waitFor()
+  assert.equal(await page.getByLabel('I understand this is a simulated frontend demonstration.').isChecked(), true)
+  await page.getByRole('button', { name: 'Submit demo request' }).evaluate((button) => { button.click(); button.click() })
+  await page.getByRole('heading', { name: 'Pending Review' }).waitFor()
+  assert.equal(await page.evaluate(() => window.__kycAttempts), 2)
+  console.log('KYC development fixture: submission failure, retained selections, retry and duplicate protection passed')
+} finally { await browser.close() }

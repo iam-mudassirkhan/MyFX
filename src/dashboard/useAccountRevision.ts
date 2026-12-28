@@ -1,20 +1,41 @@
 import { useSyncExternalStore } from 'react'
 import { accountStoreEvent, accountStorePrefix } from './mockAccountRepository'
+import { kycStoreEvent, kycStorePrefix } from './mockVerification'
 
 let revision = 0
 function subscribe(notify: () => void) {
   function changed(event: Event) {
-    if (event instanceof StorageEvent && event.key !== null && !event.key.startsWith(accountStorePrefix)) return
+    if (event instanceof StorageEvent && event.key !== null && !event.key.startsWith(accountStorePrefix) && !event.key.startsWith(kycStorePrefix)) return
     revision += 1
     notify()
   }
   window.addEventListener(accountStoreEvent, changed)
+  window.addEventListener(kycStoreEvent, changed)
   window.addEventListener('storage', changed)
   return () => {
     window.removeEventListener(accountStoreEvent, changed)
+    window.removeEventListener(kycStoreEvent, changed)
     window.removeEventListener('storage', changed)
   }
 }
 export function useAccountRevision() {
   return useSyncExternalStore(subscribe, () => revision)
+}
+
+let verificationRevision = 0
+function subscribeVerification(notify: () => void) {
+  function changed(event: Event) {
+    if (event instanceof StorageEvent && event.key !== null && !event.key.startsWith(kycStorePrefix)) return
+    verificationRevision += 1
+    notify()
+  }
+  window.addEventListener(kycStoreEvent, changed)
+  window.addEventListener('storage', changed)
+  return () => {
+    window.removeEventListener(kycStoreEvent, changed)
+    window.removeEventListener('storage', changed)
+  }
+}
+export function useVerificationRevision() {
+  return useSyncExternalStore(subscribeVerification, () => verificationRevision)
 }

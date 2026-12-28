@@ -1,6 +1,6 @@
 # Phase 4.1 | Client dashboard
 
-The implemented scope covers the portal foundation, Client Dashboard overview, My Trading Accounts, account details, and simulated live and demo account creation. The public site still opens its existing Sign In and Sign Up dialogs. In demo mode, successful sign-in opens the appropriate portal landing page. The shared sidebar and header stay mounted during inner portal navigation.
+The implemented scope covers the portal foundation, Client Dashboard overview, My Trading Accounts, account details, simulated live and demo account creation, and simulated KYC verification. The public site still opens its existing Sign In and Sign Up dialogs. In demo mode, successful sign-in opens the appropriate portal landing page. The shared sidebar and header stay mounted during inner portal navigation.
 
 ## Preview
 
@@ -8,8 +8,8 @@ The implemented scope covers the portal foundation, Client Dashboard overview, M
 - Standard production builds disable demo sign-in. A local production demo can be built in a separate ignored directory.
 
     $env:VITE_DASHBOARD_DEMO = 'true'
-    node node_modules/vite/bin/vite.js build --outDir .tools/dashboard-preview
-    node node_modules/vite/bin/vite.js preview --outDir .tools/dashboard-preview --host 127.0.0.1 --port 4175
+    node node_modules/vite/bin/vite.js build --outDir .tools/kyc-final-preview
+    node node_modules/vite/bin/vite.js preview --outDir .tools/kyc-final-preview --host 127.0.0.1 --port 4185
 
 Use /sign-in on either server. Remove the shell flag before building a standard release. A configured real login endpoint retains priority in the existing login form.
 
@@ -28,7 +28,7 @@ All demo accounts use the fictional password **123456**. The UI keeps a versione
 - PortalShell.tsx and navigation.ts supply the role-aware shell, responsive native drawer, navigation and header controls. ClientOverview.tsx and PerformancePanel.tsx render the dashboard, reusing GlassPanel, SiteLink, Modal and the Foxnance design tokens. Icons are bundled Lucide vectors and the banner illustration is inline SVG.
 - domain.ts defines service contracts and models. usePortalResource.ts owns cancellable reads, pending and error states, and retries. demoServices.ts supplies the current fictional data. Small paged responses reserve a cursor for future modules. Monetary amounts use integer USD minor units. Financial totals include only the sample live accounts. Timestamps are ISO UTC.
 - My Accounts and View All Accounts open /client/trading-accounts. Account references and action menus link to /client/trading-accounts/:accountId. Platform information uses the nested /platform route. The previous /client/accounts route remains available. Live and demo summaries are separate, with local search, status filtering and sorting over the returned account list.
-- Open Live and Demo Account use the account creation workflow below. Funds, IB, KYC, reports, promotions, notifications, support and settings routes open development-status screens. Funds links carry an accountId query parameter for planned integration. The header has an overview-level notification preview with a tab-local read action. The language menu exposes English, the supported language. Admin, Super Admin and Sales land on development-status screens.
+- Open Live and Demo Account use the account creation workflow below. KYC Verification uses the shared verification service. Funds, IB, reports, promotions, notifications, support and settings routes open development-status screens. Funds links carry an accountId query parameter for planned integration. The header has an overview-level notification preview with a tab-local read action. The language menu exposes English, the supported language. Admin, Super Admin and Sales land on development-status screens.
 - Account detail, category summary and illustrative performance reads extend the shared TradingAccountService. The mock service checks ownership on every account read and returns null for unknown or foreign account IDs. Only active live accounts show money actions. Account number copying uses the browser clipboard and reports failure accessibly.
 
 ## Phase 4.1.3 account creation
@@ -37,7 +37,7 @@ The sidebar, dashboard Open Account action, sidebar promotion and account list l
 
 The lazy-loaded creation page uses the existing glass panels, tilt behavior and shared public account artwork and definitions. Native radio controls provide keyboard selection. The service contract separates configuration options, eligibility, validation, submission, request status and trading accounts. Submission uses an idempotency key and a UI lock. The mock repository serializes writes with Web Locks when available and checks repeated keys against the original configuration.
 
-The local demo defaults to verification required. Eligible, verification required, verification pending and restricted states are supported by the mock contract. Restricted live requests are blocked. Other live requests remain pending with zero balance and equity. No deposit is credited and no MT5 account is provisioned. Demo accounts use virtual funds only. The provisional USD balances of 1,000, 10,000 and 50,000 and leverage preferences of 1:100, 1:200 and 1:500 require client review. MT5 is a requested platform for simulation only. WebTrader remains planned.
+The local demo defaults to verification required until the simulated verification status changes. Eligible, verification required, verification pending and restricted states are supported by the mock contract. Restricted live requests are blocked. Other live requests remain pending with zero balance and equity. No deposit is credited and no MT5 account is provisioned. Demo accounts use virtual funds only. The provisional USD balances of 1,000, 10,000 and 50,000 and leverage preferences of 1:100, 1:200 and 1:500 require client review. MT5 is a requested platform for simulation only. WebTrader remains planned.
 
 Synthetic requests are stored per mock client under the versioned foxnance.demo-accounts.v1. prefix in localStorage. A storage failure falls back to memory for the current page session. Same-origin storage events refresh account views in other tabs. No passwords, credentials or real financial information are stored. Storage, mock roles and frontend guards provide demonstration behavior only. Production requires server-side authorization, validated eligibility and account configuration, durable idempotency, asynchronous approval and MT5 provisioning, status polling and audited financial records. Real funding and KYC remain future phases.
 
@@ -47,6 +47,23 @@ Run the focused checks with:
     node tests/account-creation.mjs http://127.0.0.1:4180 chrome msedge firefox webkit
 
 The service test requires a Node version supporting TypeScript stripping and module hooks. Browser captures are written to the ignored .tools/qa/account-creation directory. Standard production builds keep demo authentication disabled.
+
+## Phase 4.1.4 verification
+
+The client sidebar, dashboard quick action, account eligibility guidance and verification notifications lead to /client/kyc-verification. The /client/kyc alias remains supported. The overview shows status, progress, requirements and submission history. The four steps cover fictional personal information, identity samples, address samples and review. Users can save, resume, correct and resubmit. No file input or real personal information is accepted.
+
+The typed VerificationService separates requirements, current records, draft saving, submission and account eligibility. VerificationReviewService and SecureVerificationUploadService are future server boundaries only. No client review or upload endpoint is implemented. A submitted request receives a UUID-based demo identifier and UTC timestamp and remains pending review. The mock transition model permits pending review to approved, rejected or additional information. Rejected and additional-information requests can return to progress and be resubmitted. Restricted is a terminal demo scenario. Approval requires a separate authorized reviewer boundary and never activates or funds an account.
+
+The versioned foxnance.demo-kyc.v1. storage prefix is isolated by mock client identity and leaves the existing account repository intact. Only predefined profile IDs, sample categories, sample IDs and request metadata are written. Storage events and local notifications refresh relevant views. Web Locks serialize writes where available, and unavailable storage falls back to memory. The sample profile, document categories, required sides and status rules are provisional UI assumptions for client review. Storage and history are neither a security boundary nor a tamper-proof audit log.
+
+Verification status determines the simulated live account eligibility guidance. Pending requests stay pending and unfunded even after simulated KYC approval. Demo accounts retain separate virtual balances. The client cannot approve its own request. Future reviewer queues and decisions require independently authenticated and authorized compliance reviewers, restricted document access, durable audit records and notifications. Real uploads require private storage, encryption in transit and at rest, file type and content validation, malware scanning, and agreed retention and deletion policies. Jurisdiction-specific requirements and eligibility rules need client and legal approval. The FoxMatic/MaziMatic legal entity mismatch remains pending client confirmation.
+
+Run the focused checks with the existing local demo preview.
+
+    node tests/kyc-service.mjs
+    node tests/kyc-workflow.mjs http://127.0.0.1:4185 chrome msedge firefox webkit
+
+Browser screenshots remain in the ignored .tools/qa/kyc directory. Standard production builds disable demo authentication.
 
 ## Moving to a real backend
 
@@ -75,7 +92,7 @@ The development run also checks service isolation and a failed detail request wi
 - 4.1.1 — Client Dashboard overview — Completed.
 - 4.1.2 — My Trading Accounts and Account Details — Completed for local review.
 - 4.1.3 — Open Live and Demo Trading Accounts — Completed for local review.
-- 4.1.4 — KYC Verification — Pending.
+- 4.1.4 — KYC Verification — Completed for local review.
 - 4.1.5 — Deposit Funds — Pending.
 - 4.1.6 — Withdraw Funds — Pending.
 - 4.1.7 — Internal Transfer and Transaction History — Pending.

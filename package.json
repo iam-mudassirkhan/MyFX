@@ -23,6 +23,7 @@
     "test:mt5": "node tests/metatrader-5.mjs",
     "test:accounts": "node tests/accounts.mjs",
     "test:account-creation": "node tests/account-creation-service.mjs && node tests/account-creation.mjs",
+    "test:kyc": "node tests/kyc-service.mjs && node tests/kyc-workflow.mjs",
     "test:conditions": "node tests/trading-conditions.mjs",
     "test:forex": "node tests/forex.mjs",
     "test:commodities": "node tests/commodities.mjs",

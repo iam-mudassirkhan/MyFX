@@ -1,6 +1,7 @@
 import { creationOptions, validateCreation } from './creationConfig'
 import type { AccountCreationRequest, AccountCreationResult, CreationDraft } from './creationDomain'
 import type { TradingAccount } from './domain'
+import { browserMockStorage, withMockLock } from './mockStorage'
 
 export const accountStorePrefix = 'foxnance.demo-accounts.v1.'
 export const accountStoreEvent = 'foxnance:demo-accounts-changed'
@@ -103,8 +104,7 @@ export class MockAccountRepository {
       return result(request)
     }
     // Serialize same-origin writes where Web Locks is available.
-    if (typeof window !== 'undefined' && window.navigator.locks) return window.navigator.locks.request(this.key(ownerId), write)
-    return write()
+    return withMockLock(this.key(ownerId), write)
   }
 
   accounts(ownerId: string) { return this.read(ownerId).map(createdAccount) }
@@ -115,6 +115,6 @@ export class MockAccountRepository {
 }
 
 export const mockAccountRepository = new MockAccountRepository(
-  () => typeof window === 'undefined' ? null : window.localStorage,
+  browserMockStorage,
   () => window.dispatchEvent(new Event(accountStoreEvent)),
 )

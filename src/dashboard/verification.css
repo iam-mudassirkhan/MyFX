@@ -1,0 +1,53 @@
+.verification-page { display: grid; gap: var(--portal-gap); min-width: 0; padding: 8px 8px 24px; margin: -8px; overflow: clip; }
+.verification-header, .verification-status, .verification-section-heading, .verification-indicator { display: flex; align-items: center; gap: 14px; }
+.verification-header, .verification-section-heading { justify-content: space-between; }
+.verification-header h1 { font-size: clamp(28px, 3vw, 42px); letter-spacing: -.04em; font-weight: 700; }
+.verification-header p, .verification-status p, .verification-info-grid p, .verification-feedback p { color: var(--brand-text-secondary); line-height: 1.5; }
+.verification-eyebrow { display: flex; align-items: center; gap: 6px; color: var(--brand-red-light) !important; font-size: 12px; font-weight: 650; }
+.verification-demo-label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #ed1f3755; padding: 6px 10px; border-radius: 7px; color: var(--brand-red-light); white-space: nowrap; }
+.portal .verification-status { padding: clamp(16px, 2vw, 28px); border-radius: 16px; --glass-rim: linear-gradient(140deg, #ed1f3770, #ffffff20 50%, #ed1f3740); flex-wrap: wrap; }
+.verification-status > div:nth-child(2), .verification-indicator > div { flex: 1; min-width: 160px; }
+.verification-status-icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 13px; background: #ed1f3715; border: 1px solid #ed1f3745; color: var(--brand-red-light); }
+.verification-status h2, .verification-page h2 { font-size: clamp(19px, 1.7vw, 25px); font-weight: 680; letter-spacing: -.025em; }
+.verification-page .portal-panel { padding: clamp(16px, 1.7vw, 26px); }
+.verification-step-list, .verification-stepper { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.verification-step-list li, .verification-stepper li { display: flex; align-items: center; gap: 9px; padding: 10px; border: 1px solid var(--portal-border); border-radius: 9px; min-width: 0; }
+.verification-step-list li > span, .verification-stepper li > span { display: grid; place-items: center; width: 25px; height: 25px; flex: none; border: 1px solid #ffffff35; border-radius: 50%; font-size: 12px; }
+.verification-step-list .verification-done, .verification-stepper .verification-done, .verification-stepper li[aria-current] > span { background: var(--brand-red); color: white; border-color: var(--brand-red); }
+.verification-step-list small { display: block; color: var(--brand-text-muted); font-size: 11px; }
+.verification-info-grid, .verification-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--portal-gap); }
+.verification-info-grid h2 { margin: 6px 0; }
+.verification-info-grid svg, .verification-indicator > svg, .verification-slot-title svg { color: var(--brand-red-light); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .portal .verification-interactive[data-tilting] { transform: perspective(900px) translateY(-3px) rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg)); }
+}
+.verification-workflow { max-width: 920px; }
+.verification-stepper { margin: 0 0 20px; }
+.verification-stepper li { font-size: 12px; color: var(--brand-text-secondary); }
+.verification-stepper li[aria-current] { border-color: var(--brand-red); color: white; }
+.verification-workflow form, .verification-review { display: grid; gap: 14px; }
+.verification-muted, .verification-history span { color: var(--brand-text-secondary); font-size: 13px; line-height: 1.5; }
+.verification-field { display: grid; gap: 6px; max-width: 420px; color: var(--brand-text-secondary); }
+.verification-field select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--portal-border); border-radius: 8px; background: #101012; color: white; font: inherit; }
+.verification-fields { margin: 10px 0; }
+.verification-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.verification-actions button { min-height: 42px; }
+.verification-slot { padding: 15px; display: grid; gap: 10px; }
+.verification-slot-title { display: flex; align-items: center; gap: 8px; text-transform: capitalize; }
+.verification-sample { display: grid; place-items: center; gap: 10px; padding: 26px 12px; background: linear-gradient(145deg, #231015, #09090b); border: 1px solid #ed1f3755; border-radius: 10px; color: var(--brand-red-light); text-align: center; margin: 14px 0; }
+.verification-sample span { color: var(--brand-text-secondary); font-size: 12px; text-transform: capitalize; }
+.verification-modal { width: min(390px, 92vw); }
+.verification-notice { display: flex; align-items: flex-start; gap: 8px; padding: 12px; border: 1px solid #ed1f3745; border-radius: 9px; color: var(--brand-text-secondary); }
+.verification-notice svg { flex: none; color: var(--brand-red-light); }
+.verification-section-heading button, .verification-history span { color: var(--brand-red-light); }
+.verification-ack { display: flex; gap: 9px; align-items: center; }
+.verification-ack input { accent-color: var(--brand-red); width: 19px; height: 19px; }
+.verification-history > div { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 12px; }
+@media (max-width: 850px) { .verification-step-list, .verification-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .verification-info-grid, .verification-slots { grid-template-columns: minmax(0, 1fr); }
+  .verification-header, .verification-indicator { align-items: flex-start; flex-wrap: wrap; }
+  .verification-stepper li, .verification-step-list li { padding: 7px; font-size: 11px; gap: 5px; }
+  .verification-actions button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .verification-page * { scroll-behavior: auto; } }

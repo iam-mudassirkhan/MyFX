@@ -16,6 +16,7 @@ import { useAccountRevision } from './useAccountRevision'
 import './portal.css'
 
 const AccountCreationPage = lazy(() => import('./AccountCreationPage'))
+const VerificationPage = lazy(() => import('./VerificationPage'))
 
 function StatusPanel({ title, message, href, action, denied = false }: {
   title: string; message: string; href: string; action: string; denied?: boolean
@@ -49,6 +50,7 @@ export default function Portal({ path }: { path: string }) {
   const accountRoot = '/client/trading-accounts'
   const accountMatch = path.match(/^\/client\/trading-accounts\/([^/]+)(\/platform)?$/)
   const accountsAllowed = session.role === 'CLIENT' && hasPermission(session, 'client:accounts')
+  const verificationPath = path === destinations.kyc.path || path === '/client/kyc'
   const creationKind = path === destinations.live.path || path === '/client/accounts/open-live' ? 'live'
     : path === destinations.demo.path || path === '/client/accounts/open-demo' ? 'demo' : null
   const home = roleLanding[session.role]
@@ -56,11 +58,14 @@ export default function Portal({ path }: { path: string }) {
   const module = Object.values(destinations).find((item) => item.path === path)
   const title = session.role === 'CLIENT' ? module?.label ?? 'Client module' : roleLabels[session.role] + ' Dashboard'
   return (
-    <PortalShell path={creationKind ? destinations[creationKind].path : path} session={session} service={demoServices.dashboard} signOut={() => {
+    <PortalShell path={verificationPath ? destinations.kyc.path : creationKind ? destinations[creationKind].path : path} revision={accountRevision} session={session} service={demoServices.dashboard} signOut={() => {
       void demoAuthentication.signOut().then(() => setSession(null))
     }}>
       {!allowed
         ? <StatusPanel denied title="Access denied" message="This area belongs to a different portal role." href={home} action="Back to your dashboard" />
+        : verificationPath ? session.role === 'CLIENT' && hasPermission(session, 'client:kyc')
+          ? <Suspense fallback={<p role="status">Opening verification…</p>}><VerificationPage userId={session.user.id} service={demoServices.verification} /></Suspense>
+          : <StatusPanel denied title="Access denied" message="Verification is unavailable for this profile." href={home} action="Back to your dashboard" />
         : clientOverview ? <ClientOverview key={accountRevision} session={session} services={demoServices} />
           : (path === accountRoot || path === '/client/accounts' || accountMatch || creationKind) && !accountsAllowed
             ? <StatusPanel denied title="Access denied" message="Your profile does not have access to trading accounts." href={home} action="Back to your dashboard" />
