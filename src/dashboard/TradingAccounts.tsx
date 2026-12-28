@@ -13,6 +13,7 @@ import { money, transactionDate } from './format'
 import type { PortalServices, PortalSession, TradingAccount } from './domain'
 import { VerificationIndicator } from './VerificationIndicator'
 import { transactionLabels } from './depositConfig'
+import { withdrawalLabels } from './withdrawalConfig'
 import './trading-accounts.css'
 
 const accountPath = (id: string) => destinations.accounts.path + '/' + encodeURIComponent(id)
@@ -62,6 +63,8 @@ export function TradingAccountsPage({ session, services }: { session: PortalSess
   const [status, setStatus] = useState('all')
   const [sort, setSort] = useState<Sort>('Account number')
   const [descending, setDescending] = useState(false)
+  const loadFunds = useCallback((signal: AbortSignal) => services.withdrawals.accounts(userId, signal), [services, userId])
+  const withdrawalAccounts = usePortalResource(loadFunds).state
   const items = state.status === 'success' ? state.data.items : noAccounts
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -101,7 +104,9 @@ export function TradingAccountsPage({ session, services }: { session: PortalSess
             <tbody>{filtered.map((a) => <tr key={a.id}>
               <th scope="row" data-label="Account number"><SiteLink href={accountPath(a.id)}>{a.reference}</SiteLink></th>
               <td data-label="Account type">{a.name}</td><td data-label="Platform">{a.platform}</td><td data-label="Currency">{a.balance.currency}</td>
-              <td data-label="Balance">{money(a.balance)}</td><td data-label="Equity">{money(a.equity)}</td>
+              <td data-label="Balance">{money(a.balance)}{withdrawalAccounts.status === 'success' && withdrawalAccounts.data
+                .filter((item) => item.account.id === a.id && item.funds.reserved.minor > 0)
+                .map(({ funds }) => <small className="accounts-reserved" key={a.id}>Reserved {money(funds.reserved)}</small>)}</td><td data-label="Equity">{money(a.equity)}</td>
               <td data-label="Leverage">{a.leverage}</td><td data-label="Status"><Status status={a.status} /></td>
               <td data-label="Actions"><PortalMenu label={'Actions for ' + a.reference} className="accounts-row-menu" trigger={<Ellipsis size={19} aria-hidden="true" />}>
                 <SiteLink href={accountPath(a.id)}>View account details</SiteLink>
@@ -194,6 +199,33 @@ function AccountDeposits({ services, userId, accountId }: { services: PortalServ
   </GlassPanel>
 }
 
+function AccountWithdrawals({ services, userId, accountId }: { services: PortalServices; userId: string; accountId: string }) {
+  const load = useCallback(async (signal: AbortSignal) => {
+    const [accounts, requests] = await Promise.all([
+      services.withdrawals.accounts(userId, signal), services.withdrawals.forAccount(userId, accountId, signal),
+    ])
+    return { account: accounts.find((item) => item.account.id === accountId), requests }
+  }, [services, userId, accountId])
+  const { state, retry } = usePortalResource(load)
+  return <GlassPanel className="portal-panel accounts-information" interactive={false}>
+    <div className="accounts-section-title"><h2>Withdrawal funds</h2></div>
+    {state.status !== 'success' ? <ResourceStatus status={state.status} retry={retry} />
+      : state.data.account && <>
+        <dl className="accounts-fields">
+          <div><dt>Withdrawable funds</dt><dd>{money(state.data.account.funds.available)}</dd></div>
+          <div><dt>Reserved funds</dt><dd>{money(state.data.account.funds.reserved)}</dd></div>
+        </dl>
+        {state.data.account.state !== 'eligible' && <p className="portal-footnote">{state.data.account.reason}</p>}
+        {state.data.requests.length > 0 && <dl className="accounts-fields">
+          {[...state.data.requests].reverse().map((request) => <div key={request.id}>
+            <dt><SiteLink className="accounts-detail-link" href={destinations.withdraw.path + '/' + request.id}>{request.id}</SiteLink></dt>
+            <dd>{money(request.amounts.requested)} · {withdrawalLabels[request.status]}</dd>
+          </div>)}
+        </dl>}
+      </>}
+  </GlassPanel>
+}
+
 export function AccountDetailsPage({ session, services, accountId }: { session: PortalSession; services: PortalServices; accountId: string }) {
   const userId = session.user.id
   const load = useCallback((signal: AbortSignal) => services.accounts.detail(userId, accountId, signal), [services, userId, accountId])
@@ -206,7 +238,10 @@ export function AccountDetailsPage({ session, services, accountId }: { session: 
         <SiteLink className="accounts-back" href={destinations.accounts.path}><ArrowLeft size={16} aria-hidden="true" />Back to My Trading Accounts</SiteLink>
       </GlassPanel> : <>
         <div className="accounts-detail-grid"><AccountInformation account={state.data} /></div>
-        {state.data.kind === 'live' && <AccountDeposits services={services} userId={userId} accountId={accountId} />}
+        {state.data.kind === 'live' && <>
+          <AccountWithdrawals services={services} userId={userId} accountId={accountId} />
+          <AccountDeposits services={services} userId={userId} accountId={accountId} />
+        </>}
         {state.data.kind === 'live' && state.data.status === 'pending' && <VerificationIndicator service={services.verification} userId={userId} />}
         <div className="accounts-detail-grid">
           <PerformancePanel service={services.dashboard} accounts={services.accounts} accountId={accountId} userId={userId} />

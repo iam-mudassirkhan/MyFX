@@ -1,9 +1,11 @@
 import { accounts as accountTypes } from '../data/tradingAccounts'
 import { mockAccountCreation } from './mockAccountCreation'
 import { mockAccountRepository } from './mockAccountRepository'
-import { mockVerification, mockVerificationRepository } from './mockVerification'
+import { mockVerification, mockVerificationRepository, verificationEligibility } from './mockVerification'
 import { statusLabels } from './kycConfig'
 import { createMockDeposits } from './mockDeposits'
+import { createMockWithdrawals } from './mockWithdrawals'
+import { withdrawalLabels } from './withdrawalConfig'
 import { mockFinancialRepository } from './mockFinancialRepository'
 import type { AccountSummary, FinancialTransaction, Money, PerformanceRange, PortalNotification, PortalServices, TradingAccount } from './domain'
 
@@ -45,9 +47,11 @@ const owners: Readonly<Record<string, string>> = {
   ...Object.fromEntries(accounts.map((account) => [account.id, clientId])),
   [foreignAccount.id]: 'other-demo-client',
 }
+function baseAccounts(userId: string) {
+  return [...records.filter((account) => owners[account.id] === userId), ...mockAccountRepository.accounts(userId)]
+}
 function ownedAccounts(userId: string) {
-  return mockFinancialRepository.applyBalances(userId,
-    [...records.filter((account) => owners[account.id] === userId), ...mockAccountRepository.accounts(userId)])
+  return mockFinancialRepository.applyBalances(userId, baseAccounts(userId))
 }
 function summaryFor(live: readonly TradingAccount[]): AccountSummary {
   const balance = live.reduce((total, account) => total + account.balance.minor, 0)
@@ -69,6 +73,9 @@ const deposits = createMockDeposits(mockFinancialRepository, (id) => id === clie
 
 export const demoServices: PortalServices = {
   deposits,
+  // Position state is explicit for the two fictional live accounts. Other snapshots are unavailable.
+  withdrawals: createMockWithdrawals(mockFinancialRepository, (id) => id === clientId, baseAccounts, verificationEligibility,
+    (account) => account.id === 'live-start' ? 'clear' : account.id === 'live-prime' ? 'open' : 'unknown'),
   verification: mockVerification,
   dashboard: {
     summary: (userId, signal) => prepare(userId, signal, summary),
@@ -91,8 +98,14 @@ export const demoServices: PortalServices = {
       }), ...mockFinancialRepository.read(userId).deposits.slice().reverse().map((d) => ({
         id: d.id + '-' + d.status, title: 'Deposit · ' + d.status,
         description: 'Your simulated deposit request was updated.', at: d.history.at(-1)!.at, read: false,
-        href: '/client/funds/deposit/' + d.id,
-      })), ...notifications],
+        href: '/client/funds/deposit/' + d.id, linkLabel: 'View deposit details',
+      })), ...mockFinancialRepository.read(userId).withdrawals.map((request) => ({
+        id: request.id + '-' + request.history.length,
+        title: 'Withdrawal · ' + withdrawalLabels[request.status],
+        description: 'Your simulated withdrawal request was updated.',
+        at: request.history.at(-1)!.at, read: false,
+        href: '/client/funds/withdraw/' + request.id, linkLabel: 'View withdrawal details',
+      })), ...notifications].sort((a, b) => b.at.localeCompare(a.at)),
     })),
   },
   accounts: {
@@ -120,6 +133,9 @@ export const demoServices: PortalServices = {
     items: [...transactions, ...mockFinancialRepository.read(userId).deposits.map((d): FinancialTransaction => ({
       id: d.id, reference: d.id, accountId: d.accountId, type: 'deposit', amount: d.amounts.requested,
       at: d.createdAt, status: d.status,
+    })), ...mockFinancialRepository.read(userId).withdrawals.map((request): FinancialTransaction => ({
+      id: request.id, reference: request.id, accountId: request.accountId, type: 'withdrawal',
+      amount: usd(-request.amounts.debit.minor), at: request.createdAt, status: request.status,
     }))].sort((a, b) => b.at.localeCompare(a.at)),
   })) },
 }

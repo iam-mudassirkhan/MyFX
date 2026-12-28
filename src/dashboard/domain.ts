@@ -3,6 +3,8 @@ import type { AccountCreationService } from './creationDomain'
 import type { VerificationService } from './kycDomain'
 import type { DepositService, TransactionStatus } from './financialDomain'
 
+import type { WithdrawalService, WithdrawalStatus } from './withdrawalDomain'
+
 export type Permission = 'client:overview' | 'client:accounts' | 'client:kyc' | 'client:funds'
 export type Money = Readonly<{ minor: number; currency: 'USD' }>
 export type Timestamp = string
@@ -53,7 +55,7 @@ export interface FinancialTransaction {
   type: 'deposit' | 'withdrawal' | 'transfer'
   amount: Money
   at: Timestamp
-  status: TransactionStatus
+  status: TransactionStatus | WithdrawalStatus
   reference?: string
 }
 export interface PortalNotification {
@@ -63,6 +65,7 @@ export interface PortalNotification {
   at: Timestamp
   read: boolean
   href?: string
+  linkLabel?: string
 }
 export interface SupportTicket {
   id: string
@@ -109,6 +112,7 @@ export interface TransactionService {
 }
 export interface PortalServices {
   deposits: DepositService
+  withdrawals: WithdrawalService
   verification: VerificationService
   dashboard: DashboardService
   accounts: TradingAccountService

@@ -18,6 +18,7 @@
 .accounts-section-title h2 { font-size: clamp(17px, 1.6vw, 23px); font-weight: 680; letter-spacing: -.025em; }
 .accounts-section-title > span:not(.portal-account-status) { font-size: 11px; color: var(--brand-text-muted); }
 .accounts-summary { min-width: 0; }
+.accounts-reserved { display: block; color: var(--brand-red-light); font-size: 11px; }
 .accounts-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 4px 0 16px; }
 .accounts-filters label { display: grid; gap: 4px; color: var(--brand-text-secondary); font-size: 12px; min-width: 0; }
 .accounts-filters .accounts-search { position: relative; flex: 1 1 170px; max-width: 300px; }

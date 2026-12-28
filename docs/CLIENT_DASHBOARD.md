@@ -88,7 +88,7 @@ Requests start pending. The shared lifecycle permits processing or terminal outc
 
 Synthetic financial records use the separate versioned foxnance.demo-financial.v1. key per mock client. Existing account and KYC keys are preserved without migration or reset. A per-request idempotency key survives review refreshes in sessionStorage, and repeated submissions and completion events reuse the original record. Web Locks serialize writes where available. Storage failures fall back to page memory, and browsers without Web Locks cannot guarantee cross-tab serialization. Browser storage and client-side roles are editable and provide no production security or financial guarantees. Independent submissions in different tabs can create separate requests.
 
-Future withdrawal, transfer and transaction-history modules can reuse the status and movement concepts. Production requires server-owned accounts and eligibility, authenticated review permissions, durable idempotency, an authoritative ledger and reconciliation. A payment integration needs server-created checkout sessions, signed and replay-protected webhooks, provider references, confirmed fees and currencies, failure and timeout handling, audited review and MT5 synchronization. No provider SDK, real payment credentials or live funding is connected. The FoxMatic/MaziMatic legal entity mismatch remains pending client confirmation.
+Withdrawal uses the same financial repository and movement model. Future transfer and transaction history modules can reuse these concepts. Production requires server-owned accounts and eligibility, authenticated review permissions, durable idempotency, an authoritative ledger and reconciliation. A payment integration needs server-created checkout sessions, signed and replay-protected webhooks, provider references, confirmed fees and currencies, failure and timeout handling, audited review and MT5 synchronization. No provider SDK, real payment credentials or live funding is connected. The FoxMatic/MaziMatic legal entity mismatch remains pending client confirmation.
 
 Run the local demo preview with:
 
@@ -97,6 +97,16 @@ Run the local demo preview with:
     node node_modules/vite/bin/vite.js preview --outDir .tools/deposit-preview --host 127.0.0.1 --port 4186 --bypass-lock
 
 Focused checks use node tests/deposit-service.mjs and node tests/deposit-workflow.mjs http://127.0.0.1:4186 chrome msedge firefox webkit. Browser captures are ignored under .tools/qa/deposits. Standard production builds disable demo authentication.
+
+## Phase 4.1.6 withdrawals
+
+The authenticated withdrawal flow follows the approved client methods and details layout. It uses shared Foxnance glass surfaces, red accents and the financial summary component. The sidebar, dashboard actions and trading account entry points all reach the same workflow. The demo validates eligible accounts, displays withdrawable and held funds separately, and stores the request for review. Account pages, dashboard transactions and notifications link back to the request.
+
+Read [Withdrawal architecture](WITHDRAWAL_ARCHITECTURE.md) for the sample eligibility policy, status transitions, signed balance movements, persistence compatibility, testing boundaries and production integration requirements.
+
+Local verification uses the development server at http://127.0.0.1:5176/client/funds/withdraw or a demo-enabled build served at http://127.0.0.1:4188/client/funds/withdraw. Build the demo with `VITE_DASHBOARD_DEMO=true` and serve the separate output directory. See the Preview section above for hosted review access. The standard production build disables demo sign-in.
+
+Run `node tests/withdrawal-service.mjs` for the financial checks and `node tests/withdrawal-workflow.mjs http://127.0.0.1:4188 chrome msedge firefox webkit` for browser coverage.
 
 ## Moving to a real backend
 
@@ -127,7 +137,7 @@ The development run also checks service isolation and a failed detail request wi
 - 4.1.3 — Open Live and Demo Trading Accounts — Completed for local review.
 - 4.1.4 — KYC Verification — Completed for local review.
 - 4.1.5 — Deposit Funds — Completed for local review.
-- 4.1.6 — Withdraw Funds — Pending.
+- 4.1.6 — Withdraw Funds and fund reservations — Completed for local review.
 - 4.1.7 — Internal Transfer and Transaction History — Pending.
 - 4.1.8 — IB / Partner Dashboard — Pending.
 - 4.1.9 — Reports and Statements — Pending.

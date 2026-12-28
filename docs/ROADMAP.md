@@ -7,4 +7,4 @@
 5. Integrate MT5 and payment gateways through authorized interfaces.
 6. Test security, fix issues and complete final deployment.
 
-The public frontend is implemented. Phase 4.1.0–4.1.5 cover the shared portal foundation, Client Dashboard overview, trading account list and details, simulated live and demo account creation, simulated KYC verification and simulated deposits. Phase 4.1.6 Withdraw Funds requires approval. Daily progress and preview notes belong in the progress log. External previews require permission.
+The public frontend is implemented. Phase 4.1.0–4.1.5 cover the shared portal foundation, Client Dashboard overview, trading account list and details, simulated live and demo account creation, simulated KYC verification and simulated deposits. Phase 4.1.6 adds simulated withdrawals and reservations. Phase 4.1.7 Internal Transfer and Transaction History requires approval. Daily progress and preview notes belong in the progress log. External previews require permission.

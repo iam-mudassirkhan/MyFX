@@ -55,7 +55,7 @@ function Notifications({ resource, unread, markRead }: {
       ? <ul className="portal-notice-list">{state.data.items.map((item) => <li key={item.id}>
         <strong>{item.title}</strong><p>{item.description}</p>
         {item.id.startsWith('kyc-') && <SiteLink href={destinations.kyc.path}>View verification</SiteLink>}
-        {item.href && <SiteLink href={item.href}>View deposit details</SiteLink>}
+        {item.href && <SiteLink href={item.href}>{item.linkLabel ?? 'View transaction details'}</SiteLink>}
       </li>)}</ul> : <p className="portal-muted">You’re all caught up.</p>}
     <SiteLink href={destinations.notifications.path}>View all notifications <ArrowRight size={14} aria-hidden="true" /></SiteLink>
   </PortalMenu>

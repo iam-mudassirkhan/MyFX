@@ -13,6 +13,7 @@ import { PortalMenu } from './PortalMenu'
 import { usePortalResource } from './usePortalResource'
 import { ResourceStatus } from './ResourceStatus'
 import { VerificationIndicator } from './VerificationIndicator'
+import { withdrawalLabels } from './withdrawalConfig'
 
 const candles = [41, 46, 42, 49, 53, 50, 62, 60, 67, 58, 55, 64, 60, 67, 64, 82, 75, 73, 95, 89, 105, 100, 111, 103, 115, 126, 119, 136, 123, 131, 144, 138, 148, 139, 151, 157, 151, 161]
 
@@ -76,7 +77,8 @@ function AccountActions({ account }: { account: TradingAccount }) {
   return <PortalMenu label={'Actions for ' + account.reference} className="portal-account-menu" trigger={<Ellipsis size={20} aria-hidden="true" />}>
     <SiteLink href={destinations.accounts.path + '/' + encodeURIComponent(account.id)}>View account details <ArrowRight size={14} aria-hidden="true" /></SiteLink>
     {account.kind === 'live' && account.status === 'active' &&
-      <SiteLink href={destinations.deposit.path + '?accountId=' + encodeURIComponent(account.id)}>Deposit funds <ArrowRight size={14} aria-hidden="true" /></SiteLink>}
+      <><SiteLink href={destinations.deposit.path + '?accountId=' + encodeURIComponent(account.id)}>Deposit funds <ArrowRight size={14} aria-hidden="true" /></SiteLink>
+      <SiteLink href={destinations.withdraw.path + '?accountId=' + encodeURIComponent(account.id)}>Withdraw funds <ArrowRight size={14} aria-hidden="true" /></SiteLink></>}
   </PortalMenu>
 }
 
@@ -130,10 +132,13 @@ function TransactionsPanel({ service, userId }: { service: PortalServices['trans
       : state.data.items.length ? <ul>{state.data.items.map((transaction) => {
         const { icon: Icon, label } = transactionTypes[transaction.type]
         const tone = transaction.status !== 'completed' ? 'portal-muted' : transaction.amount.minor < 0 ? 'portal-negative' : 'portal-positive'
+        const detail = transaction.type === 'withdrawal' ? destinations.withdraw.path : destinations.deposit.path
+        const status = Object.hasOwn(withdrawalLabels, transaction.status)
+          ? withdrawalLabels[transaction.status as keyof typeof withdrawalLabels] : transaction.status
         return <li key={transaction.id}>
           <span className={'portal-transaction-icon ' + tone}><Icon size={20} aria-hidden="true" /></span>
-          <div>{transaction.reference ? <SiteLink href={destinations.deposit.path + '/' + transaction.reference}>{label}</SiteLink> : <strong>{label}</strong>}
-            <time dateTime={transaction.at}>{transactionDate(transaction.at)}{transaction.reference && ' · ' + transaction.status}</time></div>
+          <div>{transaction.reference ? <SiteLink href={detail + '/' + transaction.reference}>{label}</SiteLink> : <strong>{label}</strong>}
+            <time dateTime={transaction.at}>{transactionDate(transaction.at)}{transaction.reference && ' · ' + status}</time></div>
           <strong className={tone}>{money(transaction.amount, true)}</strong>
         </li>
       })}</ul> : <p className="portal-data-state">No recent transactions.</p>}
