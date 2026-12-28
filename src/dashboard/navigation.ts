@@ -12,7 +12,7 @@ export type Destination = ReturnType<typeof destination>
 
 export const destinations = {
   overview: { path: roleLanding.CLIENT, label: 'Dashboard', icon: House },
-  accounts: destination('accounts', 'My Accounts', ChartNoAxesCombined),
+  accounts: destination('trading-accounts', 'My Accounts', ChartNoAxesCombined),
   live: destination('accounts/open-live', 'Open Live Account', CirclePlus),
   demo: destination('accounts/open-demo', 'Open Demo Account', CirclePlus),
   deposit: destination('funds/deposit', 'Deposit', ArrowDownToLine),

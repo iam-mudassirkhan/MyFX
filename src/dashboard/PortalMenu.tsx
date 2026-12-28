@@ -9,15 +9,32 @@ export function PortalMenu({ label, trigger, children, className = '' }: {
   const ref = useRef<HTMLDetailsElement>(null)
   const summary = useRef<HTMLElement>(null)
   useEffect(() => {
-    function closeOutside(event: PointerEvent | FocusEvent) {
+    let pointerInside = false
+    let releaseTimer = 0
+    function pointerDown(event: PointerEvent) {
       const menu = ref.current
+      pointerInside = event.target instanceof Node && !!menu?.contains(event.target)
       if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
     }
-    document.addEventListener('pointerdown', closeOutside)
-    document.addEventListener('focusin', closeOutside)
+    function pointerUp() {
+      // WebKit can focus an ancestor during a click on a menu link.
+      window.clearTimeout(releaseTimer)
+      releaseTimer = window.setTimeout(() => { pointerInside = false }, 0)
+    }
+    function focusOutside(event: FocusEvent) {
+      const menu = ref.current
+      if (!pointerInside && menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
+    }
+    document.addEventListener('pointerdown', pointerDown)
+    document.addEventListener('pointerup', pointerUp)
+    document.addEventListener('pointercancel', pointerUp)
+    document.addEventListener('focusin', focusOutside)
     return () => {
-      document.removeEventListener('pointerdown', closeOutside)
-      document.removeEventListener('focusin', closeOutside)
+      window.clearTimeout(releaseTimer)
+      document.removeEventListener('pointerdown', pointerDown)
+      document.removeEventListener('pointerup', pointerUp)
+      document.removeEventListener('pointercancel', pointerUp)
+      document.removeEventListener('focusin', focusOutside)
     }
   }, [])
   return (

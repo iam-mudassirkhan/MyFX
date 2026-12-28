@@ -1,6 +1,6 @@
 import type { Role } from './routes'
 
-export type Permission = 'client:overview'
+export type Permission = 'client:overview' | 'client:accounts'
 export type Money = Readonly<{ minor: number; currency: 'USD' }>
 export type Timestamp = string
 
@@ -27,7 +27,9 @@ export interface TradingAccount {
   equity: Money
   usedMargin: Money
   leverage: string
-  status: 'active' | 'pending' | 'inactive'
+  status: 'active' | 'pending' | 'inactive' | 'restricted'
+  createdAt?: Timestamp
+  marginLevelBasisPoints?: number
 }
 export interface AccountSummary {
   balance: Money
@@ -96,6 +98,9 @@ export interface DashboardService {
 }
 export interface TradingAccountService {
   list(userId: string, signal: AbortSignal): Promise<Page<TradingAccount>>
+  detail(userId: string, accountId: string, signal: AbortSignal): Promise<TradingAccount | null>
+  summary(userId: string, kind: TradingAccount['kind'], signal: AbortSignal): Promise<AccountSummary>
+  performance(userId: string, accountId: string, range: PerformanceRange, signal: AbortSignal): Promise<readonly PerformancePoint[] | null>
 }
 export interface TransactionService {
   recent(userId: string, signal: AbortSignal): Promise<Page<FinancialTransaction>>

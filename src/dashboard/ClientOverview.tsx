@@ -42,17 +42,17 @@ function Welcome({ name }: { name: string }) {
   )
 }
 
-function FinancialCards({ summary }: { summary: AccountSummary }) {
+export function FinancialCards({ summary }: { summary: AccountSummary }) {
   const profit = summary.floatingProfit.minor
   const percent = summary.returnBasisPoints
   const metrics = [
     { label: 'Total Balance', icon: Wallet, value: summary.balance },
-    { label: 'Equity', icon: Layers3, value: summary.equity },
+    { label: 'Total Equity', icon: Layers3, value: summary.equity },
     { label: 'Free Margin', icon: Coins, value: summary.freeMargin },
     { label: 'Floating P&L', icon: ChartNoAxesColumnIncreasing, value: summary.floatingProfit, signed: true },
   ]
   return <section className="portal-statistics" aria-label="Account balances">{metrics.map(({ label, icon: Icon, value, signed }) => (
-    <GlassPanel key={label} className="portal-stat" interactive={false}>
+    <GlassPanel key={label} className="portal-stat glass-panel--raised">
       <span className="portal-stat-icon"><Icon size={26} strokeWidth={1.65} aria-hidden="true" /></span>
       <dl><dt>{label}</dt><dd className={signed ? (profit > 0 ? 'portal-positive' : profit < 0 ? 'portal-negative' : undefined) : undefined}>
         {money(value, signed)}{signed && <small> ({percent > 0 ? '+' : ''}{(percent / 100).toFixed(2)}%)</small>}
@@ -74,7 +74,7 @@ function QuickActions() {
 
 function AccountActions({ account }: { account: TradingAccount }) {
   return <PortalMenu label={'Actions for ' + account.reference} className="portal-account-menu" trigger={<Ellipsis size={20} aria-hidden="true" />}>
-    <SiteLink href={destinations.accounts.path}>View account details <ArrowRight size={14} aria-hidden="true" /></SiteLink>
+    <SiteLink href={destinations.accounts.path + '/' + encodeURIComponent(account.id)}>View account details <ArrowRight size={14} aria-hidden="true" /></SiteLink>
   </PortalMenu>
 }
 
@@ -90,7 +90,7 @@ function AccountTable({ items }: { items: readonly TradingAccount[] }) {
       <table role="table">
         <thead role="rowgroup"><tr role="row">{['Account No.', 'Type', 'Platform', 'Balance', 'Equity', 'Leverage', 'Status', 'Actions'].map((heading) => <th role="columnheader" key={heading} scope="col">{heading}</th>)}</tr></thead>
         <tbody role="rowgroup">{selected.map((account) => <tr role="row" key={account.id}>
-          <th role="rowheader" scope="row">{account.reference}</th>
+          <th role="rowheader" scope="row"><SiteLink href={destinations.accounts.path + '/' + encodeURIComponent(account.id)}>{account.reference}</SiteLink></th>
           <td role="cell" data-column="Type">{account.name}</td>
           <td role="cell" data-column="Platform">{account.platform}</td>
           <td role="cell" data-column="Balance">{money(account.balance)}</td>

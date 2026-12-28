@@ -1,7 +1,7 @@
 import { useCallback, useId, useState, type KeyboardEvent } from 'react'
 import { Info } from 'lucide-react'
 import { GlassPanel } from '../components/ui/GlassPanel'
-import { performanceRanges, type DashboardService, type PerformancePoint, type PerformanceRange } from './domain'
+import { performanceRanges, type DashboardService, type TradingAccountService, type PerformancePoint, type PerformanceRange } from './domain'
 import { money } from './format'
 import { usePortalResource } from './usePortalResource'
 import { ResourceStatus } from './ResourceStatus'
@@ -90,9 +90,13 @@ function Chart({ points, range }: { points: readonly PerformancePoint[]; range: 
   )
 }
 
-export function PerformancePanel({ service, userId }: { service: DashboardService; userId: string }) {
+export function PerformancePanel({ service, userId, accounts, accountId }: {
+  service: DashboardService; userId: string; accounts?: TradingAccountService; accountId?: string
+}) {
   const [range, setRange] = useState<PerformanceRange>('1M')
-  const load = useCallback((signal: AbortSignal) => service.performance(userId, range, signal), [service, userId, range])
+  const load = useCallback((signal: AbortSignal) => accounts && accountId
+    ? accounts.performance(userId, accountId, range, signal)
+    : service.performance(userId, range, signal), [service, accounts, accountId, userId, range])
   const { state, retry } = usePortalResource(load)
   return (
     <GlassPanel className="portal-panel portal-performance" interactive={false}>
@@ -103,7 +107,7 @@ export function PerformancePanel({ service, userId }: { service: DashboardServic
         </div>
       </div>
       {state.status !== 'success' ? <ResourceStatus status={state.status} retry={retry} />
-        : state.data.length > 1 ? <Chart key={range} points={state.data} range={range} />
+        : state.data && state.data.length > 1 ? <Chart key={range} points={state.data} range={range} />
           : <p className="portal-data-state">No performance data for this range.</p>}
     </GlassPanel>
   )

@@ -4,6 +4,7 @@ import { SiteLink } from '../components/ui/SiteLink'
 import { GlassPanel } from '../components/ui/GlassPanel'
 import { replaceLocation } from '../routing'
 import { ClientOverview } from './ClientOverview'
+import { AccountDetailsPage, PlatformInformation, TradingAccountsPage } from './TradingAccounts'
 import { PortalShell } from './PortalShell'
 import { demoAuthentication } from './demoAuthentication'
 import { demoServices } from './demoServices'
@@ -41,6 +42,9 @@ export default function Portal({ path }: { path: string }) {
   if (!session) return <main className="portal-loading" role="status">Opening Foxnance portal…</main>
 
   const allowed = portalRole(path) === session.role
+  const accountRoot = '/client/trading-accounts'
+  const accountMatch = path.match(/^\/client\/trading-accounts\/([^/]+)(\/platform)?$/)
+  const accountsAllowed = session.role === 'CLIENT' && hasPermission(session, 'client:accounts')
   const home = roleLanding[session.role]
   const clientOverview = session.role === 'CLIENT' && (path === home || path === '/client') && hasPermission(session, 'client:overview')
   const module = Object.values(destinations).find((item) => item.path === path)
@@ -52,6 +56,12 @@ export default function Portal({ path }: { path: string }) {
       {!allowed
         ? <StatusPanel denied title="Access denied" message="This area belongs to a different portal role." href={home} action="Back to your dashboard" />
         : clientOverview ? <ClientOverview session={session} services={demoServices} />
+          : (path === accountRoot || path === '/client/accounts' || accountMatch) && !accountsAllowed
+            ? <StatusPanel denied title="Access denied" message="Your profile does not have access to trading accounts." href={home} action="Back to your dashboard" />
+          : (path === accountRoot || path === '/client/accounts') ? <TradingAccountsPage session={session} services={demoServices} />
+          : accountMatch ? (accountMatch[2]
+            ? <PlatformInformation session={session} services={demoServices} accountId={accountMatch[1]} />
+            : <AccountDetailsPage key={accountMatch[1]} session={session} services={demoServices} accountId={accountMatch[1]} />)
           : <StatusPanel title={title} message="This module is planned for a later phase. Actions and data for this module are currently unavailable."
             href={path === home || session.role !== 'CLIENT' ? '/' : home}
             action={path === home || session.role !== 'CLIENT' ? 'Public website' : 'Back to dashboard'} />}

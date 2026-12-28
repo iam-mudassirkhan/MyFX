@@ -1,10 +1,16 @@
+import { accounts as accountTypes } from '../data/tradingAccounts'
 import type { AccountSummary, FinancialTransaction, Money, PerformanceRange, PortalNotification, PortalServices, TradingAccount } from './domain'
 
 const usd = (minor: number): Money => ({ minor, currency: 'USD' })
+function accountType(id: string) {
+  const type = accountTypes.find((item) => item.id === id)
+  if (!type) throw new Error('Unknown account type')
+  return type
+}
 const accounts: readonly TradingAccount[] = [
-  { id: 'live-prime', reference: 'MT5-784563', name: 'Fox Prime', kind: 'live', platform: 'MT5', balance: usd(350000), equity: usd(382050), usedMargin: usd(50000), leverage: '1:500', status: 'active' },
-  { id: 'live-start', reference: 'MT5-784564', name: 'Fox Start', kind: 'live', platform: 'MT5', balance: usd(150000), equity: usd(150000), usedMargin: usd(0), leverage: '1:500', status: 'active' },
-  { id: 'demo-start', reference: 'MT5-784565', name: 'Fox Start', kind: 'demo', platform: 'MT5', balance: usd(1000000), equity: usd(1000000), usedMargin: usd(0), leverage: '1:500', status: 'active' },
+  { id: 'live-prime', reference: 'MT5-784563', name: accountType('fox-prime').title, kind: 'live', platform: 'MT5', balance: usd(350000), equity: usd(382050), usedMargin: usd(50000), leverage: accountType('fox-prime').maxLeverage, status: 'active', createdAt: '2025-01-10T09:00:00Z', marginLevelBasisPoints: 76410 },
+  { id: 'live-start', reference: 'MT5-784564', name: accountType('fox-start').title, kind: 'live', platform: 'MT5', balance: usd(150000), equity: usd(150000), usedMargin: usd(0), leverage: accountType('fox-start').maxLeverage, status: 'active', createdAt: '2025-01-14T09:00:00Z' },
+  { id: 'demo-start', reference: 'MT5-784565', name: accountType('fox-start').title, kind: 'demo', platform: 'MT5', balance: usd(1000000), equity: usd(1000000), usedMargin: usd(0), leverage: accountType('fox-start').maxLeverage, status: 'active', createdAt: '2025-01-18T09:00:00Z' },
 ]
 const transactions: readonly FinancialTransaction[] = [
   { id: 'tx-003', accountId: 'live-prime', type: 'deposit', amount: usd(150000), at: '2025-01-29T10:24:00Z', status: 'completed' },
@@ -20,24 +26,23 @@ const baselines: Record<PerformanceRange, number> = { '1D': 527600, '1W': 512500
 const fluctuations = [0, 4000, 4900, 8500, -3000, 4500, 7500, 7300, -2000, -5500, 3300, 8000, 5200, 1000, -3300, 5000, 1900, 7400, 2200, 11200, 3900, -1400, 7100, -2100, 3800, -2500, 2800, -1900, 0]
 const clientId = 'demo-client'
 
-function prepare<T>(userId: string, signal: AbortSignal, value: () => T): Promise<T> {
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) return reject(signal.reason)
-    const timeout = setTimeout(() => {
-      signal.removeEventListener('abort', cancel)
-      if (userId !== clientId) reject(new Error('Demo client data is unavailable'))
-      else resolve(value())
-    }, 140)
-    function cancel() {
-      clearTimeout(timeout)
-      reject(signal.reason)
-    }
-    signal.addEventListener('abort', cancel, { once: true })
-  })
+async function prepare<T>(userId: string, signal: AbortSignal, value: () => T): Promise<T> {
+  signal.throwIfAborted()
+  if (userId !== clientId) throw new Error('Demo client data is unavailable')
+  return value()
 }
 
-function summary(): AccountSummary {
-  const live = accounts.filter((account) => account.kind === 'live')
+// A separate synthetic owner's record exercises isolation without exposing it in the UI.
+const foreignAccount: TradingAccount = { ...accounts[1], id: 'other-client-account', reference: 'DEMO-OTHER' }
+const records = [...accounts, foreignAccount]
+const owners: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(accounts.map((account) => [account.id, clientId])),
+  [foreignAccount.id]: 'other-demo-client',
+}
+function ownedAccounts(userId: string) {
+  return records.filter((account) => owners[account.id] === userId)
+}
+function summaryFor(live: readonly TradingAccount[]): AccountSummary {
   const balance = live.reduce((total, account) => total + account.balance.minor, 0)
   const equity = live.reduce((total, account) => total + account.equity.minor, 0)
   const usedMargin = live.reduce((total, account) => total + account.usedMargin.minor, 0)
@@ -46,6 +51,10 @@ function summary(): AccountSummary {
     balance: usd(balance), equity: usd(equity), freeMargin: usd(equity - usedMargin),
     floatingProfit: usd(profit), returnBasisPoints: balance === 0 ? 0 : Math.round(profit * 10000 / balance),
   }
+}
+
+function summary() {
+  return summaryFor(ownedAccounts(clientId).filter((account) => account.kind === 'live'))
 }
 
 export const demoServices: PortalServices = {
@@ -64,6 +73,24 @@ export const demoServices: PortalServices = {
     }),
     notifications: (userId, signal) => prepare(userId, signal, () => ({ items: notifications })),
   },
-  accounts: { list: (userId, signal) => prepare(userId, signal, () => ({ items: accounts })) },
+  accounts: {
+    list: (userId, signal) => prepare(userId, signal, () => ({ items: ownedAccounts(userId) })),
+    detail: (userId, id, signal) => prepare(userId, signal, () => ownedAccounts(userId).find((account) => account.id === id) ?? null),
+    summary: (userId, kind, signal) => prepare(userId, signal, () => summaryFor(ownedAccounts(userId).filter((account) => account.kind === kind))),
+    performance: (userId, id, range, signal) => prepare(userId, signal, () => {
+      const account = ownedAccounts(userId).find((item) => item.id === id)
+      if (!account) return null
+      const end = Date.UTC(2025, 0, 29, 18)
+      const finish = account.equity.minor
+      const start = finish - Math.min(finish, Math.round(finish * Math.min(days[range], 90) / 900))
+      return fluctuations.map((noise, index) => {
+        const intervals = fluctuations.length - 1
+        const trend = Math.round((finish - start) * index / intervals)
+        const variation = Math.round(noise * Math.min(28, days[range]) * finish / (28 * 532050))
+        return { at: new Date(Math.round(end - days[range] * 86400000 * (intervals - index) / intervals)).toISOString(),
+          equity: usd(start + trend + variation) }
+      })
+    }),
+  },
   transactions: { recent: (userId, signal) => prepare(userId, signal, () => ({ items: transactions })) },
 }

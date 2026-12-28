@@ -15,7 +15,7 @@ function PortalNavigation({ path, home, client, unread, onNavigate }: {
 }) {
   const [expanded, setExpanded] = useState<string[]>(() => groups.map((group) => group.label))
   const link = ({ label, path: href, icon: Icon }: Destination) => (
-    <SiteLink className="portal-nav-link" key={href} href={href} aria-current={href === path ? 'page' : undefined} onClick={onNavigate}>
+    <SiteLink className="portal-nav-link" key={href} href={href} aria-current={href === path || (href === destinations.accounts.path && path.startsWith(href + '/')) ? 'page' : undefined} onClick={onNavigate}>
       <Icon size={16} aria-hidden="true" /><span>{label}</span>
       {href === destinations.notifications.path && unread && <i className="portal-unread" aria-label="Unread notifications" />}
     </SiteLink>
@@ -101,7 +101,7 @@ export function PortalShell({ session, path, service, signOut, children }: {
         <SiteLink href={roleLanding[session.role]} className="portal-logo" aria-label="Foxnance dashboard">
           <img src="/foxnance/brand.webp" width="580" height="192" alt="Foxnance" />
         </SiteLink>
-        <PortalNavigation {...navigation} />
+        <PortalNavigation key={path} {...navigation} />
       </aside>
       <div className="portal-workspace">
         <header className="portal-header">
@@ -126,7 +126,7 @@ export function PortalShell({ session, path, service, signOut, children }: {
       </div>
       {drawer && <Modal drawer className="portal-drawer" onClose={() => setDrawer(false)}>
         <h2 id="dialog-heading" tabIndex={-1} data-dialog-initial-focus>Portal navigation</h2>
-        <PortalNavigation {...navigation} onNavigate={() => setDrawer(false)} />
+        <PortalNavigation key={path} {...navigation} onNavigate={() => setDrawer(false)} />
       </Modal>}
     </div>
   )

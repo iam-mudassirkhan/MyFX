@@ -367,3 +367,13 @@ The headline now rotates automatically every five seconds without a play or paus
 - Local production Chrome reported a 152 ms first contentful paint in one authenticated reload. Three warm reloads reached the balance cards in 1,017–1,074 ms. These are localhost measurements. The portal was split into about 10.23 kB gzip JavaScript and 3.78 kB gzip CSS.
 - The legal regression still fails on the pre-existing FoxMatic versus MaziMatic entity-name expectation. Legal content is unchanged in this phase.
 - QA captures are in .tools/qa/client-dashboard. See [Client Dashboard](CLIENT_DASHBOARD.md) for role paths, credentials, preview configuration and the backend integration handoff. Only the overview and shared portal foundation are complete. The remaining modules and real integrations require later phases.
+
+## Phase 4.1.2 | My Trading Accounts and Account Details
+
+- Added the responsive account list and detail pages within the existing portal shell. Overview links, sidebar navigation, account menus, platform information and planned action routes are connected.
+- Extended the shared account service with ownership-checked detail, separate live/demo summaries and account-specific illustrative performance. Search, status filters and sorting operate on the returned list. No funds move and no real credentials are exposed.
+- Reused Foxnance glass surfaces, icon styling, performance charts and shared account types. Account copy feedback is accessible. Demo accounts do not offer money actions.
+- The standard production build keeps demo authentication disabled. The separate local preview uses synthetic data. Backend authorization, account endpoints and performance contracts still require client agreement. The previously reported FoxMatic/MaziMatic legal name mismatch remains unchanged.
+- Local production-preview account flows passed Chrome, Edge, Firefox and Windows WebKit. A WebKit focus issue in the shared menu was reproduced and fixed before the final run. Chrome checked responsive widths from 320 to 2560 px and automated accessibility on both pages. The development check covers an unavailable account and a failed detail read with retry.
+- Local screenshots are in .tools/qa/trading-accounts. Standard production demo sign-in was blocked and protected deep links redirected to sign-in. One local warm navigation sample ranged from 168 to 847 ms under concurrent testing. The portal chunk was approximately 13.33 kB gzip JavaScript and 4.73 kB gzip CSS. These measurements do not represent hosted performance.
+- Physical devices, native Safari, real backend authorization and hosted Vercel behavior remain unverified. No push or deployment was performed.

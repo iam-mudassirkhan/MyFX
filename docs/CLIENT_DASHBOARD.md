@@ -1,6 +1,6 @@
 # Phase 4.1 | Client dashboard
 
-The approved scope covers the portal foundation and Client Dashboard overview. The public site still opens its existing Sign In and Sign Up dialogs. In demo mode, successful sign-in opens the appropriate portal landing page. The shared sidebar and header stay mounted during inner portal navigation.
+The approved scope covers the portal foundation, Client Dashboard overview and My Trading Accounts with account details. The public site still opens its existing Sign In and Sign Up dialogs. In demo mode, successful sign-in opens the appropriate portal landing page. The shared sidebar and header stay mounted during inner portal navigation.
 
 ## Preview
 
@@ -27,12 +27,14 @@ All demo accounts use the fictional password **123456**. The UI keeps a versione
 - App.tsx loads the portal as a separate route chunk and reuses the public LoginDialog and its API adapter. Portal.tsx restores the session and applies the role boundary. routes.ts owns role paths and permissions.ts owns the client overview permission lookup.
 - PortalShell.tsx and navigation.ts supply the role-aware shell, responsive native drawer, navigation and header controls. ClientOverview.tsx and PerformancePanel.tsx render the dashboard, reusing GlassPanel, SiteLink, Modal and the Foxnance design tokens. Icons are bundled Lucide vectors and the banner illustration is inline SVG.
 - domain.ts defines service contracts and models. usePortalResource.ts owns cancellable reads, pending and error states, and retries. demoServices.ts supplies the current fictional data. Small paged responses reserve a cursor for future modules. Monetary amounts use integer USD minor units. Financial totals include only the sample live accounts. Timestamps are ISO UTC.
-- Trading accounts, funds, IB, KYC, reports, promotions, notifications, support and settings routes open development-status screens. The header has an overview-level notification preview with a tab-local read action. The language menu exposes English, the supported language. Admin, Super Admin and Sales land on development-status screens.
+- My Accounts and View All Accounts open /client/trading-accounts. Account references and action menus link to /client/trading-accounts/:accountId. Platform information uses the nested /platform route. The previous /client/accounts route remains available. Live and demo summaries are separate, with local search, status filtering and sorting over the returned account list.
+- Open Live and Demo Account, funds, IB, KYC, reports, promotions, notifications, support and settings routes open development-status screens. Funds links carry an accountId query parameter for planned integration. The header has an overview-level notification preview with a tab-local read action. The language menu exposes English, the supported language. Admin, Super Admin and Sales land on development-status screens.
+- Account detail, category summary and illustrative performance reads extend the shared TradingAccountService. The mock service checks ownership on every account read and returns null for unknown or foreign account IDs. Only active live accounts show money actions. Account number copying uses the browser clipboard and reports failure accessibly.
 
 ## Moving to a real backend
 
 1. Provide server-side sign-in, session renewal and logout. Replace demo session restore with a server session endpoint, then resolve profile, roles and granted permissions from the server. Enforce every authorization decision on server endpoints.
-2. Implement dashboard, account and transaction service contracts with same-origin HTTP adapters. Validate payloads at the adapter boundary and preserve integer amounts, currency codes, identifiers, timestamps and cursor semantics.
+2. Implement dashboard, account and transaction service contracts with same-origin HTTP adapters. Provide authenticated account lists, ownership-checked detail, category-separated summaries and account-specific performance ranges. Validate payloads at the adapter boundary and preserve integer amounts, currency codes, identifiers, timestamps and cursor semantics. Endpoint names and server-side pagination, filtering and sorting remain subject to client agreement.
 3. Connect additional modules to shared, versioned records for accounts, transactions, approvals, KYC, support and notifications. Keep cross-role updates server-owned. Cross-device synchronization requires a real backend.
 4. Keep integration credentials server-side and leave demo mode disabled for the real release.
 
@@ -44,4 +46,25 @@ Run the dashboard suite against a running demo-enabled server, for example:
 
 Use the existing Playwright browser directory at .tools/browsers for Firefox and WebKit when available. The Chrome run captures phone, tablet and desktop screenshots under .tools/qa/client-dashboard. Screenshots and build output remain ignored.
 
-The next proposed sub-phase is My Trading Accounts, including an account list and account details using the shared account service.
+Run the focused account suite against the same preview:
+
+    node tests/trading-accounts.mjs http://127.0.0.1:4179 chrome msedge firefox webkit
+
+The development run also checks service isolation and a failed detail request with retry. Screenshots are written to .tools/qa/trading-accounts and remain ignored.
+
+## Client Dashboard sequence
+
+- 4.1.0 — Dashboard architecture, mock authentication and routing — Completed.
+- 4.1.1 — Client Dashboard overview — Completed.
+- 4.1.2 — My Trading Accounts and Account Details — Completed for local review.
+- 4.1.3 — Open Live and Demo Trading Accounts — Pending approval.
+- 4.1.4 — KYC Verification — Pending.
+- 4.1.5 — Deposit Funds — Pending.
+- 4.1.6 — Withdraw Funds — Pending.
+- 4.1.7 — Internal Transfer and Transaction History — Pending.
+- 4.1.8 — IB / Partner Dashboard — Pending.
+- 4.1.9 — Reports and Statements — Pending.
+- 4.1.10 — Promotions and Bonuses — Pending.
+- 4.1.11 — Notifications and Announcements — Pending.
+- 4.1.12 — Support, Profile and Security Settings — Pending.
+- 4.1.13 — Complete Client Dashboard audit and approval — Pending.
