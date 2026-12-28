@@ -423,3 +423,10 @@ Phase 4.1.5 is ready for local review. Phase 4.1.6 Withdraw Funds awaits approva
 - Added deployment-aware demo access. Vercel Preview requires an explicit demo flag, and Vercel Production rejects shared demo credentials even when the flag is set. Unknown hosted environments are denied.
 - A simulated Vercel Preview build passed Chrome sign-in, invalid-password and refresh checks for all four roles. A simulated Production build rejected demo sign-in and redirected protected routes. No hosted deployment or Vercel settings were changed.
 - ESLint, TypeScript, the standard production build, 81 production media validations and the homepage regression passed. The protected preview setup is documented in CLIENT_DASHBOARD.md.
+
+## Client dashboard brand accents
+
+- Removed the overview demo badge, profile demo badge and the “Demo only” badges on verification and deposit screens. Sample document previews retain a “Sample document” label. Contextual notices still explain that data, verification and financial actions are simulated.
+- Added shared Foxnance red accents to portal navigation, page headings, primary controls, selected account cards, verification steps, icons and interactive card edges. Positive and negative financial indicators retain their meaning.
+- Chrome checks covered overview, accounts, open account, verification and deposits at 1440, 768 and 390 px. Desktop, tablet and mobile captures were reviewed locally under .tools/qa/dashboard-theme. Account creation and KYC workflow checks passed in a local demo build. ESLint, TypeScript, the standard build, 81 media validations and homepage regression passed. An initial dev-server browser timeout and a sample-label test selector were resolved on retry.
+- No hosted deployment or production settings were changed.

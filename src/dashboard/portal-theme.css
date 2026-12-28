@@ -1,0 +1,103 @@
+/* Shared accents for the portal and its lazy-loaded account, verification and funds pages. */
+.portal {
+  --portal-accent: var(--brand-red);
+  --portal-accent-text: var(--brand-red-light);
+  --portal-accent-border: color-mix(in srgb, var(--brand-red) 38%, transparent);
+  --portal-accent-surface: color-mix(in srgb, var(--brand-red) 10%, transparent);
+}
+
+.portal .portal-sidebar {
+  border-right-color: var(--portal-accent-border);
+}
+.portal .portal-nav-link > svg {
+  color: var(--portal-accent-text);
+}
+.portal .portal-nav-link:hover {
+  background: var(--portal-accent-surface);
+  color: var(--brand-white);
+}
+.portal .portal-nav-link[aria-current="page"],
+.portal .portal-primary,
+.portal .creation-kind a[aria-current="page"] {
+  background: linear-gradient(155deg, var(--brand-red-dark), var(--brand-red-deep));
+  border-color: var(--portal-accent-border);
+  color: var(--brand-white);
+  box-shadow: inset 0 1px 0 #ffffff30, 0 3px 12px var(--portal-accent-surface);
+}
+.portal .portal-nav-link[aria-current="page"] > svg {
+  color: var(--brand-white);
+}
+.portal .portal-primary:hover {
+  background: linear-gradient(155deg, var(--brand-red), var(--brand-red-dark));
+}
+.portal .portal-primary:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.portal .portal-avatar,
+.portal .portal-range button[aria-pressed="true"],
+.portal .portal-account-tabs button[aria-pressed="true"] {
+  background: var(--brand-red-dark);
+}
+.portal :is(.portal-welcome h1, .accounts-page-header h1, .verification-header h1, .deposit-header h1) {
+  border-left: 3px solid var(--portal-accent);
+  padding-left: 12px;
+}
+.portal :is(.portal-panel-heading h2, .accounts-section-title h2) {
+  color: var(--brand-white);
+}
+.portal .portal-panel-heading h2::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 3px;
+  height: 1em;
+  border-radius: 2px;
+  background: var(--portal-accent);
+}
+.portal :is(.portal-panel-heading a, .accounts-table a, .accounts-breadcrumb a):hover,
+.portal :is(.accounts-detail-link, .accounts-back, .verification-section-heading button, .deposit-heading) {
+  color: var(--portal-accent-text);
+}
+.portal :is(.portal-stat-icon, .verification-status-icon) {
+  color: var(--portal-accent);
+  border-color: var(--portal-accent-border);
+  background: linear-gradient(145deg, var(--portal-accent-surface), transparent);
+}
+.portal :is(.portal-quick-card, .accounts-action-tile, .creation-type-card, .deposit-method, .verification-interactive) {
+  --glass-rim: linear-gradient(155deg, #ffffff3d, #ffffff16 42%, var(--portal-accent-border));
+  --account-panel-reflection: radial-gradient(ellipse 75% 19% at 62% 110%, var(--portal-accent-surface), transparent 78%);
+}
+.portal :is(.creation-selected, .deposit-selected) {
+  --glass-rim: linear-gradient(145deg, var(--portal-accent), var(--portal-accent-border));
+  outline: 1px solid var(--portal-accent);
+  outline-offset: 1px;
+}
+.portal :is(.portal-quick-card, .accounts-action-tile, .creation-type-card, .deposit-method, .verification-interactive):hover {
+  --glass-rim: linear-gradient(145deg, var(--portal-accent-border), #ffffff25 45%, var(--portal-accent));
+}
+.portal :is(.accounts-secondary, .accounts-filters :is(input, select), .creation-fields select, .verification-field select, .deposit-field :is(input, select)):focus-visible {
+  border-color: var(--portal-accent);
+}
+.portal :is(.accounts-secondary, .accounts-action-tile a):hover {
+  border-color: var(--portal-accent-border);
+  color: var(--portal-accent-text);
+}
+.portal :is(.creation-types legend, .verification-eyebrow, .deposit-eyebrow, .verification-slot-title svg, .accounts-action-tile svg) {
+  color: var(--portal-accent-text);
+}
+.portal .creation-selected .creation-radio,
+.portal .verification-step-list .verification-done,
+.portal .verification-stepper .verification-done,
+.portal .verification-stepper li[aria-current] > span {
+  background: var(--brand-red-dark);
+  border-color: var(--portal-accent);
+  color: var(--brand-white);
+}
+.portal :is(.creation-fields select, .verification-field select, .deposit-field :is(input, select), .accounts-filters :is(input, select)):hover {
+  border-color: var(--portal-accent-border);
+}
+/* Route headings receive programmatic focus after navigation. */
+.portal :is(h1, h2)[tabindex="-1"]:focus {
+  outline: none;
+}

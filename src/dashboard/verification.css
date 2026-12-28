@@ -4,7 +4,6 @@
 .verification-header h1 { font-size: clamp(28px, 3vw, 42px); letter-spacing: -.04em; font-weight: 700; }
 .verification-header p, .verification-status p, .verification-info-grid p, .verification-feedback p { color: var(--brand-text-secondary); line-height: 1.5; }
 .verification-eyebrow { display: flex; align-items: center; gap: 6px; color: var(--brand-red-light) !important; font-size: 12px; font-weight: 650; }
-.verification-demo-label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #ed1f3755; padding: 6px 10px; border-radius: 7px; color: var(--brand-red-light); white-space: nowrap; }
 .portal .verification-status { padding: clamp(16px, 2vw, 28px); border-radius: 16px; --glass-rim: linear-gradient(140deg, #ed1f3770, #ffffff20 50%, #ed1f3740); flex-wrap: wrap; }
 .verification-status > div:nth-child(2), .verification-indicator > div { flex: 1; min-width: 160px; }
 .verification-status-icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 13px; background: #ed1f3715; border: 1px solid #ed1f3745; color: var(--brand-red-light); }

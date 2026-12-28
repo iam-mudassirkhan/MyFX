@@ -38,7 +38,6 @@ function Welcome({ name }: { name: string }) {
         <h1>Welcome Back, {name}!</h1>
         <p>Manage your accounts, funds and trading activity in one place.</p>
       </div>
-      <span className="portal-demo-label">Demo data</span>
     </GlassPanel>
   )
 }

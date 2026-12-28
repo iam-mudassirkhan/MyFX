@@ -122,7 +122,7 @@ export function PortalShell({ session, path, service, revision, signOut, childre
               <div className="portal-popover-heading"><strong>Language</strong></div><p className="portal-muted">English is currently available.</p>
             </PortalMenu>
             <PortalMenu key={'profile' + path} label={session.user.initials + ' profile menu'} trigger={<><span className="portal-avatar">{session.user.initials}</span><ChevronDown size={14} aria-hidden="true" /></>}>
-              <div className="portal-popover-heading"><strong>{session.user.name}</strong><span>Demo</span></div>
+              <div className="portal-popover-heading"><strong>{session.user.name}</strong></div>
               {client && <SiteLink href={destinations.settings.path}><UserRound size={17} aria-hidden="true" /> Profile &amp; settings</SiteLink>}
               <SiteLink href="/">Public website</SiteLink>
               <button type="button" onClick={signOut}><LogOut size={16} aria-hidden="true" /> Log out</button>

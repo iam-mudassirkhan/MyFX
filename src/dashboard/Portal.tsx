@@ -14,6 +14,7 @@ import { portalRole, roleLabels, roleLanding, signInPath } from './routes'
 import type { PortalSession } from './domain'
 import { useAccountRevision } from './useAccountRevision'
 import './portal.css'
+import './portal-theme.css'
 
 const AccountCreationPage = lazy(() => import('./AccountCreationPage'))
 const VerificationPage = lazy(() => import('./VerificationPage'))

@@ -71,7 +71,7 @@ for (const name of process.argv.slice(3).length ? process.argv.slice(3) : ['chro
       await page.getByRole('button', { name: 'Preview' }).first().focus()
       await page.keyboard.press('Enter')
     } else await page.getByRole('button', { name: 'Preview' }).first().click()
-    await page.getByRole('dialog', { name: 'Sample document preview' }).getByText('SAMPLE — DEMO ONLY').waitFor()
+    await page.getByRole('dialog', { name: 'Sample document preview' }).getByText('SAMPLE DOCUMENT', { exact: true }).waitFor()
     if (name === 'chrome') await page.keyboard.press('Escape')
     else await page.getByRole('button', { name: 'Close preview' }).click()
     await page.getByRole('button', { name: 'Replace sample' }).first().click()

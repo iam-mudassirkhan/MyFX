@@ -29,7 +29,7 @@ function ProfileFields({ profile }: { profile?: VerificationProfile }) {
 function SamplePreview({ sample, close }: { sample: SampleDocument; close: () => void }) {
   return <Modal onClose={close} className="verification-modal">
     <h2 id="dialog-heading" tabIndex={-1} data-dialog-initial-focus>Sample document preview</h2>
-    <div className="verification-sample"><FileText size={42} aria-hidden="true" /><strong>SAMPLE — DEMO ONLY</strong>
+    <div className="verification-sample"><FileText size={42} aria-hidden="true" /><strong>SAMPLE DOCUMENT</strong>
       <span>{sample.category.replaceAll('_', ' ')} · {sample.side} · {sample.sampleId}</span></div>
     <button type="button" className="accounts-secondary" onClick={close}>Close preview</button>
   </Modal>
@@ -42,7 +42,7 @@ function SampleSlot({ category, side, sample, change }: {
   return <GlassPanel className="verification-slot" interactive={false}>
     <div className="verification-slot-title"><FileText size={20} aria-hidden="true" /><strong>{side === 'single' ? 'Sample document' : side + ' side'}</strong></div>
     {sample ? <>
-      <p className="verification-muted">SAMPLE — DEMO ONLY · {sample.sampleId}</p>
+      <p className="verification-muted">SAMPLE DOCUMENT · {sample.sampleId}</p>
       <div className="verification-actions">
         <button type="button" className="accounts-secondary" onClick={() => setPreview(true)}>Preview</button>
         <button type="button" className="accounts-secondary" onClick={() => change({ ...sample, sampleId: sample.sampleId === 'sample-a' ? 'sample-b' : 'sample-a' })}><RefreshCw size={14} />Replace sample</button>
@@ -164,7 +164,6 @@ function Workflow({ initial, requirements, service, userId }: {
     <nav className="accounts-breadcrumb" aria-label="Breadcrumb"><SiteLink href={destinations.overview.path}>Dashboard</SiteLink><span>/</span><span aria-current="page">Identity Verification</span></nav>
     <header className="verification-header"><div><p className="verification-eyebrow"><ShieldCheck size={16} /> Client security</p>
       <h1>Identity Verification</h1><p>Manage your simulated verification steps and review status.</p></div>
-      <span className="verification-demo-label"><LockKeyhole size={15} /> Demo only</span>
     </header>
     {confirmed && <p className="verification-notice" role="status"><CheckCircle2 size={19} />Your demo verification request has been submitted and is pending simulated review. No real identity verification has been performed.</p>}
     {!visibleStep ? <>

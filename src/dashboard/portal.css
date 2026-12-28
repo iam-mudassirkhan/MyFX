@@ -168,18 +168,6 @@
 .portal-welcome-copy { position: relative; z-index: 1; text-shadow: 0 1px 8px #000; }
 .portal-welcome h1 { font-size: clamp(24px, 2.3vw, 37px); letter-spacing: -.04em; font-weight: 700; line-height: 1.13; }
 .portal-welcome p { color: var(--brand-text-secondary); margin-top: 6px; font-size: 13px; }
-.portal-demo-label {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  color: #ffd0d5;
-  background: #19090dea;
-  border: 1px solid #eb35545c;
-  border-radius: 5px;
-  padding: 3px 7px;
-  font-size: 10px;
-  font-weight: 650;
-}
 .portal-statistics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--portal-gap); margin: 0; }
 .portal .portal-stat, .portal .portal-panel {
   --glass-panel-surface: linear-gradient(150deg, #121214, #0a0a0b 48%, #070708 100%);

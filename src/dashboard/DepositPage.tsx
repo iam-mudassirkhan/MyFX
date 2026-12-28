@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Clock3, Copy, CreditCard, Landmark, LockKeyhole, Wallet, WalletCards } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Clock3, Copy, CreditCard, Landmark, Wallet, WalletCards } from 'lucide-react'
 import { GlassPanel } from '../components/ui/GlassPanel'
 import { SiteLink } from '../components/ui/SiteLink'
 import { visit } from '../routing'
@@ -114,7 +114,7 @@ function DepositFlow({ owner, service, options, accounts }: {
     <header className="deposit-header"><div><p className="deposit-eyebrow"><Wallet size={15} /> Funds management</p>
       <h1>{review ? 'Review deposit request' : 'Deposit Funds'}</h1>
       <p>Configure and review a simulated deposit for an eligible live account.</p></div>
-      <span className="deposit-demo"><LockKeyhole size={15} /> Demo only</span></header>
+      </header>
     <div className={'deposit-layout' + (review ? ' deposit-layout--review' : '')}>
       {review ? <GlassPanel className="portal-panel deposit-config" interactive={false}>
         <h2 ref={heading} tabIndex={-1}>Confirm your request</h2>
@@ -169,7 +169,7 @@ export function DepositStatus({ request, accountReference, options }: { request:
   }
   return <div className="deposit-page"><Breadcrumb />
     <header className="deposit-header"><div><p className="deposit-eyebrow"><Wallet size={15} /> Funds management</p><h1>Deposit details</h1></div>
-      <span className="deposit-demo"><LockKeyhole size={15} /> Demo only</span></header>
+      </header>
     <GlassPanel className="portal-panel deposit-config" interactive={false}>
       <div className="deposit-heading" role="status"><StatusIcon size={22} /><h2>{transactionLabels[request.status]}</h2></div>
       <p className="deposit-muted">{request.status === 'pending' || request.status === 'processing'

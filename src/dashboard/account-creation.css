@@ -74,3 +74,5 @@
 @media (pointer: coarse) {
   .creation-kind a, .creation-buttons a, .creation-buttons button { min-height: 44px; }
 }
+
+.portal .creation-note a { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }

@@ -2,9 +2,8 @@
 .deposit-header, .deposit-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .deposit-header h1 { font-size: clamp(28px, 3vw, 42px); font-weight: 700; letter-spacing: -.04em; }
 .deposit-header p, .deposit-muted, .deposit-config p { color: var(--brand-text-secondary); line-height: 1.5; }
-.deposit-eyebrow, .deposit-demo, .deposit-heading { color: var(--brand-red-light) !important; display: flex; align-items: center; gap: 7px; }
+.deposit-eyebrow, .deposit-heading { color: var(--brand-red-light) !important; display: flex; align-items: center; gap: 7px; }
 .deposit-eyebrow { font-size: 12px; font-weight: 650; }
-.deposit-demo { border: 1px solid #ed1f3755; border-radius: 7px; padding: 6px 10px; }
 .deposit-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: var(--portal-gap); align-items: start; }
 .deposit-form, .deposit-config, .deposit-summary { min-width: 0; }
 .portal .deposit-config, .portal .deposit-summary { padding: clamp(16px, 1.8vw, 28px); }
