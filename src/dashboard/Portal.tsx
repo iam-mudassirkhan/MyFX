@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react'
+import { ArrowLeft, ShieldAlert, Wrench } from 'lucide-react'
+import { SiteLink } from '../components/ui/SiteLink'
+import { GlassPanel } from '../components/ui/GlassPanel'
+import { replaceLocation } from '../routing'
+import { ClientOverview } from './ClientOverview'
+import { PortalShell } from './PortalShell'
+import { demoAuthentication } from './demoAuthentication'
+import { demoServices } from './demoServices'
+import { destinations } from './navigation'
+import { hasPermission } from './permissions'
+import { portalRole, roleLabels, roleLanding, signInPath } from './routes'
+import type { PortalSession } from './domain'
+import './portal.css'
+
+function StatusPanel({ title, message, href, action, denied = false }: {
+  title: string; message: string; href: string; action: string; denied?: boolean
+}) {
+  const Icon = denied ? ShieldAlert : Wrench
+  return <GlassPanel className="portal-status-panel" interactive={false}>
+    <Icon size={30} aria-hidden="true" />
+    <h1>{title}</h1>
+    <p>{message}</p>
+    <SiteLink className="portal-primary" href={href}><ArrowLeft size={16} aria-hidden="true" />{action}</SiteLink>
+  </GlassPanel>
+}
+
+export default function Portal({ path }: { path: string }) {
+  const [session, setSession] = useState<PortalSession | null>()
+  useEffect(() => {
+    let active = true
+    void demoAuthentication.restore().then((current) => {
+      if (active) setSession(current)
+    })
+    return () => { active = false }
+  }, [])
+  useEffect(() => {
+    if (session === null) replaceLocation(new URL(signInPath, location.origin))
+  }, [session])
+
+  if (!session) return <main className="portal-loading" role="status">Opening Foxnance portal…</main>
+
+  const allowed = portalRole(path) === session.role
+  const home = roleLanding[session.role]
+  const clientOverview = session.role === 'CLIENT' && (path === home || path === '/client') && hasPermission(session, 'client:overview')
+  const module = Object.values(destinations).find((item) => item.path === path)
+  const title = session.role === 'CLIENT' ? module?.label ?? 'Client module' : roleLabels[session.role] + ' Dashboard'
+  return (
+    <PortalShell path={path} session={session} service={demoServices.dashboard} signOut={() => {
+      void demoAuthentication.signOut().then(() => setSession(null))
+    }}>
+      {!allowed
+        ? <StatusPanel denied title="Access denied" message="This area belongs to a different portal role." href={home} action="Back to your dashboard" />
+        : clientOverview ? <ClientOverview session={session} services={demoServices} />
+          : <StatusPanel title={title} message="This module is planned for a later phase. Actions and data for this module are currently unavailable."
+            href={path === home || session.role !== 'CLIENT' ? '/' : home}
+            action={path === home || session.role !== 'CLIENT' ? 'Public website' : 'Back to dashboard'} />}
+    </PortalShell>
+  )
+}

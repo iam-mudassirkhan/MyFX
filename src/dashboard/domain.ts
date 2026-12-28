@@ -1,0 +1,107 @@
+import type { Role } from './routes'
+
+export type Permission = 'client:overview'
+export type Money = Readonly<{ minor: number; currency: 'USD' }>
+export type Timestamp = string
+
+export interface UserProfile {
+  id: string
+  name: string
+  initials: string
+  clientReference?: string
+  language: 'en'
+}
+export interface PortalSession {
+  kind: 'demo'
+  role: Role
+  user: UserProfile
+  permissions: readonly Permission[]
+}
+export interface TradingAccount {
+  id: string
+  reference: string
+  name: string
+  kind: 'live' | 'demo'
+  platform: 'MT5' | 'WebTrader'
+  balance: Money
+  equity: Money
+  usedMargin: Money
+  leverage: string
+  status: 'active' | 'pending' | 'inactive'
+}
+export interface AccountSummary {
+  balance: Money
+  equity: Money
+  freeMargin: Money
+  floatingProfit: Money
+  returnBasisPoints: number
+}
+export const performanceRanges = ['1D', '1W', '1M', '3M', '6M', '1Y'] as const
+export type PerformanceRange = typeof performanceRanges[number]
+export interface PerformancePoint {
+  at: Timestamp
+  equity: Money
+}
+export interface FinancialTransaction {
+  id: string
+  accountId: string
+  type: 'deposit' | 'withdrawal' | 'transfer'
+  amount: Money
+  at: Timestamp
+  status: 'pending' | 'completed' | 'rejected'
+}
+export interface PortalNotification {
+  id: string
+  title: string
+  description: string
+  at: Timestamp
+  read: boolean
+}
+export interface KycStatus {
+  userId: string
+  status: 'unverified' | 'in_review' | 'verified' | 'rejected'
+}
+export interface SupportTicket {
+  id: string
+  userId: string
+  subject: string
+  status: 'open' | 'resolved'
+}
+export interface PartnerProfile {
+  userId: string
+  referralCode: string
+  status: 'pending' | 'active' | 'inactive'
+}
+export interface ApprovalRequest {
+  id: string
+  userId: string
+  kind: 'withdrawal' | 'kyc' | 'account' | 'permission'
+  referenceId: string
+  status: 'pending' | 'approved' | 'rejected'
+}
+
+export interface Page<T> {
+  items: readonly T[]
+  nextCursor?: string
+}
+export interface AuthenticationService {
+  signIn(email: string, password: string, signal: AbortSignal): Promise<PortalSession>
+  restore(): Promise<PortalSession | null>
+  signOut(): Promise<void>
+}
+export interface DashboardService {
+  summary(userId: string, signal: AbortSignal): Promise<AccountSummary>
+  performance(userId: string, range: PerformanceRange, signal: AbortSignal): Promise<readonly PerformancePoint[]>
+  notifications(userId: string, signal: AbortSignal): Promise<Page<PortalNotification>>
+}
+export interface TradingAccountService {
+  list(userId: string, signal: AbortSignal): Promise<Page<TradingAccount>>
+}
+export interface TransactionService {
+  recent(userId: string, signal: AbortSignal): Promise<Page<FinancialTransaction>>
+}
+export interface PortalServices {
+  dashboard: DashboardService
+  accounts: TradingAccountService
+  transactions: TransactionService
+}

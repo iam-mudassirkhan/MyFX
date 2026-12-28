@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
 import { Modal } from '../ui/Modal'
-import { loginAvailable, signIn } from '../../auth/loginApi'
+import { demoLoginAvailable, loginAvailable, signIn } from '../../auth/loginApi'
+import { visit } from '../../routing'
 import '../../styles/signup.css'
 
 export function LoginDialog({ onClose, onSignUp, accountName }: { onClose: () => void; onSignUp: () => void; accountName?: string }) {
@@ -24,8 +25,11 @@ export function LoginDialog({ onClose, onSignUp, accountName }: { onClose: () =>
     setPending(true)
     setNotice('')
     try {
-      await signIn(String(data.get('email')), String(data.get('password')), controller.signal)
-      if (!controller.signal.aborted) onClose()
+      const destination = await signIn(String(data.get('email')), String(data.get('password')), controller.signal)
+      if (!controller.signal.aborted) {
+        if (destination) visit(new URL(destination, location.origin))
+        else onClose()
+      }
     } catch {
       if (!controller.signal.aborted) setNotice('Unable to log in. Check your details and try again.')
     } finally {
@@ -57,7 +61,8 @@ export function LoginDialog({ onClose, onSignUp, accountName }: { onClose: () =>
             </button>
           </span>
         </div>
-        {notice && <p className="signup-notice" role="status">{notice}</p>}
+        {notice && <p className="signup-notice" role={loginAvailable ? 'alert' : 'status'}>{notice}</p>}
+        {demoLoginAvailable && <p className="login-availability">Demo access only. Use your assigned demo credentials.</p>}
         {!loginAvailable && <p className="login-availability">Account login is being connected. Credentials will not be sent yet.</p>}
         <div className="signup-actions"><button className="fx-button fx-primary" disabled={pending}>{pending ? 'Logging in…' : 'Log in'}</button></div>
       </form>

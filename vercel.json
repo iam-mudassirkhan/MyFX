@@ -1,5 +1,10 @@
 {
   "rewrites": [
+    { "source": "/sign-in", "destination": "/index.html" },
+    { "source": "/client/:path*", "destination": "/index.html" },
+    { "source": "/super-admin/:path*", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" },
+    { "source": "/sales/:path*", "destination": "/index.html" },
     { "source": "/markets/forex", "destination": "/index.html" },
     { "source": "/markets/precious-metals", "destination": "/index.html" },
     { "source": "/markets/indices", "destination": "/index.html" },

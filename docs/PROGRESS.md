@@ -357,3 +357,13 @@ The headline now rotates automatically every five seconds without a play or paus
 
 - Applied the supplied wording to the shared footer and Company Legal Documents page, including the risk and restricted-jurisdiction pages.
 - The supplied entity name and registration number are displayed as provided. Their relationship to Foxnance and the jurisdiction restrictions should be verified before publication.
+
+## Phase 4.1.0–4.1.1 | Backend-ready Client Dashboard
+
+- Added the lazy-loaded portal, demo authentication and role guards, shared responsive shell, and Client Dashboard overview. The overview includes live/demo account views, summary balances, the account-performance chart, eight quick actions, recent transactions and a notification preview.
+- Checkout uses existing Foxnance media and bundling. The standard production build validated all 81 required media files. The demo production preview decoded the Git-tracked brand image at DPR 2.
+- ESLint, TypeScript, standard production build, homepage, signup and TradingView ticker tests passed. A separate smoke check rendered 23 public routes and verified the shared footer and disabled demo access in the standard build.
+- Dashboard flows passed Chrome in development and Chrome, Edge, Firefox and Windows WebKit in the local production preview. Chrome checked 320–2560 px, touch, DPR 3, reduced motion, keyboard and automated accessibility. The development fixture verified loading, empty, error and retry states. Physical devices and native Safari remain unverified.
+- Local production Chrome reported a 152 ms first contentful paint in one authenticated reload. Three warm reloads reached the balance cards in 1,017–1,074 ms. These are localhost measurements. The portal was split into about 10.23 kB gzip JavaScript and 3.78 kB gzip CSS.
+- The legal regression still fails on the pre-existing FoxMatic versus MaziMatic entity-name expectation. Legal content is unchanged in this phase.
+- QA captures are in .tools/qa/client-dashboard. See [Client Dashboard](CLIENT_DASHBOARD.md) for role paths, credentials, preview configuration and the backend integration handoff. Only the overview and shared portal foundation are complete. The remaining modules and real integrations require later phases.

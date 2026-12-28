@@ -7,4 +7,4 @@
 5. Integrate MT5 and payment gateways through authorized interfaces.
 6. Test security, fix issues and complete final deployment.
 
-Only Phase 1 has been authorized. Daily progress and preview notes belong in the progress log. External previews require permission.
+The public frontend is implemented. The current approved work covers Phase 4.1.0 and 4.1.1, the shared portal foundation and Client Dashboard overview. Daily progress and preview notes belong in the progress log. External previews require permission.

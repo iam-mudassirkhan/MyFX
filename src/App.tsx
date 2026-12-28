@@ -42,8 +42,10 @@ import { LegalPolicyPage } from './pages/LegalPolicyPage'
 import { legalDocuments, legalDocumentPath } from './data/legalDocuments'
 import { AccountAccess, type AccountChoice } from './auth/AccountAccess'
 import { LoginDialog } from './components/auth/LoginDialog'
+import { portalRole, signInPath } from './dashboard/routes'
 
 const SignupDialog = lazy(() => import('./components/auth/SignupDialog'))
+const Portal = lazy(() => import('./dashboard/Portal'))
 
 const instrumentPages = new Map([
   [aboutUsPath, <AboutUsPage />],
@@ -79,12 +81,13 @@ export function App() {
   }, [path])
 
   if (path === accountsPath) return null
+  if (portalRole(path)) return <Suspense fallback={<main role="status">Opening Foxnance portal…</main>}><Portal path={path} /></Suspense>
   return <Site key={path} path={path} />
 }
 
 function Site({ path }: { path: string }) {
   const [info, open] = useState<Preview | null>(null)
-  const [auth, setAuth] = useState<'signup' | 'login' | null>(null)
+  const [auth, setAuth] = useState<'signup' | 'login' | null>(path === signInPath ? 'login' : null)
   const [accountChoice, setAccountChoice] = useState<AccountChoice | undefined>()
   const signupTrigger = useRef<HTMLElement | null>(null)
   useLayoutEffect(() => {
@@ -96,6 +99,10 @@ function Site({ path }: { path: string }) {
   const cardTilt = useCardTilt()
   const edgeTargets = useEdgeMotion(cardTilt)
   const close = () => open(null)
+  const closeAuth = () => {
+    setAuth(null)
+    if (path === signInPath) replaceLocation(new URL('/', location.origin))
+  }
   const onOpenAccount = (trigger: HTMLElement, account?: AccountChoice) => {
     signupTrigger.current = trigger
     setAccountChoice(account)
@@ -136,14 +143,14 @@ function Site({ path }: { path: string }) {
       <EdgeTraces targets={edgeTargets} />
       {auth === 'signup' && (
         <Suspense fallback={
-          <Modal onClose={() => setAuth(null)}>
+          <Modal onClose={closeAuth}>
             <h2 id="dialog-heading">Loading sign-up</h2>
           </Modal>
         }>
-          <SignupDialog onClose={() => setAuth(null)} onLogin={() => setAuth('login')} accountName={accountChoice?.title} />
+          <SignupDialog onClose={closeAuth} onLogin={() => setAuth('login')} accountName={accountChoice?.title} />
         </Suspense>
       )}
-      {auth === 'login' && <LoginDialog onClose={() => setAuth(null)} onSignUp={() => setAuth('signup')} accountName={accountChoice?.title} />}
+      {auth === 'login' && <LoginDialog onClose={closeAuth} onSignUp={() => setAuth('signup')} accountName={accountChoice?.title} />}
       {info && (
         <Modal onClose={close}>
           <div className="fx-kicker">Website preview</div>
