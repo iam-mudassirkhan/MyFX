@@ -69,7 +69,7 @@ for (const name of checks) {
     await page.getByRole('alert').filter({ hasText: 'Unable to log in' }).waitFor()
     await signIn(page, 'client@foxnance.com')
     await reaches(page, '/client/dashboard')
-    await page.getByRole('heading', { name: 'Welcome Back, John Doe!' }).waitFor()
+    await page.getByRole('heading', { name: 'Welcome Back, Samar Khan!' }).waitFor()
     await page.getByText('$5,000.00', { exact: true }).waitFor()
     assert.equal(await page.getByText('$5,320.50', { exact: true }).count(), 1)
     assert.equal(await page.getByText('$4,820.50', { exact: true }).count(), 1)
