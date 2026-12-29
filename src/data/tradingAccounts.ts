@@ -52,7 +52,7 @@ export const accounts: readonly TradingAccount[] = [
     cardArtwork: '/foxnance/home-icons/fox-prime.webp',
     accent: true,
     isFeatured: true,
-    badgeLabel: 'Most Selling',
+    badgeLabel: 'Featured',
   },
   {
     id: 'fox-raw',

@@ -77,7 +77,7 @@ async function verify(browser, engine, mobile) {
     assert.deepEqual(await page.locator('.account-glass > strong').allTextContents(), deposits)
     assert.equal(
       await page.locator('.account-featured .account-badge').innerText(),
-      'Most Selling',
+      'Featured',
     )
     assert.equal(await page.locator('video').count(), 0)
     assert(!requests.some((url) => url.includes('fox-hero')))

@@ -20,7 +20,7 @@ try {
     await disclosures.first().waitFor()
     const legalCopy = await disclosures.allTextContents()
     assert.equal(legalCopy.length, 6)
-    assert.match(legalCopy[3], /MaziMatic Financial Services Limited is registered under Saint Lucia Registry of International Business Companies with registration number 2021-03041\./)
+    assert.match(legalCopy[3], /FoxMatic Financial Services Limited is registered under Saint Lucia Registry of International Business Companies with registration number 2021-03041\./)
     assert.match(legalCopy[5], /Afghanistan, Angola, Bahamas/)
     for (const slug of policies) {
       const path = '/company/legal-documents/' + slug
