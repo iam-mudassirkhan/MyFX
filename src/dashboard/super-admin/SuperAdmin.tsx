@@ -1,0 +1,76 @@
+import { useMemo } from 'react'
+import { ArrowLeft, ArrowRight, Bell, ChevronRight, Menu } from 'lucide-react'
+import { GlassPanel } from '../../components/ui/GlassPanel'
+import { SiteLink } from '../../components/ui/SiteLink'
+import { PortalShell } from '../PortalShell'
+import { PortalMenu } from '../PortalMenu'
+import { ResourceStatus } from '../ResourceStatus'
+import { usePortalResource } from '../usePortalResource'
+import type { PortalServices, PortalSession } from '../domain'
+import { destinations, nav } from './navigation'
+import { Search } from './Search'
+import { createPlatformService } from './service'
+import './shell.css'
+
+function Navigation({ path, close, count }: { path: string; close?: () => void; count: number }) {
+  return <nav className="portal-nav" aria-label="Portal navigation">
+    {Object.values(nav).map(({icon: Icon,label,path:href,arrow}) =>
+      <SiteLink key={href} className="portal-nav-link" href={href} onClick={close} aria-current={path === href ? 'page' : undefined}>
+        <Icon size={16} aria-hidden /><span>{label}</span>
+        {arrow && <ChevronRight size={13} aria-hidden />}
+        {href === nav.notifications.path && count > 0 && <b className="sa-count">{count}</b>}
+      </SiteLink>)}
+    <GlassPanel className="portal-promotion" interactive={false}><strong>Platform Control</strong>
+      <p>Manage the entire Foxnance ecosystem from a single dashboard.</p>
+      <SiteLink href={nav.settings.path} onClick={close} className="portal-primary">System Settings <ArrowRight size={14} /></SiteLink>
+    </GlassPanel>
+    <svg viewBox="0 0 200 86" className="sa-wave" aria-hidden>
+      {Array.from({ length: 28 },(_,i) => <path key={i} d={'M0 84 Q60 ' + (15+i) + ' 110 ' + (41-i*.4) + ' T220 ' + i*2} />)}
+    </svg>
+  </nav>
+}
+
+interface Props {
+  path: string
+  session: PortalSession
+  services: PortalServices
+  revision: number
+  signOut: () => void
+}
+export default function SuperAdmin({path,session,services,revision,signOut}: Props) {
+  const service = useMemo(() => createPlatformService(session,services),[session,services])
+  const notices = usePortalResource(service.notifications,revision)
+  const events = notices.state.status === 'success' ? notices.state.data.items : []
+  const current = path === '/super-admin' ? nav.home : Object.values(destinations).find(d => d.path === path)
+  const tools = <>
+    <Search key={path} service={service} revision={revision} />
+    <PortalMenu key={'alerts'+path} label="Platform notifications" trigger={<><Bell size={19} />
+      {events.length > 0 && <i className="portal-bell-dot" />}</>}>
+      <div className="portal-popover-heading"><strong>Notifications</strong></div>
+      {notices.state.status !== 'success' ? <ResourceStatus status={notices.state.status} retry={notices.retry} />
+        : events.length ? events.slice(0,5).map(e => <SiteLink key={e.id} href={destinations[e.module].path}>{e.label} · {e.detail}</SiteLink>)
+        : <p>No new client activity.</p>}
+      <SiteLink href={nav.notifications.path}>View all notifications <ArrowRight size={14} /></SiteLink>
+    </PortalMenu>
+  </>
+  return <PortalShell session={session} revision={revision} path={path} service={services.dashboard} signOut={signOut} options={{
+    className:'sa', navigation: close => <Navigation path={current?.path ?? path} count={events.length} close={close} />,
+    heading: <><SiteLink href={nav.home.path} className="sa-brand"><img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" /></SiteLink>
+      <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
+    tools, profile:<span className="sa-profile">Super Admin<small>Platform Owner</small></span>,
+  }}>
+    {toggle => <>
+      <div className="sa-welcome">
+        <button className="portal-icon-button" onClick={toggle} aria-label="Toggle sidebar"><Menu size={20} /></button>
+        <div><h2>{current === nav.home ? 'Welcome, Super Admin' : current?.label ?? 'Unknown module'}</h2>
+          <p>You have full control over the Foxnance platform. Monitor operations, manage users, set permissions, and configure approval rules.</p>
+        </div>
+      </div>
+      {current !== nav.home && <GlassPanel className="portal-status-panel" interactive={false}>
+        <h2>{current ? 'Upcoming module' : 'Page unavailable'}</h2>
+        <p>{current?.label ?? 'This page'} is unavailable in this preview. No changes can be made here.</p>
+        <SiteLink href={nav.home.path} className="portal-primary"><ArrowLeft size={16}/>Back to dashboard</SiteLink>
+      </GlassPanel>}
+    </>}
+  </PortalShell>
+}

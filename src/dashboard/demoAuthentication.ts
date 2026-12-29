@@ -1,6 +1,7 @@
 import type { AuthenticationService, PortalSession } from './domain'
 import { dashboardDemoEnabled } from './config'
-import { roleLabels, roleLanding, type Role } from './routes'
+import { roleLanding, type Role } from './routes'
+import { demoProfile } from './demoProfile'
 
 const sessionKey = 'foxnance.dashboard-demo.v1'
 const demoRoles: Readonly<Record<string, Role>> = {
@@ -15,14 +16,9 @@ function demoSession(role: Role): PortalSession {
   return {
     kind: 'demo',
     role,
-    user: {
-      id: 'demo-' + role.toLowerCase(),
-      name: role === 'CLIENT' ? 'John Doe' : 'Demo ' + roleLabels[role],
-      initials: role === 'CLIENT' ? 'JD' : 'FX',
-      clientReference: role === 'CLIENT' ? 'FX10045678' : undefined,
-      language: 'en',
-    },
-    permissions: role === 'CLIENT' ? ['client:overview', 'client:accounts', 'client:kyc', 'client:funds'] : [],
+    user: demoProfile(role),
+    permissions: role === 'CLIENT' ? ['client:overview', 'client:accounts', 'client:kyc', 'client:funds']
+      : role === 'SUPER_ADMIN' ? ['platform:view'] : [],
   }
 }
 

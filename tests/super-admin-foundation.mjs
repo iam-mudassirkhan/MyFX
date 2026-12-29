@@ -1,0 +1,57 @@
+import { createRequire } from 'node:module'
+import assert from 'node:assert/strict'
+const { chromium } = createRequire(new URL('../.tools/package.json',import.meta.url))('playwright-core')
+const base = process.argv[2] ?? 'http://127.0.0.1:5232'
+const browser = await chromium.launch({ channel:'chrome' })
+try {
+  for (const user of ['superadmin','admin','sales','client']) {
+    const page = await browser.newPage({ viewport:{width:1440,height:900} })
+    page.setDefaultTimeout(15000)
+    page.on('pageerror',e=>console.error(e))
+    await page.route('https://**/*',r=>r.abort())
+    const home = '/super-admin/dashboard'
+    await page.goto(base + home,{waitUntil:'domcontentloaded'})
+    await page.waitForURL('**/sign-in')
+    await page.getByLabel('Email address').fill(user+'@foxnance.com')
+    await page.getByLabel('Password',{exact:true}).fill('123456')
+    await page.getByRole('button',{name:'Log in',exact:true}).click()
+    if (user !== 'superadmin') {
+      await page.waitForURL('**/'+user+'/dashboard')
+      await page.goto(base+'/super-admin/approvals')
+      await page.getByRole('heading',{name:'Access denied'}).waitFor()
+      assert.equal(await page.locator('.sa').count(),0)
+    } else {
+      await page.waitForURL('**'+home)
+      await page.reload()
+      await page.getByRole('heading',{name:'Super Admin Dashboard'}).waitFor()
+      assert.equal(await page.locator('.portal-nav-link').count(),17)
+      const toggle = page.getByRole('button',{name:'Toggle sidebar'})
+      await toggle.click()
+      assert.equal(await page.locator('aside').isVisible(), false)
+      await toggle.click()
+      await page.getByRole('link',{name:'Sales Team',exact:true}).click()
+      await page.getByRole('heading',{name:'Upcoming module'}).waitFor()
+      await page.getByText('Back to dashboard').click()
+      const search = page.getByLabel('Search platform')
+      await search.fill('MT5-784564')
+      await page.locator('.sa-results a').first().waitFor()
+      await search.press('ArrowDown')
+      await page.keyboard.press('Escape')
+      assert.equal(await search.evaluate(el=>el===document.activeElement),true)
+      await page.getByLabel('Clear search').click()
+      for(const width of [820,320]){
+        await page.setViewportSize({width,height:750})
+        await toggle.click()
+        await page.getByRole('dialog').getByText('Approval Center').click()
+        await page.getByRole('heading',{name:'Upcoming module'}).waitFor()
+        await page.getByText('Back to dashboard').click()
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+      }
+      await page.getByLabel('SA profile menu').click()
+      await page.getByText('Log out',{exact:true}).click()
+      await page.waitForURL('**/sign-in')
+    }
+    console.log(user,'passed')
+    await page.close()
+  }
+} finally {await browser.close()}

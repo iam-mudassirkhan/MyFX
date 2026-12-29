@@ -68,8 +68,18 @@ function useNotifications(session: PortalSession, service: DashboardService, rev
   return usePortalResource(load, revision)
 }
 
-export function PortalShell({ session, path, service, revision, signOut, children }: {
-  session: PortalSession; path: string; service: DashboardService; revision: number; signOut: () => void; children: ReactNode
+interface ShellOptions {
+  className: string
+  navigation: (close?: () => void) => ReactNode
+  heading: ReactNode
+  tools: ReactNode
+  profile: ReactNode
+}
+
+export function PortalShell({ session, path, service, revision, signOut, children, options }: {
+  session: PortalSession; path: string; service: DashboardService; revision: number; signOut: () => void
+  children: ReactNode | ((toggleSidebar: () => void) => ReactNode)
+  options?: ShellOptions
 }) {
   const [collapsed, setCollapsed] = useState(false)
   const [drawer, setDrawer] = useState(false)
@@ -102,26 +112,27 @@ export function PortalShell({ session, path, service, revision, signOut, childre
   }
   const navigation = { path, home: roleLanding[session.role], client, unread }
   return (
-    <div className={'fx portal' + (collapsed ? ' portal-collapsed' : '')}>
+    <div className={'fx portal ' + (options?.className ?? '') + (collapsed ? ' portal-collapsed' : '')}>
       <a className="skip" href="#portal-main">Skip to dashboard content</a>
       <aside className="portal-sidebar">
         <SiteLink href={roleLanding[session.role]} className="portal-logo" aria-label="Foxnance dashboard">
           <img src="/foxnance/brand.webp" width="580" height="192" alt="Foxnance" />
         </SiteLink>
-        <PortalNavigation key={path} {...navigation} />
+        {options?.navigation() ?? <PortalNavigation key={path} {...navigation} />}
       </aside>
       <div className="portal-workspace">
         <header className="portal-header">
-          <div className="portal-identity">
+          {options?.heading ?? <div className="portal-identity">
             <button type="button" className="portal-icon-button" aria-label="Toggle sidebar" onClick={toggleSidebar}><PanelLeft size={21} aria-hidden="true" /></button>
             <div><strong>Hello, {session.user.name}</strong><small>{client ? 'Client ID: ' + session.user.clientReference : roleLabels[session.role]}</small></div>
-          </div>
+          </div>}
+          {options?.tools}
           <div className="portal-header-actions">
             {client && <Notifications key={'notifications' + path} resource={notices} unread={unread} markRead={markRead} />}
             <PortalMenu key={'language' + path} label="EN, Language, English" trigger={<><Globe2 size={17} aria-hidden="true" /><span>EN</span><ChevronDown size={13} aria-hidden="true" /></>}>
               <div className="portal-popover-heading"><strong>Language</strong></div><p className="portal-muted">English is currently available.</p>
             </PortalMenu>
-            <PortalMenu key={'profile' + path} label={session.user.initials + ' profile menu'} trigger={<><span className="portal-avatar">{session.user.initials}</span><ChevronDown size={14} aria-hidden="true" /></>}>
+            <PortalMenu key={'profile' + path} label={session.user.initials + ' profile menu'} trigger={<><span className="portal-avatar">{session.user.initials}</span>{options?.profile}<ChevronDown size={14} aria-hidden="true" /></>}>
               <div className="portal-popover-heading"><strong>{session.user.name}</strong></div>
               {client && <SiteLink href={destinations.settings.path}><UserRound size={17} aria-hidden="true" /> Profile &amp; settings</SiteLink>}
               <SiteLink href="/">Public website</SiteLink>
@@ -129,11 +140,11 @@ export function PortalShell({ session, path, service, revision, signOut, childre
             </PortalMenu>
           </div>
         </header>
-        <main className="portal-main" id="portal-main" ref={main} tabIndex={-1}>{children}</main>
+        <main className="portal-main" id="portal-main" ref={main} tabIndex={-1}>{typeof children === 'function' ? children(toggleSidebar) : children}</main>
       </div>
       {drawer && <Modal drawer className="portal-drawer" onClose={() => setDrawer(false)}>
         <h2 id="dialog-heading" tabIndex={-1} data-dialog-initial-focus>Portal navigation</h2>
-        <PortalNavigation key={path} {...navigation} onNavigate={() => setDrawer(false)} />
+        {options?.navigation(() => setDrawer(false)) ?? <PortalNavigation key={path} {...navigation} onNavigate={() => setDrawer(false)} />}
       </Modal>}
     </div>
   )

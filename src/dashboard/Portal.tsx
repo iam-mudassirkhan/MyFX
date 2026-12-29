@@ -22,6 +22,7 @@ const DepositPage = lazy(() => import('./DepositPage'))
 const WithdrawalPage = lazy(() => import('./WithdrawalPage'))
 const TransferPage = lazy(() => import('./TransferPage'))
 const TransactionHistoryPage = lazy(() => import('./TransactionHistoryPage'))
+const SuperAdmin = lazy(() => import('./super-admin/SuperAdmin'))
 
 function StatusPanel({ title, message, href, action, denied = false }: {
   title: string; message: string; href: string; action: string; denied?: boolean
@@ -52,6 +53,12 @@ export default function Portal({ path }: { path: string }) {
   if (!session) return <main className="portal-loading" role="status">Opening Foxnance portal…</main>
 
   const allowed = portalRole(path) === session.role
+  if (allowed && hasPermission(session, 'platform:view')) {
+    return <Suspense fallback={<main className="portal-loading" role="status">Opening platform overview…</main>}>
+      <SuperAdmin session={session} path={path} services={demoServices} revision={accountRevision}
+        signOut={() => { void demoAuthentication.signOut().then(() => setSession(null)) }} />
+    </Suspense>
+  }
   const accountRoot = '/client/trading-accounts'
   const accountMatch = path.match(/^\/client\/trading-accounts\/([^/]+)(\/platform)?$/)
   const accountsAllowed = session.role === 'CLIENT' && hasPermission(session, 'client:accounts')
