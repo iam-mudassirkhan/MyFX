@@ -59,6 +59,11 @@ try {
       await page.reload({ waitUntil: 'domcontentloaded' })
       await page.locator('.portal').waitFor()
       assert.equal(new URL(page.url()).pathname, path)
+      if (email === 'superadmin@foxnance.com') {
+        await page.getByRole('heading', { name: 'Super Admin Dashboard' }).waitFor()
+        await page.getByText('Total Clients', { exact: true }).first().waitFor()
+        assert.equal(await page.getByText('This module is planned for a later phase.', { exact: false }).count(), 0)
+      }
       await context.close()
     }
     console.log('Vercel preview build, four demo roles, invalid password and refresh passed')
