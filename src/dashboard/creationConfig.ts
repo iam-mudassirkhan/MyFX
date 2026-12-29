@@ -1,4 +1,5 @@
 import { accounts } from '../data/tradingAccounts'
+import { featuredAccountBadge } from './accountFeature'
 import type { CreationDraft, CreationEligibility, CreationErrors, CreationOptions } from './creationDomain'
 
 // Provisional values for the local demonstration. Client approval is required for production.
@@ -6,7 +7,7 @@ export const creationOptions: CreationOptions = {
   types: accounts.map((type) => ({
     id: type.id, title: type.title, minimumLiveDeposit: { minor: type.minimum * 100, currency: type.currency },
     maxLeverage: type.maxLeverage, currency: type.currency, artwork: type.cardArtwork,
-    featured: type.isFeatured, badgeLabel: type.badgeLabel,
+    featured: type.isFeatured, badgeLabel: featuredAccountBadge(type.title),
   })),
   platforms: [{ id: 'MT5', available: true }, { id: 'WebTrader', available: false }],
   demoBalances: [100000, 1000000, 5000000].map((minor) => ({ minor, currency: 'USD' })),

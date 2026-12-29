@@ -28,7 +28,7 @@ function defaultDraft(kind: AccountKind, options: CreationOptions): CreationDraf
 function TypeSelection({ options, draft, change }: { options: CreationOptions; draft: CreationDraft; change: (draft: CreationDraft) => void }) {
   return <fieldset className="creation-types">
     <legend>Choose an account type</legend>
-    <p className="creation-muted">{draft.kind === 'demo' ? 'Each type uses virtual funds. No real deposit is required.' : 'Sample funding and leverage values are illustrative and require client approval.'}</p>
+    <p className="creation-muted">{draft.kind === 'demo' ? 'Each type uses virtual funds. No real deposit is required.' : 'Funding and leverage values are illustrative and require client approval.'}</p>
     <div className="creation-type-grid">{options.types.map((type) => {
       const selected = draft.typeId === type.id
       return <GlassPanel key={type.id} className={'creation-type-card glass-panel--raised' + (type.featured ? ' creation-featured' : '') + (selected ? ' creation-selected' : '')}>
@@ -41,8 +41,8 @@ function TypeSelection({ options, draft, change }: { options: CreationOptions; d
             <span className="creation-radio" aria-hidden="true">{selected && <Check size={13} />}</span></span>
           <span className="creation-art"><img src={type.artwork} alt="" width="180" height="112" decoding="async" /></span>
           {type.featured && type.badgeLabel && <span className="creation-badge">{type.badgeLabel}</span>}
-          <span className="creation-type-meta"><span>Sample minimum deposit</span><strong>{money(type.minimumLiveDeposit)}</strong></span>
-          <span className="creation-type-meta"><span>Sample maximum leverage</span><strong>Up to {type.maxLeverage}</strong></span>
+          <span className="creation-type-meta"><span>Minimum deposit</span><strong>{money(type.minimumLiveDeposit)}</strong></span>
+          <span className="creation-type-meta"><span>Maximum leverage</span><strong>Up to {type.maxLeverage}</strong></span>
         </label>
       </GlassPanel>
     })}</div>
@@ -100,7 +100,7 @@ function Review({ draft, options, eligibility, verificationStatus }: { draft: Cr
     ['Account category', kindLabel(draft.kind)], ['Account type', type?.title ?? 'Unavailable'],
     ['Platform', draft.platform === 'MT5' ? 'MetaTrader 5' : 'Foxnance WebTrader'],
     ['Base currency', draft.currency], ['Leverage preference', 'Up to ' + draft.leverage],
-    draft.kind === 'live' ? ['Sample minimum deposit', type ? money(type.minimumLiveDeposit) : 'Unavailable'] :
+    draft.kind === 'live' ? ['Minimum deposit', type ? money(type.minimumLiveDeposit) : 'Unavailable'] :
       ['Virtual starting balance', money({ minor: draft.virtualBalanceMinor ?? 0, currency: draft.currency })],
   ]
   return <GlassPanel className="portal-panel creation-review" interactive={false}>
