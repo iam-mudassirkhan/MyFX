@@ -35,3 +35,5 @@ Email, SMS and push are unavailable. Future preferences must distinguish in-app 
 ## Phase 4.1.12 integration
 
 The client workspace supplies support creation, status and reply events with stable source IDs. Promotional opt-out periods filter optional in-app events without deleting read history. Important financial and security notices remain enabled. See SUPPORT_ARCHITECTURE.md and CLIENT_PROFILE_SECURITY_ARCHITECTURE.md.
+
+If workspace data cannot be read, financial and other authoritative notices stay visible. Notification Center indicates that workspace updates are temporarily unavailable. Promotional notices are omitted if consent preferences cannot be verified, and saved read markers are preserved.

@@ -39,12 +39,15 @@ npm run lint
 npm run typecheck
 npm run build
 npm run test:home
+npm run test:financial-integrity
 npm run test:forex
 npm run test:metals
 npm run test:indices
 npm run preview -- --host 127.0.0.1
 ```
 
-The browser tests serve the built site temporarily on loopback ports 4183 through 4186, use installed Chrome, and save screenshots in `.tools/qa`. Run all four after rebuilding. They check navigation, layout, accessibility and homepage media. See [progress](docs/PROGRESS.md) for coverage and limitations.
+The public browser tests serve the built site temporarily on loopback ports 4183 through 4186, use installed Chrome, and save screenshots in `.tools/qa`. Run them after rebuilding to check navigation, layout, accessibility and homepage media. See [progress](docs/PROGRESS.md) for coverage and limitations.
+
+The financial integrity suite uses an isolated Vite server and disposable Chrome storage. It injects read and write failures, verifies durable retries and checks that open deposit details synchronize between tabs.
 
 [Requirements](docs/REQUIREMENTS.md) · [Design](docs/DESIGN_SYSTEM.md) · [Roadmap](docs/ROADMAP.md)

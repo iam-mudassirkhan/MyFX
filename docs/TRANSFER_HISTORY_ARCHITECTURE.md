@@ -12,7 +12,7 @@ The shared withdrawal calculation uses the lesser of settled balance and equity,
 
 The shared version 1 financial record stores the transfer and its two linked signed movements in one write. A configured fee is recorded as a separate linked movement to a synthetic fee account. Source debit equals destination credit plus the fee. A completed transfer is one logical transaction. The service revalidates ownership, eligibility and funds inside the same owner lock. Replays and repeated settlement do not add movements. The separate authorized simulation boundary supports pending, processing and reconciliation; it is not exposed to the client UI.
 
-Older records without transfers are read with an empty collection. Existing deposits, withdrawals, reservations and movements remain intact. Historical fixture transactions are displayed as recorded and are never replayed. The legacy transfer lacks a destination, which is shown as unrecorded. Web Locks coordinate supported browser tabs. Without them, cross-tab serialization is not guaranteed. Unavailable storage falls back to memory and does not survive refresh. Browser data and client permissions are editable demonstration mechanisms.
+Older records without transfers are read with an empty collection. Existing deposits, withdrawals, reservations and movements remain intact. Historical fixture transactions are displayed as recorded and are never replayed. The legacy transfer lacks a destination, which is shown as unrecorded. Web Locks coordinate supported browser tabs. Without them, cross-tab serialization is not guaranteed. Storage faults abort the ledger change and retain the request reference for retry. Browser data and client permissions are editable demonstration mechanisms.
 
 ## Unified history
 
