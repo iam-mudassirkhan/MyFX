@@ -21,6 +21,7 @@ export const destinations = {
   transactions: destination('funds/transactions', 'Transactions', FileChartColumn),
   partner: destination('partner/dashboard', 'IB Dashboard', Handshake),
   referrals: destination('partner/referral-links', 'Referral Links', Link2),
+  clients: destination('partner/referred-clients', 'Referred Clients', Users),
   commissions: destination('partner/commission-history', 'Commission History', FileChartColumn),
   affiliates: destination('partner/sub-affiliates', 'Sub-Affiliates', Users),
   kyc: destination('kyc-verification', 'KYC Verification', ShieldCheck),
@@ -34,7 +35,7 @@ export const destinations = {
 export const groups = [
   { label: 'Trading Accounts', icon: ChartNoAxesCombined, items: [destinations.accounts, destinations.live, destinations.demo] },
   { label: 'Funds', icon: Wallet, items: [destinations.deposit, destinations.withdraw, destinations.transfer, destinations.transactions] },
-  { label: 'IB / Partner', icon: Users, items: [destinations.partner, destinations.referrals, destinations.commissions, destinations.affiliates] },
+  { label: 'IB / Partner', icon: Users, items: [destinations.partner, destinations.referrals, destinations.clients, destinations.commissions, destinations.affiliates] },
 ]
 export const standalone = [
   destinations.kyc, destinations.reports, destinations.promotions, destinations.notifications, destinations.support, destinations.settings,

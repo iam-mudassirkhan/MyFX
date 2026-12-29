@@ -9,6 +9,7 @@ import { createMockHistory } from './mockHistory'
 import { createMockWithdrawals } from './mockWithdrawals'
 import { withdrawalLabels } from './withdrawalConfig'
 import { mockFinancialRepository } from './mockFinancialRepository'
+import { partnerService } from './partner/mock'
 import type { AccountSummary, FinancialTransaction, Money, PerformanceRange, PortalNotification, PortalServices, TradingAccount } from './domain'
 
 const usd = (minor: number): Money => ({ minor, currency: 'USD' })
@@ -78,6 +79,7 @@ const deposits = createMockDeposits(mockFinancialRepository, (id) => id === clie
 const history = createMockHistory(mockFinancialRepository, (id) => id === clientId, baseAccounts, transactions)
 
 export const demoServices: PortalServices = {
+  partner: partnerService,
   deposits,
   transfers: createMockTransfers(mockFinancialRepository, (id) => id === clientId, baseAccounts, verificationEligibility, positionSnapshot),
   history,
@@ -98,7 +100,9 @@ export const demoServices: PortalServices = {
         return { at: new Date(Math.round(end - duration * (1 - progress))).toISOString(), equity: usd(minor) }
       })
     }),
-    notifications: (userId, signal) => prepare(userId, signal, () => ({
+    notifications: async (userId, signal) => {
+      const activity = await partnerService.read(userId, signal).then(s => s.activity.slice(0, 2), () => [])
+      return prepare(userId, signal, () => ({
       items: [...mockVerificationRepository.read(userId).requests.slice().reverse().map((request) => {
         const latest = request.history.at(-1)!
         return { id: request.id + '-' + latest.status, title: 'Verification · ' + statusLabels[latest.status],
@@ -117,8 +121,9 @@ export const demoServices: PortalServices = {
         id: t.id + '-' + t.status, title: 'Internal transfer · ' + t.status.replaceAll('_', ' '),
         description: 'Your simulated transfer was updated.', at: t.history.at(-1)!.at, read: false,
         href: '/client/funds/transfer/' + t.id, linkLabel: 'View transfer details',
-      })), ...notifications].sort((a, b) => b.at.localeCompare(a.at)),
-    })),
+      })), ...notifications, ...activity].sort((a, b) => b.at.localeCompare(a.at)),
+    }))
+    },
   },
   accounts: {
     creation: mockAccountCreation,

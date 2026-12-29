@@ -13,13 +13,19 @@ const chartWidth = 620
 const chartHeight = 208
 const chartInset = 6
 
-function Chart({ points, range }: { points: readonly PerformancePoint[]; range: PerformanceRange }) {
+export function Chart({ points, range, label = 'Demo equity performance', zeroBased = false }: {
+  points: readonly PerformancePoint[]
+  range: string
+  label?: string
+  zeroBased?: boolean
+}) {
   const [active, setActive] = useState<number | null>(null)
   const gradient = useId()
   const detailsId = useId()
   const values = points.map((point) => point.equity.minor)
-  const min = Math.floor((Math.min(...values) - 1000) / 10000) * 10000
-  const max = Math.ceil((Math.max(...values) + 1000) / 10000) * 10000
+  const min = zeroBased ? 0 : Math.floor((Math.min(...values) - 1000) / 10000) * 10000
+  const max = zeroBased ? Math.max(1, Math.ceil(Math.max(...values) / 2000)) * 2000
+    : Math.ceil((Math.max(...values) + 1000) / 10000) * 10000
   const coords = values.map((value, index) => ({
     x: chartInset + index / Math.max(1, values.length - 1) * (chartWidth - chartInset * 2),
     y: (max - value) / (max - min) * chartHeight,
@@ -53,7 +59,7 @@ function Chart({ points, range }: { points: readonly PerformancePoint[]; range: 
         className="portal-chart-plot"
         tabIndex={0}
         role="group"
-        aria-label={'Demo equity performance in USD, ' + range}
+        aria-label={label + ' in USD, ' + range}
         aria-describedby={detailsId}
         onFocus={() => setActive((current) => current ?? points.length - 1)}
         onBlur={() => setActive(null)}

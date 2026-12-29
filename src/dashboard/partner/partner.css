@@ -1,0 +1,207 @@
+.ib {
+  overflow-wrap: anywhere;
+}
+.ib h2 {
+  font-size: clamp(17px, 1.5vw, 22px);
+  letter-spacing: -0.025em;
+}
+.ib p,
+.ib small,
+.ib-note {
+  color: var(--brand-text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.ib .portal-panel p {
+  margin: 9px 0;
+}
+.ib .ib-hero {
+  --glass-panel-surface:
+    radial-gradient(ellipse at top right, #681122, transparent 66%), linear-gradient(120deg, #19090d, #080809);
+  padding: clamp(18px, 2vw, 32px);
+}
+.ib-hero h2 {
+  font-size: clamp(22px, 2.2vw, 34px);
+  margin-top: 8px;
+}
+.ib-kicker {
+  font-size: 12px;
+  color: var(--brand-red-highlight);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+.ib-row,
+.ib-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.ib-item {
+  min-height: 44px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--portal-border);
+  justify-content: start;
+}
+.ib-item :is(b, small) {
+  margin-left: auto;
+}
+.ib-item svg,
+.ib a:not(.portal-primary):hover {
+  color: var(--brand-red-light);
+}
+.ib-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--portal-gap);
+}
+.ib .ib-stat {
+  height: 100%;
+}
+.ib button {
+  min-height: 40px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ib .ib-stat[data-tilting] {
+    transform: perspective(1050px) translateY(-3px) rotateX(var(--card-tilt-x)) rotateY(var(--card-tilt-y));
+  }
+}
+@media (max-width: 1120px) {
+  .ib-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .ib .ib-stat {
+    flex-direction: column;
+    align-items: start;
+  }
+  .ib .portal-stat dd {
+    font-size: 16px;
+  }
+  .ib .portal-range button {
+    min-width: 38px;
+  }
+  .ib-item small {
+    margin-left: 0;
+  }
+}
+.ib-filters,
+.ib-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+  margin: 15px 0;
+}
+.ib-filters label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--brand-text-secondary);
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.ib-filters label:first-child {
+  flex-basis: 190px;
+}
+.ib-filters :is(input, select),
+.ib code {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--portal-border);
+  background: #09090b;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 13px;
+  min-height: 42px;
+  color: white;
+  color-scheme: dark;
+}
+.ib code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.ib table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 12px;
+}
+.ib :is(th, td) {
+  padding: 13px 7px;
+  border-bottom: 1px solid var(--portal-border);
+}
+.ib th {
+  font-weight: 500;
+  color: var(--brand-text-muted);
+}
+.ib td a {
+  color: var(--brand-red-highlight);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-block: 10px;
+}
+.ib button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ib-badge {
+  display: inline-flex;
+  border-radius: 20px;
+  background: #ffffff10;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #eee;
+}
+.ib :is(.ib-Active, .ib-Paid) {
+  background: #24bc751b;
+  color: var(--portal-green);
+}
+.ib .ib-Pending {
+  color: #ffc386;
+  background: #ffaf3512;
+}
+.ib .ib-Rejected {
+  color: #ff97aa;
+  background: #ed1f371a;
+}
+.ib h3 {
+  margin-top: 22px;
+}
+@media (max-width: 780px) {
+  .ib :is(table, tbody) {
+    display: block;
+  }
+  .ib thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .ib tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 9px 0;
+    border-bottom: 1px solid var(--portal-border);
+  }
+  .ib td {
+    border: 0;
+    padding: 7px;
+  }
+  .ib td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    color: var(--brand-text-muted);
+    margin-bottom: 5px;
+  }
+  .ib-filters label:first-child {
+    flex-basis: 100%;
+  }
+}

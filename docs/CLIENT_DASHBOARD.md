@@ -110,7 +110,7 @@ Run `node tests/withdrawal-service.mjs` for the financial checks and `node tests
 
 ## Phase 4.1.7 internal transfer and transaction history
 
-See [Internal transfer and transaction history](TRANSFER_HISTORY_ARCHITECTURE.md) for the shared settlement, eligibility, query and persistence contracts. Both modules are completed for local review. Phase 4.1.8 remains pending approval.
+See [Internal transfer and transaction history](TRANSFER_HISTORY_ARCHITECTURE.md) for settlement, eligibility, queries and persistence. See [Partner architecture](PARTNER_ARCHITECTURE.md) for the independent partner records and the handoff to administrative teams.
 
 ## Moving to a real backend
 
@@ -143,7 +143,10 @@ The development run also checks service isolation and a failed detail request wi
 - 4.1.5 — Deposit Funds — Completed for local review.
 - 4.1.6 — Withdraw Funds and fund reservations — Completed for local review.
 - 4.1.7 — Internal Transfer and Transaction History — Completed for local review.
-- 4.1.8 — IB / Partner Dashboard — Pending.
+- 4.1.8A — IB Dashboard Overview — Completed for local review.
+- 4.1.8B — Referral Links and Referred Clients — Completed for local review.
+- 4.1.8C — Commission History — Completed for local review.
+- 4.1.8D — Sub-Affiliates — Completed for local review.
 - 4.1.9 — Reports and Statements — Pending.
 - 4.1.10 — Promotions and Bonuses — Pending.
 - 4.1.11 — Notifications and Announcements — Pending.

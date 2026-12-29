@@ -2,19 +2,22 @@ import { useSyncExternalStore } from 'react'
 import { accountStoreEvent, accountStorePrefix } from './mockAccountRepository'
 import { kycStoreEvent, kycStorePrefix } from './mockVerification'
 import { financialStoreEvent, financialStorePrefix } from './mockFinancialRepository'
+import { partnerEvent, partnerPrefix } from './partner/mock'
 
 let revision = 0
 function subscribe(notify: () => void) {
   function changed(event: Event) {
-    if (event instanceof StorageEvent && event.key !== null && !event.key.startsWith(accountStorePrefix) && !event.key.startsWith(kycStorePrefix) && !event.key.startsWith(financialStorePrefix)) return
+    if (event instanceof StorageEvent && event.key !== null && !event.key.startsWith(partnerPrefix) && !event.key.startsWith(accountStorePrefix) && !event.key.startsWith(kycStorePrefix) && !event.key.startsWith(financialStorePrefix)) return
     revision += 1
     notify()
   }
+  window.addEventListener(partnerEvent, changed)
   window.addEventListener(accountStoreEvent, changed)
   window.addEventListener(kycStoreEvent, changed)
   window.addEventListener(financialStoreEvent, changed)
   window.addEventListener('storage', changed)
   return () => {
+    window.removeEventListener(partnerEvent, changed)
     window.removeEventListener(accountStoreEvent, changed)
     window.removeEventListener(kycStoreEvent, changed)
     window.removeEventListener(financialStoreEvent, changed)
