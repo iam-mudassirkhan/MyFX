@@ -23,6 +23,8 @@ const deposits = createMockDeposits(repository, (id) => id === owner,
   async (id, s) => (await demoServices.accounts.list(id, s)).items,
   { eligibility: async () => ({ state: 'eligible', verificationStatus: 'approved' }) }, options)
 const before = await demoServices.dashboard.summary(owner, signal)
+const historyBefore = await demoServices.dashboard.performance(owner, '1M', signal)
+const accountHistoryBefore = await demoServices.accounts.performance(owner, 'live-start', '1M', signal)
 const request = await deposits.submit(owner, { accountId: 'live-start', methodId: 'bank', amount: '125.50' },
   '00000000-0000-4000-8000-000000000001', signal)
 assert.equal((await demoServices.dashboard.summary(owner, signal)).balance.minor, before.balance.minor)
@@ -43,4 +45,6 @@ assert.equal(transactions.find((item) => item.id === request.id).status, 'comple
 assert.equal(notices.find((item) => item.href?.endsWith(request.id)).title, 'Deposit · completed')
 assert.equal((await demoServices.deposits.forAccount(owner, 'live-start', signal))[0].id, request.id)
 assert.equal(new MockFinancialRepository(() => storage, () => {}, options).read(owner).movements.length, 1)
+assert.deepEqual(await demoServices.dashboard.performance(owner, '1M', signal), historyBefore)
+assert.deepEqual(await demoServices.accounts.performance(owner, 'live-start', '1M', signal), accountHistoryBefore)
 console.log('Completed deposit synchronizes account, list, dashboard, transactions and notifications exactly once')

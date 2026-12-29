@@ -201,7 +201,7 @@ export function createReportService(services: () => PortalServices): ReportServi
         } while (cursor)
         const t = activityTotals(rows, selected?.id ?? '')
         add('Completed deposits', amount(t.deposits))
-        add('Completed withdrawals', amount(t.withdrawals))
+        add('Completed withdrawal principal', amount(t.withdrawals))
         add('Net external funding before fees', amount(t.deposits - t.withdrawals))
         add(
           selected ? 'Incoming transfers' : 'Internal transfers (volume)',

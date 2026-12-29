@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
+import { installDemoBrowserStorage } from './helpers/demo-browser-storage.mjs'
 registerHooks({ resolve(id,ctx,next){
   if(id.startsWith('.')&&!/\.\w+$/.test(id))return next(id+'.ts',ctx)
   return next(id,ctx)
@@ -7,6 +8,7 @@ registerHooks({ resolve(id,ctx,next){
 const {funding,periodFor,simulatedAnalytics,boundaries} = await import('../src/dashboard/super-admin/analytics.ts')
 const {summarize,previewPolicy} = await import('../src/dashboard/super-admin/policy.ts')
 const {createPlatformService} = await import('../src/dashboard/super-admin/service.ts')
+installDemoBrowserStorage()
 const {demoServices} = await import('../src/dashboard/demoServices.ts')
 const {hasPermission} = await import('../src/dashboard/permissions.ts')
 const signal = new AbortController().signal

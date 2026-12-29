@@ -36,7 +36,6 @@ export function createNotificationAdapter(services: () => PortalServices, author
     authorized,
     async legacy(owner, signal) {
       const page = await services().dashboard.notifications(owner, signal)
-      const preferences = await services().workspace.preferences.get(owner, signal)
       const latestVerificationIds = new Map(mockVerificationRepository.read(owner).requests.flatMap(r => {
         const index = r.history.length - 1
         return index < 0 ? [] : [[r.id + '-' + r.history[index].status, verificationEventId(r.id, r.history, index)] as const]
@@ -45,17 +44,30 @@ export function createNotificationAdapter(services: () => PortalServices, author
         const notice = normalize(n)
         const id = latestVerificationIds.get(n.id) ?? n.id
         return { ...notice, id, sourceEventId: id }
-      }).filter(n => n.category !== 'promotions' || !preferences.promotionMutePeriods.some(p =>
-        n.at >= p.from && (!p.to || n.at < p.to)))
+      })
+    },
+    async workspace(owner, signal) {
+      const workspace = services().workspace
+      const [preferences, support] = await Promise.all([
+        workspace.preferences.get(owner, signal).catch(() => null),
+        workspace.support.notices(owner, signal).catch(() => null),
+      ])
+      signal.throwIfAborted()
+      const notices: Notice[] = (support ?? []).map((n) => ({
+        id: n.id, sourceEventId: n.id, title: n.title, message: 'A demonstration support ticket was updated.',
+        at: n.at, category: 'support', priority: 'general', read: false, target: { kind: 'support', id: n.ticketId },
+      }))
+      return {
+        notices, unavailable: preferences === null || support === null,
+        promotionAllowed: (at) => preferences !== null && !preferences.promotionMutePeriods.some(p =>
+          at >= p.from && (!p.to || at < p.to)),
+      }
     },
     async events(owner, signal) {
       signal.throwIfAborted()
       const events: Notice[] = []
       const add = (id: string, title: string, message: string, at: string, category: NoticeCategory, target: NoticeTarget) =>
         events.push({ id, sourceEventId: id, title, message, at, category, priority: 'general', read: false, target })
-      for (const n of await services().workspace.support.notices(owner, signal)) {
-        add(n.id, n.title, 'A demonstration support ticket was updated.', n.at, 'support', { kind: 'support', id: n.ticketId })
-      }
       for (const request of mockAccountRepository.read(owner)) {
         add(request.id + '-created', 'Trading account request', 'Your simulated account request was recorded.',
           request.createdAt, 'accounts', { kind: 'account', id: 'sim-' + request.idempotencyKey })

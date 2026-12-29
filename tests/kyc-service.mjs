@@ -27,7 +27,24 @@ await assert.rejects(service.current('stranger', signal))
 await assert.rejects(service.submit('demo-client', draft, key(1), signal))
 await service.saveDraft('demo-client', draft, signal)
 assert.equal(new MockVerificationRepository(() => port).read('demo-client').draft.profileId, 'fictional-john')
-const [request, duplicate] = await Promise.all([service.submit('demo-client', draft, key(1), signal), service.submit('demo-client', draft, key(1), signal)])
+const savedDraft = JSON.stringify(repo.read('demo-client'))
+let failWrite = true
+let published = 0
+const recoverable = new MockVerificationRepository(() => ({
+  ...port,
+  setItem(name, value) {
+    if (failWrite) throw new Error('Synthetic write fault')
+    port.setItem(name, value)
+  },
+}), () => published++)
+await assert.rejects(recoverable.submit('demo-client', draft, key(1)), /storage could not save/i)
+assert.equal(JSON.stringify(repo.read('demo-client')), savedDraft)
+assert.equal(published, 0)
+failWrite = false
+const [request, duplicate] = await Promise.all([
+  recoverable.submit('demo-client', draft, key(1)), service.submit('demo-client', draft, key(1), signal),
+])
+assert.equal(published, 1)
 assert.equal(request.id, duplicate.id)
 assert.equal((await service.current('demo-client', signal)).requests.length, 1)
 assert.equal((await service.eligibility('demo-client', signal)).state, 'verification_pending')

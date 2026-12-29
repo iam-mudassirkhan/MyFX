@@ -8,6 +8,7 @@ import { PortalMenu } from './PortalMenu'
 import { Ellipsis } from 'lucide-react'
 import { ResourceStatus } from './ResourceStatus'
 import { usePortalResource } from './usePortalResource'
+import { useFinancialRevision, useFundingRevision } from './useAccountRevision'
 import { destinations } from './navigation'
 import { money, transactionDate } from './format'
 import type { PortalServices, PortalSession, TradingAccount } from './domain'
@@ -39,8 +40,9 @@ function AccountHeader({ detail = false }: { detail?: boolean }) {
 }
 
 function Summary({ services, userId, kind }: { services: PortalServices['accounts']; userId: string; kind: Kind }) {
+  const revision = useFundingRevision()
   const load = useCallback((signal: AbortSignal) => services.summary(userId, kind, signal), [services, userId, kind])
-  const { state, retry } = usePortalResource(load)
+  const { state, retry } = usePortalResource(load, revision, true)
   return <section className="accounts-summary" aria-label="Account financial summary">
     <div className="accounts-section-title"><h2>Financial Summary</h2><span>All {kind} accounts · Demo data</span></div>
     {state.status === 'success' ? <FinancialCards summary={state.data} /> :
@@ -58,15 +60,16 @@ const noAccounts: readonly TradingAccount[] = []
 
 export function TradingAccountsPage({ session, services }: { session: PortalSession; services: PortalServices }) {
   const userId = session.user.id
+  const revision = useFundingRevision()
   const load = useCallback((signal: AbortSignal) => services.accounts.list(userId, signal), [services, userId])
-  const { state, retry } = usePortalResource(load)
+  const { state, retry } = usePortalResource(load, revision, true)
   const [kind, setKind] = useState<Kind>(() => new URLSearchParams(location.search).get('kind') === 'demo' ? 'demo' : 'live')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
   const [sort, setSort] = useState<Sort>('Account number')
   const [descending, setDescending] = useState(false)
   const loadFunds = useCallback((signal: AbortSignal) => services.withdrawals.accounts(userId, signal), [services, userId])
-  const withdrawalAccounts = usePortalResource(loadFunds).state
+  const withdrawalAccounts = usePortalResource(loadFunds, revision, true).state
   const items = state.status === 'success' ? state.data.items : noAccounts
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -189,8 +192,9 @@ function AccountInformation({ account }: { account: TradingAccount }) {
 }
 
 function AccountDeposits({ services, userId, accountId }: { services: PortalServices; userId: string; accountId: string }) {
+  const revision = useFinancialRevision()
   const load = useCallback((signal: AbortSignal) => services.deposits.forAccount(userId, accountId, signal), [services, userId, accountId])
-  const { state, retry } = usePortalResource(load)
+  const { state, retry } = usePortalResource(load, revision, true)
   if (state.status === 'success' && !state.data.length) return null
   return <GlassPanel className="portal-panel accounts-information" interactive={false}>
     <h2>Deposit requests</h2>
@@ -202,8 +206,9 @@ function AccountDeposits({ services, userId, accountId }: { services: PortalServ
 }
 
 function AccountTransfers({ services, userId, accountId }: { services: PortalServices; userId: string; accountId: string }) {
+  const revision = useFinancialRevision()
   const load = useCallback((signal: AbortSignal) => services.history.list(userId, { accountId, type: 'transfer', limit: 10 }, signal), [services, userId, accountId])
-  const { state, retry } = usePortalResource(load)
+  const { state, retry } = usePortalResource(load, revision, true)
   if (state.status === 'success' && !state.data.items.length) return null
   return <GlassPanel className="portal-panel accounts-information" interactive={false}>
     <h2>Internal transfers</h2>
@@ -216,13 +221,14 @@ function AccountTransfers({ services, userId, accountId }: { services: PortalSer
 }
 
 function AccountWithdrawals({ services, userId, accountId }: { services: PortalServices; userId: string; accountId: string }) {
+  const revision = useFundingRevision()
   const load = useCallback(async (signal: AbortSignal) => {
     const [accounts, requests] = await Promise.all([
       services.withdrawals.accounts(userId, signal), services.withdrawals.forAccount(userId, accountId, signal),
     ])
     return { account: accounts.find((item) => item.account.id === accountId), requests }
   }, [services, userId, accountId])
-  const { state, retry } = usePortalResource(load)
+  const { state, retry } = usePortalResource(load, revision, true)
   return <GlassPanel className="portal-panel accounts-information" interactive={false}>
     <div className="accounts-section-title"><h2>Withdrawal funds</h2></div>
     {state.status !== 'success' ? <ResourceStatus status={state.status} retry={retry} />
@@ -244,8 +250,9 @@ function AccountWithdrawals({ services, userId, accountId }: { services: PortalS
 
 export function AccountDetailsPage({ session, services, accountId }: { session: PortalSession; services: PortalServices; accountId: string }) {
   const userId = session.user.id
+  const revision = useFundingRevision()
   const load = useCallback((signal: AbortSignal) => services.accounts.detail(userId, accountId, signal), [services, userId, accountId])
-  const { state, retry } = usePortalResource(load)
+  const { state, retry } = usePortalResource(load, revision, true)
   return <div className="accounts-page">
     <AccountHeader detail />
     {state.status !== 'success' ? <GlassPanel className="portal-panel" interactive={false}><ResourceStatus status={state.status} retry={retry} /></GlassPanel>

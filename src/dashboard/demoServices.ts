@@ -105,7 +105,7 @@ export const demoServices: PortalServices = {
       const end = Date.UTC(2025, 0, 29, 18)
       const duration = days[range] * 86400000
       const baseline = baselines[range]
-      const equity = summary().equity.minor
+      const equity = summaryFor(accounts.filter((account) => account.kind === 'live')).equity.minor
       return fluctuations.map((noise, index) => {
         const progress = index / (fluctuations.length - 1)
         const minor = Math.round(baseline + (equity - baseline) * progress + noise * Math.min(1, days[range] / 28))
@@ -117,27 +117,30 @@ export const demoServices: PortalServices = {
         partnerService.read(userId, signal).then(s => s.activity.slice(0, 2), () => []),
         demoServices.promotions.activity(userId, signal).catch(() => []),
       ])
-      return prepare(userId, signal, () => ({
-      items: [...mockVerificationRepository.read(userId).requests.slice().reverse().map((request) => {
-        const latest = request.history.at(-1)!
-        return { id: request.id + '-' + latest.status, title: 'Verification · ' + statusLabels[latest.status],
-          description: 'Your simulated verification request was updated.', at: latest.at, read: false }
-      }), ...mockFinancialRepository.read(userId).deposits.slice().reverse().map((d) => ({
-        id: d.id + '-' + d.status, title: 'Deposit · ' + d.status,
-        description: 'Your simulated deposit request was updated.', at: d.history.at(-1)!.at, read: false,
-        href: '/client/funds/deposit/' + d.id, linkLabel: 'View deposit details',
-      })), ...mockFinancialRepository.read(userId).withdrawals.map((request) => ({
-        id: request.id + '-' + request.history.length,
-        title: 'Withdrawal · ' + withdrawalLabels[request.status],
-        description: 'Your simulated withdrawal request was updated.',
-        at: request.history.at(-1)!.at, read: false,
-        href: '/client/funds/withdraw/' + request.id, linkLabel: 'View withdrawal details',
-      })), ...mockFinancialRepository.read(userId).transfers.map((t) => ({
-        id: t.id + '-' + t.status, title: 'Internal transfer · ' + t.status.replaceAll('_', ' '),
-        description: 'Your simulated transfer was updated.', at: t.history.at(-1)!.at, read: false,
-        href: '/client/funds/transfer/' + t.id, linkLabel: 'View transfer details',
-      })), ...notifications, ...activity, ...promotionActivity].sort((a, b) => b.at.localeCompare(a.at)),
-    }))
+      return prepare(userId, signal, () => {
+        const { deposits, withdrawals, transfers } = mockFinancialRepository.read(userId)
+        return {
+          items: [...mockVerificationRepository.read(userId).requests.slice().reverse().map((request) => {
+            const latest = request.history.at(-1)!
+            return { id: request.id + '-' + latest.status, title: 'Verification · ' + statusLabels[latest.status],
+              description: 'Your simulated verification request was updated.', at: latest.at, read: false }
+          }), ...deposits.slice().reverse().map((d) => ({
+            id: d.id + '-' + d.status, title: 'Deposit · ' + d.status,
+            description: 'Your simulated deposit request was updated.', at: d.history.at(-1)!.at, read: false,
+            href: '/client/funds/deposit/' + d.id, linkLabel: 'View deposit details',
+          })), ...withdrawals.map((request) => ({
+            id: request.id + '-' + request.history.length,
+            title: 'Withdrawal · ' + withdrawalLabels[request.status],
+            description: 'Your simulated withdrawal request was updated.',
+            at: request.history.at(-1)!.at, read: false,
+            href: '/client/funds/withdraw/' + request.id, linkLabel: 'View withdrawal details',
+          })), ...transfers.map((t) => ({
+            id: t.id + '-' + t.status, title: 'Internal transfer · ' + t.status.replaceAll('_', ' '),
+            description: 'Your simulated transfer was updated.', at: t.history.at(-1)!.at, read: false,
+            href: '/client/funds/transfer/' + t.id, linkLabel: 'View transfer details',
+          })), ...notifications, ...activity, ...promotionActivity].sort((a, b) => b.at.localeCompare(a.at)),
+        }
+      })
     },
   },
   accounts: {
@@ -146,7 +149,7 @@ export const demoServices: PortalServices = {
     detail: (userId, id, signal) => prepare(userId, signal, () => ownedAccounts(userId).find((account) => account.id === id) ?? null),
     summary: (userId, kind, signal) => prepare(userId, signal, () => summaryFor(ownedAccounts(userId).filter((account) => account.kind === kind))),
     performance: (userId, id, range, signal) => prepare(userId, signal, () => {
-      const account = ownedAccounts(userId).find((item) => item.id === id)
+      const account = baseAccounts(userId).find((item) => item.id === id)
       if (!account) return null
       if (account.id.startsWith('sim-')) return []
       const end = Date.UTC(2025, 0, 29, 18)

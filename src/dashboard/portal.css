@@ -60,6 +60,7 @@
 .portal-subnav { padding: 1px 0 3px 16px; }
 .portal-subnav .portal-nav-link { min-height: 28px; }
 .portal-muted { color: var(--brand-text-muted); }
+.portal-chart-caption { margin: 6px 0 0; font-size: 11px; }
 .portal .portal-promotion {
   margin-top: 12px;
   padding: 13px 11px;

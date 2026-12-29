@@ -5,7 +5,7 @@ import { assertWithdrawalTransition, canCancelWithdrawal, withdrawalLabels } fro
 import type { PayoutOutcome, WithdrawalDraft, WithdrawalEvent, WithdrawalRequest, WithdrawalReviewDecision, WithdrawalReviewer } from './withdrawalDomain'
 import type { InternalTransfer, TransferStatus, TransferDraft } from './transferDomain'
 import { assertTransferTransition, transferLabels } from './transferConfig'
-import { browserMockStorage, withMockLock, type MockStoragePort } from './mockStorage'
+import { browserMockStorage, readMockRecord, withMockLock, writeMockRecord, type MockStoragePort } from './mockStorage'
 
 export const financialStorePrefix = 'foxnance.demo-financial.v1.'
 export const financialStoreEvent = 'foxnance:demo-financial-changed'
@@ -44,8 +44,6 @@ function validateWithdrawalRecord(request: WithdrawalRequest, owner: string) {
   }
 }
 export class MockFinancialRepository {
-  private memory = new Map<string, FinancialRecord>()
-  private unavailable = new Set<string>()
   private storage: () => MockStoragePort | null
   private notify: () => void
   private options: DepositOptions
@@ -57,16 +55,10 @@ export class MockFinancialRepository {
   }
   private key(owner: string) { return financialStorePrefix + encodeURIComponent(owner) }
   read(owner: string): FinancialRecord {
-    const key = this.key(owner)
-    const empty = (): FinancialRecord => ({ version: 1, ownerId: owner, deposits: [], withdrawals: [], transfers: [], movements: [] })
-    if (this.unavailable.has(key)) return this.memory.get(key) ?? empty()
-    let raw: string | null
-    try {
-      const storage = this.storage()
-      if (!storage) throw new Error('Storage unavailable')
-      raw = storage.getItem(key)
-    } catch { this.unavailable.add(key); return this.memory.get(key) ?? empty() }
-    if (raw === null) return empty()
+    return this.parse(owner, readMockRecord(this.storage, this.key(owner)).raw)
+  }
+  private parse(owner: string, raw: string | null): FinancialRecord {
+    if (raw === null) return { version: 1, ownerId: owner, deposits: [], withdrawals: [], transfers: [], movements: [] }
     const record = JSON.parse(raw) as FinancialRecord
     if (record.version !== 1 || record.ownerId !== owner || !Array.isArray(record.deposits) || !Array.isArray(record.movements)) throw new Error('Invalid financial record.')
     // Older records already use this key and schema. The new collection is additive.
@@ -133,21 +125,17 @@ export class MockFinancialRepository {
     for (const item of record.transfers.filter((d) => d.status === 'completed'))
       if (!movementIds.has('debit-' + item.id) || !movementIds.has('credit-' + item.id) ||
         (item.quote.fee.minor > 0 && !movementIds.has('fee-' + item.id))) throw new Error('Incomplete transfer movements.')
-    this.memory.set(key, record)
     return record
   }
   private update<T>(owner: string, change: (r: FinancialRecord) => { record: FinancialRecord; result: T }): Promise<T> {
     const key = this.key(owner)
     return withMockLock(key, () => {
-      const previous = this.read(owner)
+      const { port, raw } = readMockRecord(this.storage, key)
+      const previous = this.parse(owner, raw)
       const { record, result } = change(previous)
       if (record === previous) return result
-      try {
-        const storage = this.storage()
-        if (!storage || this.unavailable.has(key)) throw new Error('Storage unavailable')
-        storage.setItem(key, JSON.stringify(record))
-      } catch { this.unavailable.add(key) }
-      this.memory.set(key, record)
+      // Publish only after the single ledger write has persisted both the request and its effects.
+      writeMockRecord(port, key, record)
       this.notify()
       return result
     })

@@ -18,8 +18,8 @@ export interface NoticeQuery {
   search?: string; category?: NoticeCategory; read?: 'read' | 'unread'; priority?: Priority
   from?: string; to?: string; sort?: 'newest' | 'oldest'; page?: number; size?: number; announcementsOnly?: boolean
 }
-export interface NoticePage { items: Notice[]; total: number; page: number; pages: number }
-export interface NoticeSummary { total: number; unread: number; important: number; recent: Notice[] }
+export interface NoticePage { items: Notice[]; total: number; page: number; pages: number; workspaceUnavailable?: boolean }
+export interface NoticeSummary { total: number; unread: number; important: number; recent: Notice[]; workspaceUnavailable?: boolean }
 export interface NotificationService {
   summary(owner: string, signal: AbortSignal): Promise<NoticeSummary>
   list(owner: string, query: NoticeQuery, signal: AbortSignal): Promise<NoticePage>
@@ -32,6 +32,9 @@ export interface NotificationService {
 export interface NotificationDependencies {
   legacy(owner: string, signal: AbortSignal): Promise<readonly Notice[]>
   events(owner: string, signal: AbortSignal): Promise<Notice[]>
+  workspace?(owner: string, signal: AbortSignal): Promise<{
+    notices: readonly Notice[]; promotionAllowed: (at: Timestamp) => boolean; unavailable: boolean
+  }>
   resolve(owner: string, target: NoticeTarget, signal: AbortSignal): Promise<boolean>
   authorized(owner: string): boolean
 }

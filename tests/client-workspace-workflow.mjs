@@ -55,10 +55,17 @@ try {
   await page.getByRole('link', { name: 'Question about statements' }).waitFor()
   const peer = await context.newPage()
   await login(peer)
+  await page.goto(base + '/client/dashboard', { waitUntil: 'domcontentloaded' })
+  const selectedAccounts = page.getByRole('button', { name: 'Demo Accounts (1)', exact: true })
+  const selectedRange = page.getByRole('button', { name: '1W', exact: true })
+  await selectedAccounts.click()
+  await selectedRange.click()
   await peer.goto(base + '/client/settings/profile', { waitUntil: 'domcontentloaded' })
   await peer.getByLabel('Display name').fill('Jane Demo')
   await peer.getByRole('button', { name: 'Save display name' }).click()
   await page.getByText('Hello, Jane Demo', { exact: true }).waitFor()
+  assert.equal(await selectedAccounts.getAttribute('aria-pressed'), 'true')
+  assert.equal(await selectedRange.getAttribute('aria-pressed'), 'true')
   await peer.getByLabel('Sample email').fill('sample@example.com')
   await peer.getByRole('button', { name: 'Request verification preview' }).click()
   await peer.getByText('Email · Pending demonstration verification').waitFor()
@@ -115,5 +122,17 @@ try {
   await admin.goto(base + '/client/settings/profile', { waitUntil: 'domcontentloaded' })
   await admin.getByRole('heading', { name: 'Access denied' }).waitFor()
   await context.close()
+  if (engine === 'chrome') {
+    const isolated = await browser.newContext()
+    try {
+      const broken = await isolated.newPage()
+      await login(broken)
+      await broken.evaluate(() => localStorage.setItem('foxnance.demo-client-workspace.v1.demo-client', '{incomplete'))
+      await broken.goto(base + '/client/notifications', { waitUntil: 'domcontentloaded' })
+      await broken.getByText('Some workspace updates are temporarily unavailable.', { exact: true }).waitFor()
+      await broken.getByLabel('Search', { exact: true }).fill('Demo deposit recorded')
+      await broken.getByRole('link', { name: 'Demo deposit recorded', exact: true }).waitFor()
+    } finally { await isolated.close() }
+  }
   console.log('Client workspace workflow, cross-tab, responsive and accessibility checks passed:', engine)
 } finally { await browser.close() }

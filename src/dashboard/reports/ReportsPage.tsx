@@ -4,6 +4,7 @@ import { GlassPanel } from '../../components/ui/GlassPanel'
 import { SiteLink } from '../../components/ui/SiteLink'
 import type { PortalServices } from '../domain'
 import { usePortalResource } from '../usePortalResource'
+import { useFundingRevision } from '../useAccountRevision'
 import { ResourceStatus } from '../ResourceStatus'
 import {
   boundary,
@@ -122,7 +123,7 @@ function Workflow({
   const [download, setDownload] = useState('')
   const [exporting, setExporting] = useState(false)
   const load = useCallback((signal: AbortSignal) => services.accounts.list(owner, signal), [services, owner])
-  const accounts = usePortalResource(load)
+  const accounts = usePortalResource(load, useFundingRevision(), true)
   const partner = partnerTypes.includes(type)
   const dirty = !!snapshot && signature !== JSON.stringify(query)
   function update(changes: Partial<ReportQuery>) {

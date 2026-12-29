@@ -57,15 +57,18 @@ export function createNotificationService(deps: NotificationDependencies, option
   }
   async function collect(owner: string, signal: AbortSignal) {
     check(owner, signal)
-    const [legacy, events] = await Promise.all([deps.legacy(owner, signal), deps.events(owner, signal)])
+    const [legacy, events, workspace] = await Promise.all([
+      deps.legacy(owner, signal), deps.events(owner, signal), deps.workspace?.(owner, signal),
+    ])
     check(owner, signal)
     const overrides = new Map(read(owner).entries.map(e => [e.id, e.read]))
-    const notices = [...events, ...legacy]
+    const notices = [...events, ...(workspace?.notices ?? []), ...legacy]
     const seen = new Set<string>(), sources = new Set<string>()
     const result: Notice[] = []
     for (const n of notices) {
       if (!safeId(n.id) || !safeId(n.sourceEventId) || !Number.isFinite(Date.parse(n.at)) ||
-        seen.has(n.id) || sources.has(n.sourceEventId)) continue
+        seen.has(n.id) || sources.has(n.sourceEventId) ||
+        (n.category === 'promotions' && workspace && !workspace.promotionAllowed(n.at))) continue
       seen.add(n.id); sources.add(n.sourceEventId)
       result.push({ ...n, read: overrides.get(n.id) ?? n.read })
     }
@@ -76,12 +79,13 @@ export function createNotificationService(deps: NotificationDependencies, option
       result.push({ id, sourceEventId: id, title: a.title, message: a.summary, at: a.publishedAt,
         category: 'announcements', priority: a.priority, read: overrides.get(id) ?? false, announcementId: a.id })
     }
-    return result.sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id))
+    return { items: result.sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id)),
+      ...(workspace?.unavailable ? { workspaceUnavailable: true } : {}) }
   }
   async function update(owner: string, signal: AbortSignal, id?: string, value = true) {
     check(owner, signal)
     // Resolve only visible, owned records. Bulk scope is every currently visible notice, across all pages.
-    const items = await collect(owner, signal)
+    const { items } = await collect(owner, signal)
     if (id && !items.some(n => n.id === id)) throw new Error('Notification unavailable.')
     const selected = id ? [id] : items.map(n => n.id)
     await withMockLock(key(owner), () => {
@@ -103,12 +107,12 @@ export function createNotificationService(deps: NotificationDependencies, option
   }
   return {
     async summary(owner, signal) {
-      const items = await collect(owner, signal)
+      const { items, ...availability } = await collect(owner, signal)
       return { total: items.length, unread: items.filter(n => !n.read).length,
-        important: items.filter(n => n.priority !== 'general').length, recent: items.slice(0, 5) }
+        important: items.filter(n => n.priority !== 'general').length, recent: items.slice(0, 5), ...availability }
     },
     async list(owner, query: NoticeQuery, signal) {
-      const all = await collect(owner, signal)
+      const { items: all, ...availability } = await collect(owner, signal)
       const search = query.search?.trim().toLowerCase() ?? ''
       const from = query.from && /^\d{4}-\d{2}-\d{2}$/.test(query.from) ? Date.parse(query.from + 'T00:00:00Z') : undefined
       const to = query.to && /^\d{4}-\d{2}-\d{2}$/.test(query.to) ? Date.parse(query.to + 'T23:59:59.999Z') : undefined
@@ -120,9 +124,9 @@ export function createNotificationService(deps: NotificationDependencies, option
       const size = Number.isSafeInteger(query.size) ? Math.max(1, Math.min(50, query.size!)) : 10
       const pages = Math.max(1, Math.ceil(items.length / size))
       const page = Number.isSafeInteger(query.page) ? Math.max(1, Math.min(pages, query.page!)) : 1
-      return { items: items.slice((page - 1) * size, page * size), total: items.length, page, pages }
+      return { items: items.slice((page - 1) * size, page * size), total: items.length, page, pages, ...availability }
     },
-    async detail(owner, id, signal) { return (await collect(owner, signal)).find(n => n.id === id) ?? null },
+    async detail(owner, id, signal) { return (await collect(owner, signal)).items.find(n => n.id === id) ?? null },
     async announcement(owner, id, signal) { check(owner, signal); return available(id) },
     setRead: (owner, id, value, signal) => update(owner, signal, id, value),
     markAllRead: (owner, signal) => update(owner, signal),

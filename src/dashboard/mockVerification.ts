@@ -1,6 +1,6 @@
 import { assertTransition, defaultVerificationDraft, eligibilityForStatus, validateVerification, verificationRequirements } from './kycConfig'
 import type { VerificationDecision, VerificationDraft, VerificationRecord, VerificationRequest, VerificationService, VerificationStatus } from './kycDomain'
-import { browserMockStorage, withMockLock, type MockStoragePort } from './mockStorage'
+import { browserMockStorage, readMockRecord, withMockLock, writeMockRecord, type MockStoragePort } from './mockStorage'
 
 export const kycStorePrefix = 'foxnance.demo-kyc.v1.'
 export const kycStoreEvent = 'foxnance:demo-kyc-changed'
@@ -42,8 +42,6 @@ export function applyVerificationDecision(record: VerificationRecord, decision: 
 }
 
 export class MockVerificationRepository {
-  private memory = new Map<string, VerificationRecord>()
-  private unavailable = new Set<string>()
   constructor(privateStorage: () => MockStoragePort | null, notify: () => void = () => {}) {
     this.storage = privateStorage
     this.notify = notify
@@ -52,14 +50,10 @@ export class MockVerificationRepository {
   private notify: () => void
   private key(owner: string) { return kycStorePrefix + encodeURIComponent(owner) }
   read(owner: string): VerificationRecord {
-    const key = this.key(owner)
-    if (this.unavailable.has(key)) return this.memory.get(key) ?? empty(owner)
-    let raw: string | null
-    try {
-      const storage = this.storage()
-      if (!storage) throw new Error('Storage unavailable')
-      raw = storage.getItem(key)
-    } catch { this.unavailable.add(key); return this.memory.get(key) ?? empty(owner) }
+    return this.parse(owner, readMockRecord(this.storage, this.key(owner)).raw)
+  }
+
+  private parse(owner: string, raw: string | null): VerificationRecord {
     if (!raw) return empty(owner)
     const data = JSON.parse(raw) as VerificationRecord
     if (data.version !== 1 || data.ownerId !== owner || !statuses.includes(data.status) || !Array.isArray(data.requests)) throw new Error('Invalid demo record')
@@ -70,21 +64,16 @@ export class MockVerificationRepository {
         r.history.some((h) => !statuses.includes(h.status) || !Number.isFinite(Date.parse(h.at)))) throw new Error('Invalid demo request')
       cleanDraft(r.draft)
     }
-    this.memory.set(key, data)
     return data
   }
   private update(owner: string, change: (record: VerificationRecord) => VerificationRecord) {
-    return withMockLock(this.key(owner), () => {
-      const previous = this.read(owner)
+    const key = this.key(owner)
+    return withMockLock(key, () => {
+      const { port, raw } = readMockRecord(this.storage, key)
+      const previous = this.parse(owner, raw)
       const next = change(previous)
       if (next === previous) return next
-      const key = this.key(owner)
-      try {
-        const storage = this.storage()
-        if (!storage || this.unavailable.has(key)) throw new Error('Storage unavailable')
-        storage.setItem(key, JSON.stringify(next))
-      } catch { this.unavailable.add(key) }
-      this.memory.set(key, next)
+      writeMockRecord(port, key, next)
       this.notify()
       return next
     })

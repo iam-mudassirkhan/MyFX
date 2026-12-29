@@ -8,7 +8,7 @@ import { destinations } from './navigation'
 import { money } from './format'
 import { ResourceStatus } from './ResourceStatus'
 import { usePortalResource } from './usePortalResource'
-import { useAccountRevision } from './useAccountRevision'
+import { useFinancialRevision, useFundingRevision } from './useAccountRevision'
 import { maximumWithdrawal, withdrawalLimits } from './withdrawalConfig'
 import { readWithdrawalDraft, saveWithdrawalDraft } from './withdrawalDraftStorage'
 import { WithdrawalSummary } from './WithdrawalSummary'
@@ -60,7 +60,7 @@ function WithdrawalFlow({ owner, options, initialAccounts, service }: {
   const key = useRef(restored?.key ?? '')
   const inFlight = useRef(false)
   const reviewTitle = useRef<HTMLHeadingElement>(null)
-  const revision = useAccountRevision()
+  const revision = useFundingRevision()
   const initialRevision = useRef(revision)
   useEffect(() => {
     if (revision === initialRevision.current) return
@@ -189,14 +189,14 @@ function WithdrawalFlow({ owner, options, initialAccounts, service }: {
 }
 
 export default function WithdrawalPage({ owner, service, reference }: { owner: string; service: WithdrawalService; reference?: string }) {
-  const revision = useAccountRevision()
+  const revision = useFinancialRevision()
   const load = useCallback(async (signal: AbortSignal) => {
     const [options, accounts] = await Promise.all([service.options(signal), service.accounts(owner, signal)])
     return { options, accounts }
   }, [owner, service])
   const detail = useCallback((signal: AbortSignal) => reference ? service.detail(owner, reference, signal) : Promise.resolve(null), [owner, reference, service])
   const data = usePortalResource(load)
-  const request = usePortalResource(detail, reference ? revision : 0)
+  const request = usePortalResource(detail, reference ? revision : 0, true)
   const requestData = request.state.status === 'success' ? request.state.data : null
   return <div className="withdrawal-page">
     <nav className="accounts-breadcrumb" aria-label="Breadcrumb">

@@ -1,4 +1,4 @@
-import { useCallback, useId, useState, type KeyboardEvent } from 'react'
+import { useCallback, useId, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Info } from 'lucide-react'
 import { GlassPanel } from '../components/ui/GlassPanel'
 import { performanceRanges, type DashboardService, type TradingAccountService, type PerformancePoint, type PerformanceRange } from './domain'
@@ -7,6 +7,7 @@ import { usePortalResource } from './usePortalResource'
 import { ResourceStatus } from './ResourceStatus'
 
 const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+const sampleDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
 const timeLabel = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })
 const axisNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 const chartWidth = 620
@@ -52,6 +53,13 @@ export function Chart({ points, range, label = 'Demo equity performance', zeroBa
     }
   }
 
+  function selectPoint(event: PointerEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = (event.clientX - rect.left) / rect.width * chartWidth
+    const ratio = (x - chartInset) / (chartWidth - chartInset * 2)
+    setActive(Math.max(0, Math.min(points.length - 1, Math.round(ratio * (points.length - 1)))))
+  }
+
   return (
     <div className="portal-chart">
       <div className="portal-axis-y" aria-hidden="true">{ticks.map((value) => <span key={value}>{axisNumber.format(value / 100)}</span>)}</div>
@@ -64,14 +72,13 @@ export function Chart({ points, range, label = 'Demo equity performance', zeroBa
         onFocus={() => setActive((current) => current ?? points.length - 1)}
         onBlur={() => setActive(null)}
         onKeyDown={navigatePoints}
+        onPointerDown={(event) => { if (event.pointerType === 'touch') selectPoint(event) }}
         onPointerMove={(event) => {
-          if (event.pointerType === 'touch') return
-          const rect = event.currentTarget.getBoundingClientRect()
-          const x = (event.clientX - rect.left) / rect.width * chartWidth
-          const ratio = (x - chartInset) / (chartWidth - chartInset * 2)
-          setActive(Math.max(0, Math.min(points.length - 1, Math.round(ratio * (points.length - 1)))))
+          if (event.pointerType !== 'touch') selectPoint(event)
         }}
-        onPointerLeave={(event) => { if (document.activeElement !== event.currentTarget) setActive(null) }}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== 'touch' && document.activeElement !== event.currentTarget) setActive(null)
+        }}
       >
         <svg viewBox={'0 0 ' + chartWidth + ' ' + chartHeight} preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
@@ -86,7 +93,7 @@ export function Chart({ points, range, label = 'Demo equity performance', zeroBa
         {selected && point && <div className="portal-chart-tooltip" aria-hidden="true" style={{ left: Math.max(18, Math.min(82, selected.x / chartWidth * 100)) + '%' }}>
           {dateFormat.format(new Date(point.at))}<strong>{money(point.equity)}</strong>
         </div>}
-        <span className="portal-sr" id={detailsId}>Use Left and Right Arrow to inspect points. Dates and times are UTC.</span>
+        <span className="portal-sr" id={detailsId}>Tap the chart or use Left and Right Arrow to inspect points. Dates and times are UTC.</span>
         <span className="portal-sr" aria-live="polite">{point ? dateFormat.format(new Date(point.at)) + ', ' + money(point.equity) : ''}</span>
       </div>
       <div className="portal-axis-x" aria-hidden="true">
@@ -113,7 +120,10 @@ export function PerformancePanel({ service, userId, accounts, accountId }: {
         </div>
       </div>
       {state.status !== 'success' ? <ResourceStatus status={state.status} retry={retry} />
-        : state.data && state.data.length > 1 ? <Chart key={range} points={state.data} range={range} />
+        : state.data && state.data.length > 1 ? <>
+          <Chart key={range} points={state.data} range={range} />
+          <p className="portal-chart-caption portal-muted">Illustrative demo history · Ends {sampleDate.format(new Date(state.data[state.data.length - 1].at))} UTC</p>
+        </>
           : <p className="portal-data-state">No performance data for this range.</p>}
     </GlassPanel>
   )

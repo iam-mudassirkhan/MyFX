@@ -110,13 +110,8 @@ export function createPartnerService(seed = profile, storage = browserMockStorag
   let memory: string | null = null
   function read(owner: string) {
     if (owner !== seed.owner) throw Error('Partner unavailable')
-    let raw
-    try {
-      const store = storage()
-      raw = store ? store.getItem(key) : memory
-    } catch {
-      raw = memory
-    }
+    const store = storage()
+    const raw = store ? store.getItem(key) : memory
     const data: Changes = raw ? JSON.parse(raw) : { owner, partner: seed.id, campaigns: [] }
     const ids = new Set(['primary', 'academy'])
     if (

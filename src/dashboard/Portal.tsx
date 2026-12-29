@@ -91,8 +91,6 @@ export default function Portal({ path }: { path: string }) {
     : path === destinations.demo.path || path === '/client/accounts/open-demo' ? 'demo' : null
   const home = roleLanding[session.role]
   const clientOverview = session.role === 'CLIENT' && (path === home || path === '/client') && hasPermission(session, 'client:overview')
-  const module = Object.values(destinations).find((item) => item.path === path)
-  const title = session.role === 'CLIENT' ? module?.label ?? 'Client module' : roleLabels[session.role] + ' Dashboard'
   return (
     <ClientNotificationBoundary client={session.role === 'CLIENT'} owner={session.user.id} revision={accountRevision}>
     <PortalShell path={support ? destinations.support.path : settings ? destinations.settings.path : notices ? (path.startsWith('/client/announcements') ? destinations.announcements.path : destinations.notifications.path) : promotions ? destinations.promotions.path : report ? destinations.reports.path : partner ? partner[1] : transferMatch ? destinations.transfer.path : historyMatch ? destinations.transactions.path : withdrawalMatch ? destinations.withdraw.path : depositMatch ? destinations.deposit.path : verificationPath ? destinations.kyc.path : creationKind ? destinations[creationKind].path : path} revision={accountRevision} session={displaySession} service={demoServices.dashboard} signOut={() => {
@@ -131,15 +129,17 @@ export default function Portal({ path }: { path: string }) {
         : verificationPath ? session.role === 'CLIENT' && hasPermission(session, 'client:kyc')
           ? <Suspense fallback={<p role="status">Opening verification…</p>}><VerificationPage userId={session.user.id} service={demoServices.verification} /></Suspense>
           : <StatusPanel denied title="Access denied" message="Verification is unavailable for this profile." href={home} action="Back to your dashboard" />
-        : clientOverview ? <ClientOverview key={accountRevision} session={displaySession} services={demoServices} />
+        : clientOverview ? <ClientOverview session={displaySession} services={demoServices} />
           : (path === accountRoot || path === '/client/accounts' || accountMatch || creationKind) && !accountsAllowed
             ? <StatusPanel denied title="Access denied" message="Your profile does not have access to trading accounts." href={home} action="Back to your dashboard" />
           : creationKind ? <Suspense fallback={<p role="status">Opening account setup…</p>}><AccountCreationPage key={creationKind} kind={creationKind} session={session} services={demoServices} /></Suspense>
-          : (path === accountRoot || path === '/client/accounts') ? <TradingAccountsPage key={accountRevision} session={session} services={demoServices} />
+          : (path === accountRoot || path === '/client/accounts') ? <TradingAccountsPage session={session} services={demoServices} />
           : accountMatch ? (accountMatch[2]
             ? <PlatformInformation session={session} services={demoServices} accountId={accountMatch[1]} />
-            : <AccountDetailsPage key={accountMatch[1] + ':' + accountRevision} session={session} services={demoServices} accountId={accountMatch[1]} />)
-          : <StatusPanel title={title} message="This module is planned for a later phase. Actions and data for this module are currently unavailable."
+            : <AccountDetailsPage key={accountMatch[1]} session={session} services={demoServices} accountId={accountMatch[1]} />)
+          : <StatusPanel title={session.role === 'CLIENT' ? 'Page not found' : roleLabels[session.role] + ' Dashboard'}
+            message={session.role === 'CLIENT' ? 'This page is unavailable. Return to your dashboard to continue.'
+              : 'This module is planned for a later phase. Actions and data for this module are currently unavailable.'}
             href={path === home || session.role !== 'CLIENT' ? '/' : home}
             action={path === home || session.role !== 'CLIENT' ? 'Public website' : 'Back to dashboard'} />}
     </PortalShell>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 type Resource<T> = { status: 'loading' } | { status: 'error' } | { status: 'success'; data: T }
 
-export function usePortalResource<T>(load: (signal: AbortSignal) => Promise<T>, refreshKey = 0) {
+export function usePortalResource<T>(load: (signal: AbortSignal) => Promise<T>, refreshKey = 0, retainOnRefresh = false) {
   const [version, setVersion] = useState(0)
   const [result, setResult] = useState<{ load: typeof load; version: number; refreshKey: number; value: Resource<T> }>()
   useEffect(() => {
@@ -13,6 +13,7 @@ export function usePortalResource<T>(load: (signal: AbortSignal) => Promise<T>, 
     )
     return () => controller.abort()
   }, [load, version, refreshKey])
-  const state: Resource<T> = result?.load === load && result.version === version && result.refreshKey === refreshKey ? result.value : { status: 'loading' }
+  const state: Resource<T> = result?.load === load && result.version === version &&
+    (result.refreshKey === refreshKey || (retainOnRefresh && result.value.status === 'success')) ? result.value : { status: 'loading' }
   return { state, retry: () => setVersion((current) => current + 1) }
 }

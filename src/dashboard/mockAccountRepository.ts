@@ -1,11 +1,10 @@
 import { creationOptions, validateCreation } from './creationConfig'
 import type { AccountCreationRequest, AccountCreationResult, CreationDraft } from './creationDomain'
 import type { TradingAccount } from './domain'
-import { browserMockStorage, withMockLock } from './mockStorage'
+import { browserMockStorage, readMockRecord, withMockLock, writeMockRecord, type MockStoragePort } from './mockStorage'
 
 export const accountStorePrefix = 'foxnance.demo-accounts.v1.'
 export const accountStoreEvent = 'foxnance:demo-accounts-changed'
-type StoragePort = Pick<Storage, 'getItem' | 'setItem'>
 const keyPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
 export function validRequestKey(key: string) { return typeof key === 'string' && keyPattern.test(key) }
 
@@ -43,34 +42,23 @@ export function createdAccount(request: AccountCreationRequest): TradingAccount 
 
 // Local synthetic records only. Storage is never a production authorization boundary.
 export class MockAccountRepository {
-  private memory = new Map<string, AccountCreationRequest[]>()
-  private unavailable = new Set<string>()
-  private storage: () => StoragePort | null
+  private storage: () => MockStoragePort | null
   private notify: () => void
-  constructor(storage: () => StoragePort | null, notify: () => void = () => {}) {
+  constructor(storage: () => MockStoragePort | null, notify: () => void = () => {}) {
     this.storage = storage
     this.notify = notify
   }
 
   private key(ownerId: string) { return accountStorePrefix + encodeURIComponent(ownerId) }
   read(ownerId: string): AccountCreationRequest[] {
-    const key = this.key(ownerId)
-    if (this.unavailable.has(key)) return this.memory.get(key) ?? []
-    let raw: string | null
-    try {
-      const storage = this.storage()
-      if (!storage) throw new Error('Storage unavailable')
-      raw = storage.getItem(key)
-    } catch {
-      this.unavailable.add(key)
-      return this.memory.get(key) ?? []
-    }
+    return this.parse(ownerId, readMockRecord(this.storage, this.key(ownerId)).raw)
+  }
+
+  private parse(ownerId: string, raw: string | null): AccountCreationRequest[] {
     if (raw === null) return []
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed) || !parsed.every((item) => validRecord(item, ownerId))) throw new Error('Stored demo data is invalid')
-    const records = parsed as AccountCreationRequest[]
-    this.memory.set(key, records)
-    return records
+    return parsed
   }
 
   async create(ownerId: string, draft: CreationDraft, idempotencyKey: string): Promise<AccountCreationResult> {
@@ -82,7 +70,8 @@ export class MockAccountRepository {
     }
     const write = () => {
       const key = this.key(ownerId)
-      const records = this.read(ownerId)
+      const { port, raw } = readMockRecord(this.storage, key)
+      const records = this.parse(ownerId, raw)
       const previous = records.find((item) => item.idempotencyKey === idempotencyKey)
       if (previous) {
         if (JSON.stringify(previous.configuration) !== JSON.stringify(configuration)) throw new Error('Request reference already used')
@@ -93,13 +82,7 @@ export class MockAccountRepository {
         configuration, status: draft.kind === 'live' ? 'pending' : 'completed',
         createdAt: new Date().toISOString(),
       }
-      const next = [...records, request]
-      try {
-        const storage = this.storage()
-        if (!storage || this.unavailable.has(key)) throw new Error('Storage unavailable')
-        storage.setItem(key, JSON.stringify(next))
-      } catch { this.unavailable.add(key) }
-      this.memory.set(key, next)
+      writeMockRecord(port, key, [...records, request])
       this.notify()
       return result(request)
     }

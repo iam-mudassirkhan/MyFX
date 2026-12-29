@@ -48,6 +48,8 @@ function Inbox({ announcements }: { announcements: boolean }) {
       <SiteLink href="/client/notifications" aria-current={!announcements ? 'page' : undefined}>Notifications</SiteLink>
       <SiteLink href="/client/announcements" aria-current={announcements ? 'page' : undefined}>Announcements</SiteLink>
     </nav>
+    {!announcements && state.status === 'success' && state.data.workspaceUnavailable &&
+      <p className="notice-counts" role="status">Some workspace updates are temporarily unavailable.</p>}
     {state.status === 'success' && <p className="notice-counts">{state.data.total} total <span>·</span> {state.data.unread} unread <span>·</span> {state.data.important} priority</p>}
     <GlassPanel className="notice-filter-panel" interactive={false}>
       <div className="notice-filters">

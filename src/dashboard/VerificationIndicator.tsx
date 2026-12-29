@@ -7,11 +7,13 @@ import { statusGuidance, statusIcons } from './kycPresentation'
 import { statusLabels } from './kycConfig'
 import { destinations } from './navigation'
 import { usePortalResource } from './usePortalResource'
+import { useVerificationRevision } from './useAccountRevision'
 import { ResourceStatus } from './ResourceStatus'
 
 export function VerificationIndicator({ service, userId }: { service: VerificationService; userId: string }) {
+  const revision = useVerificationRevision()
   const load = useCallback((signal: AbortSignal) => service.current(userId, signal), [service, userId])
-  const { state, retry } = usePortalResource(load)
+  const { state, retry } = usePortalResource(load, revision, true)
   if (state.status !== 'success') return <GlassPanel className="portal-panel" interactive={false}><ResourceStatus status={state.status} retry={retry} /></GlassPanel>
   const status = state.data.status
   const Icon = statusIcons[status]

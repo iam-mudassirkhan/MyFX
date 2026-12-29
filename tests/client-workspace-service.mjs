@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { registerHooks } from 'node:module'
+import { installDemoBrowserStorage } from './helpers/demo-browser-storage.mjs'
 registerHooks({ resolve(s, c, next) {
   try { return next(s, c) } catch (e) {
     if (s.startsWith('.') && !s.endsWith('.ts')) return next(s + '.ts', c)
     throw e
   }
 } })
+installDemoBrowserStorage()
 const { demoServices } = await import('../src/dashboard/demoServices.ts')
 const { createWorkspaceStore, workspaceKey } = await import('../src/dashboard/clientWorkspace/store.ts')
 const { createClientWorkspaceService } = await import('../src/dashboard/clientWorkspace/service.ts')

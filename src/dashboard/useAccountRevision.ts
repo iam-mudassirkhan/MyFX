@@ -7,48 +7,45 @@ import { workspaceEvent, workspacePrefix } from './clientWorkspace/store'
 const promotionEvent = 'foxnance:promotions-changed'
 const promotionPrefix = 'foxnance.demo-promotions.v1.'
 
-let revision = 0
-function subscribe(notify: () => void) {
+function revisionStore(sources: readonly (readonly [string, string])[]) {
+  let revision = 0
+  const listeners = new Set<() => void>()
+  const events = [...sources.map(([event]) => event), 'storage']
   function changed(event: Event) {
-    if (event instanceof StorageEvent && event.key !== null && !event.key.startsWith(partnerPrefix) && !event.key.startsWith(accountStorePrefix) && !event.key.startsWith(kycStorePrefix) && !event.key.startsWith(financialStorePrefix) && !event.key.startsWith(promotionPrefix) && !event.key.startsWith(workspacePrefix)) return
-    revision += 1
-    notify()
+    const key = event instanceof StorageEvent ? event.key : null
+    if (key !== null && !sources.some(([, prefix]) => key.startsWith(prefix))) return
+    revision++
+    listeners.forEach((notify) => notify())
   }
-  window.addEventListener(promotionEvent, changed)
-  window.addEventListener(workspaceEvent, changed)
-  window.addEventListener(partnerEvent, changed)
-  window.addEventListener(accountStoreEvent, changed)
-  window.addEventListener(kycStoreEvent, changed)
-  window.addEventListener(financialStoreEvent, changed)
-  window.addEventListener('storage', changed)
-  return () => {
-    window.removeEventListener(promotionEvent, changed)
-    window.removeEventListener(workspaceEvent, changed)
-    window.removeEventListener(partnerEvent, changed)
-    window.removeEventListener(accountStoreEvent, changed)
-    window.removeEventListener(kycStoreEvent, changed)
-    window.removeEventListener(financialStoreEvent, changed)
-    window.removeEventListener('storage', changed)
+  function subscribe(notify: () => void) {
+    if (!listeners.size) events.forEach((event) => window.addEventListener(event, changed))
+    listeners.add(notify)
+    return () => {
+      listeners.delete(notify)
+      if (!listeners.size) events.forEach((event) => window.removeEventListener(event, changed))
+    }
   }
-}
-export function useAccountRevision() {
-  return useSyncExternalStore(subscribe, () => revision)
+  return { subscribe, getSnapshot: () => revision }
 }
 
-let verificationRevision = 0
-function subscribeVerification(notify: () => void) {
-  function changed(event: Event) {
-    if (event instanceof StorageEvent && event.key !== null && !event.key.startsWith(kycStorePrefix)) return
-    verificationRevision += 1
-    notify()
-  }
-  window.addEventListener(kycStoreEvent, changed)
-  window.addEventListener('storage', changed)
-  return () => {
-    window.removeEventListener(kycStoreEvent, changed)
-    window.removeEventListener('storage', changed)
-  }
+const finance = [financialStoreEvent, financialStorePrefix] as const
+const verification = [kycStoreEvent, kycStorePrefix] as const
+const accounts = [accountStoreEvent, accountStorePrefix] as const
+const generalStore = revisionStore([finance, verification, accounts, [partnerEvent, partnerPrefix],
+  [promotionEvent, promotionPrefix], [workspaceEvent, workspacePrefix]])
+const fundingStore = revisionStore([finance, verification, accounts])
+const financeStore = revisionStore([finance])
+const verificationStore = revisionStore([verification])
+
+export function useAccountRevision() {
+  return useSyncExternalStore(generalStore.subscribe, generalStore.getSnapshot)
+}
+export function useFundingRevision() {
+  return useSyncExternalStore(fundingStore.subscribe, fundingStore.getSnapshot)
+}
+export function useFinancialRevision() {
+  return useSyncExternalStore(financeStore.subscribe, financeStore.getSnapshot)
 }
 export function useVerificationRevision() {
-  return useSyncExternalStore(subscribeVerification, () => verificationRevision)
+  return useSyncExternalStore(verificationStore.subscribe, verificationStore.getSnapshot)
 }

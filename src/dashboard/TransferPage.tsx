@@ -9,7 +9,7 @@ import { money, transactionDate } from './format'
 import { FinancialSummary } from './FinancialSummary'
 import { ResourceStatus } from './ResourceStatus'
 import { usePortalResource } from './usePortalResource'
-import { useAccountRevision } from './useAccountRevision'
+import { useFinancialRevision, useFundingRevision } from './useAccountRevision'
 import { transferLabels } from './transferConfig'
 import type { TransferAccount, TransferDraft, TransferOptions, TransferQuote, TransferService } from './transferDomain'
 import './deposit.css'
@@ -29,13 +29,15 @@ function TransferFlow({ owner, service, accounts: initialAccounts, options }: {
 }) {
   const [accounts, setAccounts] = useState(initialAccounts)
   const [error, setError] = useState('')
-  const revision = useAccountRevision()
+  const revision = useFundingRevision()
   const lastRevision = useRef(revision)
   useEffect(() => {
     if (lastRevision.current === revision) return
     lastRevision.current = revision
     const controller = new AbortController()
-    void service.accounts(owner, controller.signal).then(setAccounts).catch(() => {
+    void service.accounts(owner, controller.signal).then((updated) => {
+      if (!controller.signal.aborted) setAccounts(updated)
+    }).catch(() => {
       if (!controller.signal.aborted) setError('Could not refresh account balances. Please reload before confirming.')
     })
     return () => controller.abort()
@@ -163,12 +165,12 @@ function TransferFlow({ owner, service, accounts: initialAccounts, options }: {
   </div>
 }
 function TransferDetails({ owner, id, service }: { owner: string; id: string; service: TransferService }) {
-  const revision = useAccountRevision()
+  const revision = useFinancialRevision()
   const load = useCallback(async (signal: AbortSignal) => {
     const [request, accounts] = await Promise.all([service.detail(owner, id, signal), service.accounts(owner, signal)])
     return { request, accounts }
   }, [owner, id, service])
-  const { state, retry } = usePortalResource(load, revision)
+  const { state, retry } = usePortalResource(load, revision, true)
   const [copy, setCopy] = useState('')
   if (state.status !== 'success') return <ResourceStatus status={state.status} retry={retry} />
   const request = state.data.request

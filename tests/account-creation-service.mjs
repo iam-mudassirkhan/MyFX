@@ -60,11 +60,25 @@ try {
   assert.equal(restored.accounts('a').filter((a) => a.kind === 'live').reduce((sum, a) => sum + a.balance.minor, 0), 0)
   const abort = new AbortController(); abort.abort()
   await assert.rejects(service.submit('a', demo, key(4), abort.signal))
-  const memory = new MockAccountRepository(() => { throw new Error('blocked') })
-  await memory.create('a', demo, key(5))
-  assert.equal(memory.accounts('a').length, 1)
+  let blocked = true
+  let changes = 0
+  const faults = new MockAccountRepository(() => ({
+    ...storage,
+    setItem(name, value) {
+      if (blocked) throw new Error('Synthetic write fault')
+      storage.setItem(name, value)
+    },
+  }), () => changes++)
+  await assert.rejects(faults.create('a', demo, key(5)), /storage could not save/i)
+  assert.equal(faults.accounts('a').length, 2)
+  assert.equal(changes, 0)
+  blocked = false
+  const saved = await faults.create('a', demo, key(5))
+  assert.equal((await faults.create('a', demo, key(5))).accountId, saved.accountId)
+  assert.equal(restored.accounts('a').length, 3)
+  assert.equal(changes, 1)
   const storedKey = [...store.keys()][0]
   store.set(storedKey, '{broken')
   assert.throws(() => restored.accounts('a'))
-  console.log('Account creation service: validation, eligibility, idempotency, ownership, persistence, balances and storage fallback passed')
+  console.log('Account creation service: validation, eligibility, idempotency, ownership, balances and storage failure recovery passed')
 } finally { /* No external services are used. */ }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
+import { installDemoBrowserStorage } from './helpers/demo-browser-storage.mjs'
 registerHooks({ resolve(s, c, next) {
   try { return next(s, c) } catch (e) {
     if (s.startsWith('.') && !s.endsWith('.ts')) return next(s + '.ts', c)
@@ -77,6 +78,7 @@ const aborted = new AbortController(); aborted.abort()
 await assert.rejects(service.summary('a', aborted.signal))
 console.log('Notification lifecycle, filters, ownership, persistence, deduplication and safety passed.')
 
+const browserStorage = installDemoBrowserStorage()
 const { demoServices } = await import('../src/dashboard/demoServices.ts')
 const { mockFinancialRepository } = await import('../src/dashboard/mockFinancialRepository.ts')
 const { mockVerificationRepository } = await import('../src/dashboard/mockVerification.ts')
@@ -91,4 +93,11 @@ assert.ok(inbox.items.some(n => n.id === 'notice-001' && n.category === 'funds')
 assert.ok(inbox.items.some(n => n.category === 'partner'))
 await demoServices.notifications.markAllRead('demo-client', signal)
 assert.equal(await snapshot(), before)
+browserStorage.set('foxnance.demo-client-workspace.v1.demo-client', '{incomplete')
+const degraded = await demoServices.notifications.list('demo-client', { size: 50 }, signal)
+assert.equal(degraded.workspaceUnavailable, true)
+assert.ok(degraded.items.some(n => n.id === 'notice-001' && n.read))
+assert.ok(degraded.items.every(n => n.category !== 'promotions' && n.category !== 'support'))
+browserStorage.delete('foxnance.demo-client-workspace.v1.demo-client')
+assert.equal((await demoServices.notifications.summary('demo-client', signal)).workspaceUnavailable, undefined)
 console.log('Shared domain and financial isolation passed.')

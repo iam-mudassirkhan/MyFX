@@ -9,6 +9,7 @@ import { money, transactionDate } from './format'
 import { ResourceStatus } from './ResourceStatus'
 import { FinancialSummary } from './FinancialSummary'
 import { usePortalResource } from './usePortalResource'
+import { useFundingRevision } from './useAccountRevision'
 import { transactionLabels } from './depositConfig'
 import { initialDepositDraft, readDepositDraft, saveDepositDraft } from './depositDraftStorage'
 import { creationOptions } from './creationConfig'
@@ -187,16 +188,17 @@ export function DepositStatus({ request, accountReference, options }: { request:
 }
 export default function DepositPage({ userId, services, reference }: { userId: string; services: PortalServices; reference?: string }) {
   const service = services.deposits
+  const revision = useFundingRevision()
   const load = useCallback(async (signal: AbortSignal) => {
     const [options, accounts, request] = await Promise.all([service.options(signal), service.accounts(userId, signal),
       reference ? service.detail(userId, reference, signal) : Promise.resolve(null)])
     return { options, accounts, request }
   }, [service, userId, reference])
-  const { state, retry } = usePortalResource(load)
+  const { state, retry } = usePortalResource(load, revision, true)
   if (state.status !== 'success') return <GlassPanel className="portal-panel" interactive={false}><ResourceStatus status={state.status} retry={retry} /></GlassPanel>
-  if (reference) return state.data.request ? <DepositStatus request={state.data.request} options={state.data.options}
+  if (reference) return state.data.request ? <DepositStatus key={reference} request={state.data.request} options={state.data.options}
     accountReference={state.data.accounts.find((a) => a.account.id === state.data.request?.accountId)?.account.reference ?? 'Unavailable'} />
     : <GlassPanel className="portal-panel" interactive={false}><h1>Deposit not found</h1><p>This request is unavailable for your profile.</p>
       <SiteLink className="accounts-secondary" href={destinations.deposit.path}>Back to Deposit Funds</SiteLink></GlassPanel>
-  return <DepositFlow owner={userId} service={service} options={state.data.options} accounts={state.data.accounts} />
+  return <DepositFlow key={location.search} owner={userId} service={service} options={state.data.options} accounts={state.data.accounts} />
 }

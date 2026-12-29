@@ -118,7 +118,7 @@ function HistoryList({ owner, services }: { owner: string; services: PortalServi
       <section className="history-stats" aria-label="Activity summary">
         {[
           ['Completed deposits', money({ minor: result.state.data.summary.deposits, currency: 'USD' })],
-          ['Completed withdrawals', money({ minor: result.state.data.summary.withdrawals, currency: 'USD' })],
+          ['Completed withdrawal debits', money({ minor: result.state.data.summary.withdrawals, currency: 'USD' })],
           ['Internal transfer volume', money({ minor: result.state.data.summary.transfers, currency: 'USD' })],
           ['Pending transactions', String(result.state.data.summary.pending)],
         ].map(([label, value]) => <GlassPanel key={label} className="portal-panel history-stat" interactive={false}><span>{label}</span><strong>{value}</strong></GlassPanel>)}

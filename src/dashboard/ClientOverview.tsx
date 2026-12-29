@@ -11,6 +11,7 @@ import { destinations, quickActions } from './navigation'
 import { PerformancePanel } from './PerformancePanel'
 import { PortalMenu } from './PortalMenu'
 import { usePortalResource } from './usePortalResource'
+import { useFinancialRevision, useFundingRevision } from './useAccountRevision'
 import { ResourceStatus } from './ResourceStatus'
 import { VerificationIndicator } from './VerificationIndicator'
 import { withdrawalLabels } from './withdrawalConfig'
@@ -113,8 +114,9 @@ function AccountTable({ items }: { items: readonly TradingAccount[] }) {
 }
 
 function AccountsPanel({ service, userId }: { service: PortalServices['accounts']; userId: string }) {
+  const revision = useFundingRevision()
   const load = useCallback((signal: AbortSignal) => service.list(userId, signal), [service, userId])
-  const { state, retry } = usePortalResource(load)
+  const { state, retry } = usePortalResource(load, revision, true)
   return <GlassPanel className="portal-panel portal-accounts" interactive={false}>
     <div className="portal-panel-heading"><h2>My Trading Accounts</h2><SiteLink href={destinations.accounts.path}>View All Accounts <ArrowRight size={15} aria-hidden="true" /></SiteLink></div>
     {state.status === 'success' ? <AccountTable items={state.data.items} /> : <ResourceStatus status={state.status} retry={retry} />}
@@ -128,8 +130,9 @@ const transactionTypes = {
 }
 
 function TransactionsPanel({ service, userId }: { service: PortalServices['transactions']; userId: string }) {
+  const revision = useFinancialRevision()
   const load = useCallback((signal: AbortSignal) => service.recent(userId, signal), [service, userId])
-  const { state, retry } = usePortalResource(load)
+  const { state, retry } = usePortalResource(load, revision, true)
   return <GlassPanel className="portal-panel portal-transactions" interactive={false}>
     <div className="portal-panel-heading"><h2>Recent Transactions</h2><SiteLink href={destinations.transactions.path}>View All <ArrowRight size={15} aria-hidden="true" /></SiteLink></div>
     {state.status !== 'success' ? <ResourceStatus status={state.status} retry={retry} />
@@ -151,8 +154,9 @@ function TransactionsPanel({ service, userId }: { service: PortalServices['trans
 
 export function ClientOverview({ session, services }: { session: PortalSession; services: PortalServices }) {
   const userId = session.user.id
+  const revision = useFundingRevision()
   const load = useCallback((signal: AbortSignal) => services.dashboard.summary(userId, signal), [services, userId])
-  const { state, retry } = usePortalResource(load)
+  const { state, retry } = usePortalResource(load, revision, true)
   return <div className="portal-overview">
     <Welcome name={session.user.name} />
     {state.status === 'success' ? <FinancialCards summary={state.data} /> : <GlassPanel className="portal-panel" interactive={false}><ResourceStatus status={state.status} retry={retry} /></GlassPanel>}

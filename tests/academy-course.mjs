@@ -36,7 +36,7 @@ try {
       await page.getByRole('dialog').waitFor()
       await page.keyboard.press('Escape')
       await page.locator('#academy-account').getByRole('button', { name: 'Login' }).click()
-      await page.getByRole('dialog').getByRole('heading', { name: 'Login' }).waitFor()
+      await page.getByRole('dialog').getByRole('heading', { name: 'Log in', exact: true }).waitFor()
       await page.keyboard.press('Escape')
       await page.getByRole('link', { name: 'Continue learning' }).click()
       for (const [index, lesson] of lessons.entries()) {
