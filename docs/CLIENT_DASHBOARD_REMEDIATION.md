@@ -57,7 +57,7 @@ The revision store removes duplicate listeners and notification projection reads
 
 The initial browser approval was declined with `Automatic approval review failed: workspace routing discovery failed`. It did not execute and supplied no application test result. A standard workspace retry built the isolated preview but Chromium could not access loopback. An authorized local run then completed the journey. Earlier development-fixture navigation timeouts and the initial harness naming error are retained in the logs. The final journey used an isolated production build and authorized synthetic review transitions. No production route or permission bypass was added.
 
-The existing `legal-footer` test failed because its assertion expects MaziMatic while the preserved page says FoxMatic. The assertion and legal wording were left unchanged pending client confirmation. The public hover suites passed on the authorized rerun.
+At Phase 4.1.13F, the existing legal-footer assertion expected the former entity name. Phase 4.1.13G aligned it with the owner-approved FoxMatic wording. The public hover suites passed on the authorized rerun.
 
 ## Local Git handoff
 
@@ -85,4 +85,4 @@ The report separates service checks, shared-role tests, existing browser suites 
 
 Native Safari, physical devices, hosted Vercel and real account, KYC, payment and MT5 integrations remain unverified. The original dashboard design attachment was unavailable during the audit. Historical opening and closing statements still indicate unavailable balances. The client owns confirmation of the legal entity wording and commercial policies. Preview measurement is local and uses synthetic data.
 
-Phase 4.1.13G awaits approval. Release and hosting operations are outside this phase.
+Phase 4.1.13G completed final local frontend verification. Client acceptance and hosted verification remain pending. See [client delivery](CLIENT_DELIVERY.md). No push or deployment was performed.

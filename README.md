@@ -50,4 +50,4 @@ The public browser tests serve the built site temporarily on loopback ports 4183
 
 The financial integrity suite uses an isolated Vite server and disposable Chrome storage. It injects read and write failures, verifies durable retries and checks that open deposit details synchronize between tabs.
 
-[Requirements](docs/REQUIREMENTS.md) · [Design](docs/DESIGN_SYSTEM.md) · [Roadmap](docs/ROADMAP.md)
+[Requirements](docs/REQUIREMENTS.md) · [Design](docs/DESIGN_SYSTEM.md) · [Roadmap](docs/ROADMAP.md) · [Client delivery](docs/CLIENT_DELIVERY.md)

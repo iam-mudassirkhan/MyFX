@@ -24,4 +24,4 @@ Deposit and withdrawal details retain their existing actions, including eligible
 
 A server must authenticate users and authorize every account and transaction access. It must validate KYC, ownership, currency, fees and limits against authoritative policy and fresh MT5 balances, positions and margin. Use a durable double-entry ledger, transactional reservations, idempotency keys, concurrency controls, audited state changes and server-side pagination. MT5 debit and credit operations may fail independently. Use durable processing records, reconciliation and authorized compensating operations before declaring success or releasing holds. Define confirmed fee accounting, retry policies and reporting interfaces with the client. No real MT5 or payment integration is connected.
 
-The FoxMatic/MaziMatic legal entity mismatch remains pending client confirmation.
+The legal entity-name assertion remained outstanding at this stage.

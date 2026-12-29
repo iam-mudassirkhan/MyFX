@@ -30,6 +30,6 @@ A backend must own authentication, account ownership, beneficiary management, av
 
 The payout adapter must persist provider attempts and references, send idempotent requests, verify signed callbacks, deduplicate outcomes, and reconcile unknown results before any funds are released. Only confirmed outcomes may settle or release a reservation. Define currency handling, fees, provider capabilities, MT5 restrictions and correction events before allowing real operations.
 
-The FoxMatic/MaziMatic legal entity discrepancy remains pending client confirmation.
+The frontend uses FoxMatic Financial Services Limited. Independent legal verification remains a client responsibility.
 
 Client withdrawal notices use the shared [notification architecture](NOTIFICATION_ARCHITECTURE.md). Read-state changes never settle or release a reservation.
