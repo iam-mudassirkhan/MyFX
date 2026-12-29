@@ -27,6 +27,7 @@ const targetLabels: Record<NonNullable<Notice['target']>['kind'], string> = {
   withdrawal: 'View withdrawal details', transfer: 'View transfer details', commission: 'View commission',
   referrals: 'View referrals', affiliate: 'View affiliate', partner: 'Review status', participation: 'View participation',
   transactions: 'View transaction history',
+  support: 'View support ticket',
 }
 function NoticeDestination({ notice }: { notice: Notice }) {
   const { service, owner, setRead } = useNotificationCenter()

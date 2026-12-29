@@ -159,5 +159,5 @@ The development run also checks service isolation and a failed detail request wi
 - 4.1.11B — Header Notification Panel — Completed for local review.
 - 4.1.11C — Announcements — Completed for local review.
 - 4.1.11D — Shared Notification Architecture — Completed for local review. See [notification architecture](NOTIFICATION_ARCHITECTURE.md).
-- 4.1.12 — Support, Profile and Security Settings — Pending.
+- 4.1.12A–E — Support Center, Support Tickets, My Profile, Security Settings and Preferences — Completed for local review. See [support architecture](SUPPORT_ARCHITECTURE.md) and [profile and security architecture](CLIENT_PROFILE_SECURITY_ARCHITECTURE.md).
 - 4.1.13 — Complete Client Dashboard audit and approval — Pending.

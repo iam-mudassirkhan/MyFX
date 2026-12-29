@@ -36,6 +36,7 @@ export function createNotificationAdapter(services: () => PortalServices, author
     authorized,
     async legacy(owner, signal) {
       const page = await services().dashboard.notifications(owner, signal)
+      const preferences = await services().workspace.preferences.get(owner, signal)
       const latestVerificationIds = new Map(mockVerificationRepository.read(owner).requests.flatMap(r => {
         const index = r.history.length - 1
         return index < 0 ? [] : [[r.id + '-' + r.history[index].status, verificationEventId(r.id, r.history, index)] as const]
@@ -44,13 +45,17 @@ export function createNotificationAdapter(services: () => PortalServices, author
         const notice = normalize(n)
         const id = latestVerificationIds.get(n.id) ?? n.id
         return { ...notice, id, sourceEventId: id }
-      })
+      }).filter(n => n.category !== 'promotions' || !preferences.promotionMutePeriods.some(p =>
+        n.at >= p.from && (!p.to || n.at < p.to)))
     },
     async events(owner, signal) {
       signal.throwIfAborted()
       const events: Notice[] = []
       const add = (id: string, title: string, message: string, at: string, category: NoticeCategory, target: NoticeTarget) =>
         events.push({ id, sourceEventId: id, title, message, at, category, priority: 'general', read: false, target })
+      for (const n of await services().workspace.support.notices(owner, signal)) {
+        add(n.id, n.title, 'A demonstration support ticket was updated.', n.at, 'support', { kind: 'support', id: n.ticketId })
+      }
       for (const request of mockAccountRepository.read(owner)) {
         add(request.id + '-created', 'Trading account request', 'Your simulated account request was recorded.',
           request.createdAt, 'accounts', { kind: 'account', id: 'sim-' + request.idempotencyKey })
@@ -73,6 +78,7 @@ export function createNotificationAdapter(services: () => PortalServices, author
       signal.throwIfAborted()
       const s = services(), id = target.id
       switch (target.kind) {
+        case 'support': return !!id && !!await s.workspace.support.detail(owner, id, signal)
         case 'account': return !!id && !!await s.accounts.detail(owner, id, signal)
         case 'verification': await s.verification.current(owner, signal); return true
         case 'deposit': return !!id && !!await s.deposits.detail(owner, id, signal)

@@ -23,6 +23,7 @@ export function targetPath(target: NoticeTarget): string | null {
     case 'referrals': return id ? null : '/client/partner/referred-clients'
     case 'partner': return id ? null : '/client/partner/dashboard'
     case 'transactions': return id ? '/client/funds/transactions/' + encoded : '/client/funds/transactions'
+    case 'support': return id ? '/client/support/tickets/' + encoded : null
     default: return null
   }
 }

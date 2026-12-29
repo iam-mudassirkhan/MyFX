@@ -2,7 +2,7 @@ import type { Timestamp } from '../domain'
 export const categories = ['accounts', 'verification', 'funds', 'partner', 'promotions', 'security', 'support', 'platform', 'announcements'] as const
 export type NoticeCategory = typeof categories[number]
 export type Priority = 'general' | 'important' | 'critical'
-export type NoticeTarget = { kind: 'account' | 'verification' | 'deposit' | 'withdrawal' | 'transfer' | 'commission' | 'referrals' | 'affiliate' | 'partner' | 'participation' | 'transactions'; id?: string }
+export type NoticeTarget = { kind: 'account' | 'verification' | 'deposit' | 'withdrawal' | 'transfer' | 'commission' | 'referrals' | 'affiliate' | 'partner' | 'participation' | 'transactions' | 'support'; id?: string }
 export interface Notice {
   id: string; sourceEventId: string; title: string; message: string; at: Timestamp
   category: NoticeCategory; priority: Priority; read: boolean; target?: NoticeTarget; announcementId?: string

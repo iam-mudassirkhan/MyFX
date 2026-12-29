@@ -31,3 +31,7 @@ Replace the adapter with authenticated, tenant-scoped HTTP contracts. The backen
 Super Admin can later govern audiences, scheduling, publication approval and delivery monitoring. Admin can emit authorized review and support outcomes from authoritative domain transitions. Sales and Marketing require approved segmentation and consent, with transactional and security messages protected from marketing opt-outs. All roles should use shared contracts and audited server-side permissions. No privileged pages or publishing APIs are implemented here.
 
 Email, SMS and push are unavailable. Future preferences must distinguish in-app transactional messages from optional marketing, record consent and channel delivery status, and support retries without repeating business operations. No external delivery or tracking is enabled in this phase.
+
+## Phase 4.1.12 integration
+
+The client workspace supplies support creation, status and reply events with stable source IDs. Promotional opt-out periods filter optional in-app events without deleting read history. Important financial and security notices remain enabled. See SUPPORT_ARCHITECTURE.md and CLIENT_PROFILE_SECURITY_ARCHITECTURE.md.

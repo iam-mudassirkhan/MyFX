@@ -13,10 +13,13 @@ import { hasPermission } from './permissions'
 import { portalRole, roleLabels, roleLanding, signInPath } from './routes'
 import type { PortalSession } from './domain'
 import { useAccountRevision } from './useAccountRevision'
+import { useWorkspaceIdentity } from './clientWorkspace/useWorkspaceIdentity'
 import { NotificationProvider } from './notifications/NotificationProvider'
 import './portal.css'
 import './portal-theme.css'
 
+const SupportPages = lazy(() => import('./clientWorkspace/SupportPages'))
+const SettingsPages = lazy(() => import('./clientWorkspace/SettingsPages'))
 const AccountCreationPage = lazy(() => import('./AccountCreationPage'))
 const VerificationPage = lazy(() => import('./VerificationPage'))
 const DepositPage = lazy(() => import('./DepositPage'))
@@ -48,6 +51,7 @@ function StatusPanel({ title, message, href, action, denied = false }: {
 export default function Portal({ path }: { path: string }) {
   const [session, setSession] = useState<PortalSession | null>()
   const accountRevision = useAccountRevision()
+  const displayName = useWorkspaceIdentity(session?.role === 'CLIENT' ? session.user.id : null, accountRevision)
   useEffect(() => {
     let active = true
     void demoAuthentication.restore().then((current) => {
@@ -68,6 +72,9 @@ export default function Portal({ path }: { path: string }) {
         signOut={() => { void demoAuthentication.signOut().then(() => setSession(null)) }} />
     </Suspense>
   }
+  const displaySession = session.role === 'CLIENT' && displayName ? { ...session, user: { ...session.user, name: displayName, initials: displayName.split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() } } : session
+  const support = path === '/client/support' || path.startsWith('/client/support/')
+  const settings = path === '/client/settings' || path.startsWith('/client/settings/')
   const accountRoot = '/client/trading-accounts'
   const accountMatch = path.match(/^\/client\/trading-accounts\/([^/]+)(\/platform)?$/)
   const accountsAllowed = session.role === 'CLIENT' && hasPermission(session, 'client:accounts')
@@ -88,11 +95,14 @@ export default function Portal({ path }: { path: string }) {
   const title = session.role === 'CLIENT' ? module?.label ?? 'Client module' : roleLabels[session.role] + ' Dashboard'
   return (
     <ClientNotificationBoundary client={session.role === 'CLIENT'} owner={session.user.id} revision={accountRevision}>
-    <PortalShell path={notices ? (path.startsWith('/client/announcements') ? destinations.announcements.path : destinations.notifications.path) : promotions ? destinations.promotions.path : report ? destinations.reports.path : partner ? partner[1] : transferMatch ? destinations.transfer.path : historyMatch ? destinations.transactions.path : withdrawalMatch ? destinations.withdraw.path : depositMatch ? destinations.deposit.path : verificationPath ? destinations.kyc.path : creationKind ? destinations[creationKind].path : path} revision={accountRevision} session={session} service={demoServices.dashboard} signOut={() => {
+    <PortalShell path={support ? destinations.support.path : settings ? destinations.settings.path : notices ? (path.startsWith('/client/announcements') ? destinations.announcements.path : destinations.notifications.path) : promotions ? destinations.promotions.path : report ? destinations.reports.path : partner ? partner[1] : transferMatch ? destinations.transfer.path : historyMatch ? destinations.transactions.path : withdrawalMatch ? destinations.withdraw.path : depositMatch ? destinations.deposit.path : verificationPath ? destinations.kyc.path : creationKind ? destinations[creationKind].path : path} revision={accountRevision} session={displaySession} service={demoServices.dashboard} signOut={() => {
       void demoAuthentication.signOut().then(() => setSession(null))
     }}>
       {!allowed
         ? <StatusPanel denied title="Access denied" message="This area belongs to a different portal role." href={home} action="Back to your dashboard" />
+        : support || settings ? session.role === 'CLIENT' && hasPermission(session, 'client:overview')
+          ? <Suspense fallback={<p role="status">Opening workspace…</p>}>{support ? <SupportPages key={path} path={path} owner={session.user.id} service={demoServices.workspace} revision={accountRevision} /> : <SettingsPages key={path} path={path} owner={session.user.id} service={demoServices.workspace} revision={accountRevision} />}</Suspense>
+          : <StatusPanel denied title="Access denied" message="This workspace is unavailable for your profile." href={home} action="Back to dashboard" />
         : notices ? session.role === 'CLIENT' && hasPermission(session, 'client:overview')
           ? <Suspense fallback={<p role="status">Opening notifications…</p>}><NotificationsPage key={path} path={path} /></Suspense>
           : <StatusPanel denied title="Access denied" message="Notifications are unavailable for this profile." href={home} action="Back to dashboard" />
@@ -121,7 +131,7 @@ export default function Portal({ path }: { path: string }) {
         : verificationPath ? session.role === 'CLIENT' && hasPermission(session, 'client:kyc')
           ? <Suspense fallback={<p role="status">Opening verification…</p>}><VerificationPage userId={session.user.id} service={demoServices.verification} /></Suspense>
           : <StatusPanel denied title="Access denied" message="Verification is unavailable for this profile." href={home} action="Back to your dashboard" />
-        : clientOverview ? <ClientOverview key={accountRevision} session={session} services={demoServices} />
+        : clientOverview ? <ClientOverview key={accountRevision} session={displaySession} services={demoServices} />
           : (path === accountRoot || path === '/client/accounts' || accountMatch || creationKind) && !accountsAllowed
             ? <StatusPanel denied title="Access denied" message="Your profile does not have access to trading accounts." href={home} action="Back to your dashboard" />
           : creationKind ? <Suspense fallback={<p role="status">Opening account setup…</p>}><AccountCreationPage key={creationKind} kind={creationKind} session={session} services={demoServices} /></Suspense>

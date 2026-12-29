@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, ChevronDown, ChevronRight, Globe2, LogOut, PanelLeft, UserRound } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronRight, Globe2, LogOut, PanelLeft, Settings, ShieldCheck, UserRound } from 'lucide-react'
 import { GlassPanel } from '../components/ui/GlassPanel'
 import { Modal } from '../components/ui/Modal'
 import { SiteLink } from '../components/ui/SiteLink'
@@ -106,7 +106,9 @@ export function PortalShell({ session, path, signOut, children, options }: {
             </PortalMenu>
             <PortalMenu key={'profile' + path} label={options?.profileLabel ?? session.user.initials + ' profile menu'} trigger={<><span className="portal-avatar">{session.user.initials}</span>{options?.profile}<ChevronDown size={14} aria-hidden="true" /></>}>
               <div className="portal-popover-heading"><strong>{session.user.name}</strong></div>
-              {client && <SiteLink href={destinations.settings.path}><UserRound size={17} aria-hidden="true" /> Profile &amp; settings</SiteLink>}
+              {client && <><SiteLink href="/client/settings/profile"><UserRound size={17} aria-hidden="true" /> My profile</SiteLink>
+                <SiteLink href="/client/settings/security"><ShieldCheck size={17} aria-hidden="true" /> Security</SiteLink>
+                <SiteLink href="/client/settings/preferences"><Settings size={17} aria-hidden="true" /> Preferences</SiteLink></>}
               <SiteLink href="/">Public website</SiteLink>
               <button type="button" onClick={signOut}><LogOut size={16} aria-hidden="true" /> Log out</button>
             </PortalMenu>

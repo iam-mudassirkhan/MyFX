@@ -14,4 +14,8 @@ Reports and Statements and Phase 4.1.10 Promotions and Bonuses are available for
 
 ## Phase 4.1.11
 
-Notifications and Announcements extend the existing client feed with shared read state and synthetic announcement visibility. See [notification architecture](NOTIFICATION_ARCHITECTURE.md). Phase 4.1.12 Support, Profile and Security Settings awaits approval.
+Notifications and Announcements extend the existing client feed with shared read state and synthetic announcement visibility. See [notification architecture](NOTIFICATION_ARCHITECTURE.md). Phase 4.1.12 Support, Profile and Security Settings is complete for local review. Phase 4.1.13 remains pending approval.
+
+## Phase 4.1.12
+
+Support, Profile and Security Settings are available for local review. See [support architecture](SUPPORT_ARCHITECTURE.md) and [profile and security architecture](CLIENT_PROFILE_SECURITY_ARCHITECTURE.md). The next milestone is 4.1.13, the complete Client Dashboard audit and approval, pending authorization.
