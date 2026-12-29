@@ -45,7 +45,9 @@ export function simulatedAnalytics(period: Period) {
   const sessions = Array.from({length}, (_,i) => {
     const at = start + Math.floor(i*(end-start)/length)
     const t = at/day
-    const value = Math.round(12800 + 1800*Math.sin(t/17) + 1100*Math.sin(t*2.4) + 650*Math.cos(t*4.8) + 2200*Math.sin((t%1)*Math.PI))
+    const cycle = (t - Date.UTC(2025,0,1)/day) / 16
+    const value = Math.round(13200 + 2700*Math.sin(cycle) + 430*Math.sin(t*1.95) +
+      290*Math.cos(t*.83) + 1300*Math.sin((t%1)*Math.PI))
     return { at: new Date(at).toISOString(), value }
   })
   return { sessions, volume: trend(volume(start,end),volume(previous,start)) }

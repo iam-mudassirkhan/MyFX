@@ -11,6 +11,7 @@ import { destinations, nav } from './navigation'
 import { Search } from './Search'
 import { createPlatformService } from './service'
 import './shell.css'
+import { Dashboard } from './Overview'
 
 function Navigation({ path, close, count }: { path: string; close?: () => void; count: number }) {
   return <nav className="portal-nav" aria-label="Portal navigation">
@@ -57,20 +58,20 @@ export default function SuperAdmin({path,session,services,revision,signOut}: Pro
     className:'sa', navigation: close => <Navigation path={current?.path ?? path} count={events.length} close={close} />,
     heading: <><SiteLink href={nav.home.path} className="sa-brand"><img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" /></SiteLink>
       <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
-    tools, profile:<span className="sa-profile">Super Admin<small>Platform Owner</small></span>,
+    tools, profileLabel:'SA Super Admin Platform Owner profile menu', profile:<span className="sa-profile"> Super Admin <small>Platform Owner</small></span>,
   }}>
-    {toggle => <>
+    {toggle => current === nav.home ? <Dashboard service={service} revision={revision} toggle={toggle}/> : <>
       <div className="sa-welcome">
         <button className="portal-icon-button" onClick={toggle} aria-label="Toggle sidebar"><Menu size={20} /></button>
-        <div><h2>{current === nav.home ? 'Welcome, Super Admin' : current?.label ?? 'Unknown module'}</h2>
+        <div><h2>{current?.label ?? 'Unknown module'}</h2>
           <p>You have full control over the Foxnance platform. Monitor operations, manage users, set permissions, and configure approval rules.</p>
         </div>
       </div>
-      {current !== nav.home && <GlassPanel className="portal-status-panel" interactive={false}>
+      <GlassPanel className="portal-status-panel" interactive={false}>
         <h2>{current ? 'Upcoming module' : 'Page unavailable'}</h2>
         <p>{current?.label ?? 'This page'} is unavailable in this preview. No changes can be made here.</p>
         <SiteLink href={nav.home.path} className="portal-primary"><ArrowLeft size={16}/>Back to dashboard</SiteLink>
-      </GlassPanel>}
+      </GlassPanel>
     </>}
   </PortalShell>
 }

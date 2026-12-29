@@ -23,13 +23,18 @@
 .sa .portal-logo { height:clamp(48px,6vh,65px) }
 .sa .portal-logo img { width:125px }
 .sa .portal-nav { padding:0 8px 6px; gap:2px }
-.sa .portal-nav-link { color:white; min-height:clamp(30px,3.9vh,43px); font-size:clamp(11.5px,.82vw,14px); gap:8px; padding:5px 7px; transition:background-color .18s }
+.sa .portal-nav-link { color:white; font-weight:470; letter-spacing:-.015em; min-height:clamp(28px,3.55vh,42px); font-size:clamp(11.5px,.82vw,14px); gap:8px; padding:5px 7px; transition:background-color .18s }
 .sa .portal-nav-link > svg { color:inherit; stroke-width:1.7 }
+.sa .portal-promotion .portal-primary { width:100%; justify-content:center; padding-inline:4px; font-size:11px }
+@media(min-width:901px) and (max-width:1390px) {
+  .sa .portal-sidebar .portal-nav { padding-inline:6px }
+  .sa .portal-sidebar .portal-nav-link { padding-inline:4px; gap:5px; font-size:11px; min-height:clamp(26px,3.4vh,35px) }
+}
 .sa .portal-promotion { margin-top:clamp(10px,2vh,26px) }
 .sa .portal-promotion p { line-height:1.45 }
 .sa-count { padding:2px 5px; border-radius:10px; background:var(--brand-red-dark); font-size:10px }
 .sa-wave { width:100%; margin-top:10px; fill:none; stroke:var(--brand-red); stroke-width:.65; opacity:.46; mask-image:linear-gradient(110deg, transparent, black, transparent) }
-.sa .portal-main { grid-row:2; align-self:start; padding-top:0; container-type:inline-size; max-width:2000px }
+.sa .portal-main { grid-row:2; align-self:start; padding-top:0; container:board / inline-size; max-width:2000px }
 .sa-welcome { display:flex; align-items:center; gap:7px; min-height:60px; padding:8px 0 }
 .sa-welcome h2,.sa .portal-status-panel h2 { font-size:clamp(17px,1.25vw,22px); font-weight:680; line-height:1.35; letter-spacing:-.025em }
 .sa-search { position:relative; display:flex; align-items:center; gap:9px; width:clamp(230px,22vw,420px); padding:0 12px; border-radius:25px; border:1px solid #ffffff52; background:#030303; min-height:36px }

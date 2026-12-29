@@ -74,6 +74,7 @@ interface ShellOptions {
   heading: ReactNode
   tools: ReactNode
   profile: ReactNode
+  profileLabel: string
 }
 
 export function PortalShell({ session, path, service, revision, signOut, children, options }: {
@@ -132,7 +133,7 @@ export function PortalShell({ session, path, service, revision, signOut, childre
             <PortalMenu key={'language' + path} label="EN, Language, English" trigger={<><Globe2 size={17} aria-hidden="true" /><span>EN</span><ChevronDown size={13} aria-hidden="true" /></>}>
               <div className="portal-popover-heading"><strong>Language</strong></div><p className="portal-muted">English is currently available.</p>
             </PortalMenu>
-            <PortalMenu key={'profile' + path} label={session.user.initials + ' profile menu'} trigger={<><span className="portal-avatar">{session.user.initials}</span>{options?.profile}<ChevronDown size={14} aria-hidden="true" /></>}>
+            <PortalMenu key={'profile' + path} label={options?.profileLabel ?? session.user.initials + ' profile menu'} trigger={<><span className="portal-avatar">{session.user.initials}</span>{options?.profile}<ChevronDown size={14} aria-hidden="true" /></>}>
               <div className="portal-popover-heading"><strong>{session.user.name}</strong></div>
               {client && <SiteLink href={destinations.settings.path}><UserRound size={17} aria-hidden="true" /> Profile &amp; settings</SiteLink>}
               <SiteLink href="/">Public website</SiteLink>
