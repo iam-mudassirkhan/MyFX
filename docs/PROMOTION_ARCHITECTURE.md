@@ -35,3 +35,5 @@ Real benefits require separately approved accounting, cash versus credit definit
 ## Local verification
 
 Run node tests/promotions-service.mjs. With a demo-enabled local production preview, run node tests/promotions-workflow.mjs http://127.0.0.1:4270 chrome and repeat with msedge, firefox and webkit. The standard build disables demo authentication. Screenshots are kept under the ignored .tools/qa/promotions directory. See CLIENT_DASHBOARD.md and PROGRESS.md for the milestone status and verification limitations.
+
+Participation notices share the client [notification architecture](NOTIFICATION_ARCHITECTURE.md). Reading a notice cannot grant or change a promotional benefit.

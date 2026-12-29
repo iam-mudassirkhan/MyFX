@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, Bell, ChevronDown, ChevronRight, Globe2, LogOut, PanelLeft, UserRound } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowRight, ChevronDown, ChevronRight, Globe2, LogOut, PanelLeft, UserRound } from 'lucide-react'
 import { GlassPanel } from '../components/ui/GlassPanel'
 import { Modal } from '../components/ui/Modal'
 import { SiteLink } from '../components/ui/SiteLink'
@@ -7,8 +7,8 @@ import type { DashboardService, PortalSession } from './domain'
 import { destinations, groups, standalone, type Destination } from './navigation'
 import { roleLabels, roleLanding } from './routes'
 import { PortalMenu } from './PortalMenu'
-import { usePortalResource } from './usePortalResource'
-import { ResourceStatus } from './ResourceStatus'
+import { NoticeHeader } from './notifications/NotificationWidgets'
+import { useOptionalNotifications } from './notifications/context'
 
 function PortalNavigation({ path, home, client, unread, onNavigate }: {
   path: string; home: string; client: boolean; unread: boolean; onNavigate?: () => void
@@ -45,29 +45,6 @@ function PortalNavigation({ path, home, client, unread, onNavigate }: {
   )
 }
 
-function Notifications({ resource, unread, markRead }: {
-  resource: ReturnType<typeof useNotifications>; unread: boolean; markRead: () => void
-}) {
-  const { state, retry } = resource
-  return <PortalMenu label={unread ? 'Notifications, unread' : 'Notifications'} trigger={<><Bell size={19} aria-hidden="true" />{unread && <i className="portal-bell-dot" />}</>}>
-    <div className="portal-popover-heading"><strong>Notifications</strong>{unread && <button type="button" onClick={markRead}>Mark all as read</button>}</div>
-    {state.status !== 'success' ? <ResourceStatus status={state.status} retry={retry} /> : state.data.items.length
-      ? <ul className="portal-notice-list">{state.data.items.map((item) => <li key={item.id}>
-        <strong>{item.title}</strong><p>{item.description}</p>
-        {item.id.startsWith('kyc-') && <SiteLink href={destinations.kyc.path}>View verification</SiteLink>}
-        {item.href && <SiteLink href={item.href}>{item.linkLabel ?? 'View transaction details'}</SiteLink>}
-      </li>)}</ul> : <p className="portal-muted">You’re all caught up.</p>}
-    <SiteLink href={destinations.notifications.path}>View all notifications <ArrowRight size={14} aria-hidden="true" /></SiteLink>
-  </PortalMenu>
-}
-
-function useNotifications(session: PortalSession, service: DashboardService, revision: number) {
-  const load = useCallback((signal: AbortSignal) => session.role === 'CLIENT'
-    ? service.notifications(session.user.id, signal)
-    : Promise.resolve({ items: [] }), [service, session.role, session.user.id])
-  return usePortalResource(load, revision)
-}
-
 interface ShellOptions {
   className: string
   navigation: (close?: () => void) => ReactNode
@@ -77,7 +54,7 @@ interface ShellOptions {
   profileLabel: string
 }
 
-export function PortalShell({ session, path, service, revision, signOut, children, options }: {
+export function PortalShell({ session, path, signOut, children, options }: {
   session: PortalSession; path: string; service: DashboardService; revision: number; signOut: () => void
   children: ReactNode | ((toggleSidebar: () => void) => ReactNode)
   options?: ShellOptions
@@ -87,14 +64,8 @@ export function PortalShell({ session, path, service, revision, signOut, childre
   const main = useRef<HTMLElement>(null)
   const previousPath = useRef(path)
   const client = session.role === 'CLIENT'
-  const notices = useNotifications(session, service, revision)
-  const [read, setRead] = useState<ReadonlySet<string>>(() => new Set())
-  const unread = notices.state.status === 'success' && notices.state.data.items.some((item) => !item.read && !read.has(item.id))
-  function markRead() {
-    if (notices.state.status !== 'success') return
-    const ids = notices.state.data.items.map((item) => item.id)
-    setRead((previous) => new Set([...previous, ...ids]))
-  }
+  const notices = useOptionalNotifications()
+  const unread = notices?.state.status === 'success' && notices.state.data.unread > 0
   useEffect(() => {
     const media = matchMedia('(max-width: 900px)')
     function closeDrawer() { if (!media.matches) setDrawer(false) }
@@ -129,7 +100,7 @@ export function PortalShell({ session, path, service, revision, signOut, childre
           </div>}
           {options?.tools}
           <div className="portal-header-actions">
-            {client && <Notifications key={'notifications' + path} resource={notices} unread={unread} markRead={markRead} />}
+            {client && notices && <NoticeHeader key={'notifications' + path} />}
             <PortalMenu key={'language' + path} label="EN, Language, English" trigger={<><Globe2 size={17} aria-hidden="true" /><span>EN</span><ChevronDown size={13} aria-hidden="true" /></>}>
               <div className="portal-popover-heading"><strong>Language</strong></div><p className="portal-muted">English is currently available.</p>
             </PortalMenu>

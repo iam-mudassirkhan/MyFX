@@ -39,7 +39,7 @@ See [Vercel environment variables](https://vercel.com/docs/environment-variables
 - PortalShell.tsx and navigation.ts supply the role-aware shell, responsive native drawer, navigation and header controls. ClientOverview.tsx and PerformancePanel.tsx render the dashboard, reusing GlassPanel, SiteLink, Modal and the Foxnance design tokens. Icons are bundled Lucide vectors and the banner illustration is inline SVG.
 - domain.ts defines service contracts and models. usePortalResource.ts owns cancellable reads, pending and error states, and retries. demoServices.ts supplies the current fictional data. Small paged responses reserve a cursor for future modules. Monetary amounts use integer USD minor units. Financial totals include only the sample live accounts. Timestamps are ISO UTC.
 - My Accounts and View All Accounts open /client/trading-accounts. Account references and action menus link to /client/trading-accounts/:accountId. Platform information uses the nested /platform route. The previous /client/accounts route remains available. Live and demo summaries are separate, with local search, status filtering and sorting over the returned account list.
-- Open Live and Demo Account use the account creation workflow below. KYC Verification and Deposit Funds use shared service contracts. Other funds, IB, reports, promotions, notifications, support and settings routes open development-status screens. Funds links carry an accountId query parameter. The header has an overview-level notification preview with a tab-local read action. The language menu exposes English, the supported language. Admin, Super Admin and Sales land on development-status screens.
+- Open Live and Demo Account, KYC, funds, IB, reports, promotions and notifications use shared client service contracts. Funds links carry an accountId query parameter. The header, overview and notification center share persisted mock read state. Support and settings remain planned. The language menu exposes English, the supported language. Other portal roles retain their own route guards.
 - Account detail, category summary and illustrative performance reads extend the shared TradingAccountService. The mock service checks ownership on every account read and returns null for unknown or foreign account IDs. Only active live accounts show money actions. Account number copying uses the browser clipboard and reports failure accessibly.
 
 ## Phase 4.1.3 account creation
@@ -155,6 +155,9 @@ The development run also checks service isolation and a failed detail request wi
 - 4.1.10B — Promotion Details and Participation — Completed for local review.
 - 4.1.10C — My Bonuses and Promotional History — Completed for local review.
 - 4.1.10D — Shared Promotion Architecture — Completed for local review. See [promotion architecture](PROMOTION_ARCHITECTURE.md).
-- 4.1.11 — Notifications and Announcements — Pending.
+- 4.1.11A — Notification Center — Completed for local review.
+- 4.1.11B — Header Notification Panel — Completed for local review.
+- 4.1.11C — Announcements — Completed for local review.
+- 4.1.11D — Shared Notification Architecture — Completed for local review. See [notification architecture](NOTIFICATION_ARCHITECTURE.md).
 - 4.1.12 — Support, Profile and Security Settings — Pending.
 - 4.1.13 — Complete Client Dashboard audit and approval — Pending.

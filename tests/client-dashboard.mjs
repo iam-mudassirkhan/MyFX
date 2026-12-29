@@ -106,7 +106,7 @@ for (const name of checks) {
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Live Accounts (2)' }).click()
     await page.getByLabel('Notifications, unread', { exact: true }).click()
-    await page.getByText('Demo deposit recorded').waitFor()
+    await page.locator('.notice-menu-list li').first().waitFor()
     await page.getByRole('button', { name: 'Mark all as read' }).click()
     await page.getByLabel('Notifications', { exact: true }).waitFor()
     await page.getByLabel('EN, Language, English').click()

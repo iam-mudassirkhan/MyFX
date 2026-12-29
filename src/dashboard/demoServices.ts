@@ -11,6 +11,7 @@ import { withdrawalLabels } from './withdrawalConfig'
 import { mockFinancialRepository } from './mockFinancialRepository'
 import { partnerService } from './partner/mock'
 import { createPromotionAdapter } from './promotions/adapter'
+import { createNotificationAdapter } from './notifications/adapter'
 import type { AccountSummary, FinancialTransaction, Money, PerformanceRange, PortalNotification, PortalServices, TradingAccount } from './domain'
 
 const usd = (minor: number): Money => ({ minor, currency: 'USD' })
@@ -80,6 +81,7 @@ const deposits = createMockDeposits(mockFinancialRepository, (id) => id === clie
 const history = createMockHistory(mockFinancialRepository, (id) => id === clientId, baseAccounts, transactions)
 
 export const demoServices: PortalServices = {
+  notifications: createNotificationAdapter(() => demoServices, id => id === clientId),
   promotions: createPromotionAdapter(() => demoServices),
   reports: {
     async generate(owner, query, signal) {

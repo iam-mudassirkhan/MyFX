@@ -1,10 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 
-export function PortalMenu({ label, trigger, children, className = '' }: {
+export function PortalMenu({ label, trigger, children, className = '', description, closeOnAction = true, onOpenChange }: {
   label: string
   trigger: ReactNode
   children: ReactNode
   className?: string
+  description?: string
+  closeOnAction?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
   const ref = useRef<HTMLDetailsElement>(null)
   const summary = useRef<HTMLElement>(null)
@@ -41,6 +44,7 @@ export function PortalMenu({ label, trigger, children, className = '' }: {
     <details
       className={'portal-menu ' + className}
       ref={ref}
+      onToggle={event => onOpenChange?.(event.currentTarget.open)}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && ref.current?.open) {
           event.stopPropagation()
@@ -49,9 +53,9 @@ export function PortalMenu({ label, trigger, children, className = '' }: {
         }
       }}
     >
-      <summary ref={summary} aria-label={label} className="portal-menu-trigger">{trigger}</summary>
+      <summary ref={summary} aria-label={label} aria-description={description} className="portal-menu-trigger">{trigger}</summary>
       <div className="portal-menu-popover" onClick={(event) => {
-        if (event.target instanceof Element && event.target.closest('a, button') && ref.current) {
+        if (event.target instanceof Element && event.target.closest(closeOnAction ? 'a, button' : 'a') && ref.current) {
           ref.current.open = false
           summary.current?.focus()
         }

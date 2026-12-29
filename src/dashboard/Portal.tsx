@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { ArrowLeft, ShieldAlert, Wrench } from 'lucide-react'
 import { SiteLink } from '../components/ui/SiteLink'
 import { GlassPanel } from '../components/ui/GlassPanel'
@@ -13,6 +13,7 @@ import { hasPermission } from './permissions'
 import { portalRole, roleLabels, roleLanding, signInPath } from './routes'
 import type { PortalSession } from './domain'
 import { useAccountRevision } from './useAccountRevision'
+import { NotificationProvider } from './notifications/NotificationProvider'
 import './portal.css'
 import './portal-theme.css'
 
@@ -22,10 +23,15 @@ const DepositPage = lazy(() => import('./DepositPage'))
 const WithdrawalPage = lazy(() => import('./WithdrawalPage'))
 const PartnerPage = lazy(() => import('./partner/PartnerPage'))
 const PromotionsPage = lazy(() => import('./promotions/PromotionsPage'))
+const NotificationsPage = lazy(() => import('./notifications/NotificationsPage'))
 const ReportsPage = lazy(() => import('./reports/ReportsPage'))
 const TransferPage = lazy(() => import('./TransferPage'))
 const TransactionHistoryPage = lazy(() => import('./TransactionHistoryPage'))
 const SuperAdmin = lazy(() => import('./super-admin/SuperAdmin'))
+
+function ClientNotificationBoundary({ client, owner, revision, children }: { client: boolean; owner: string; revision: number; children: ReactNode }) {
+  return client ? <NotificationProvider service={demoServices.notifications} owner={owner} revision={revision}>{children}</NotificationProvider> : children
+}
 
 function StatusPanel({ title, message, href, action, denied = false }: {
   title: string; message: string; href: string; action: string; denied?: boolean
@@ -68,6 +74,7 @@ export default function Portal({ path }: { path: string }) {
   const verificationPath = path === destinations.kyc.path || path === '/client/kyc'
   const depositMatch = path.match(/^\/client\/funds\/deposit(?:\/([^/]+))?$/)
   const partner = path.match(/^(\/client\/partner\/(?:dashboard|referral-links|referred-clients|commission-history|sub-affiliates))(?:\/([^/]+))?$/)
+  const notices = path === '/client/notifications' || path.startsWith('/client/notifications/') || path === '/client/announcements' || path.startsWith('/client/announcements/')
   const promotions = path === destinations.promotions.path || path.startsWith(destinations.promotions.path + '/')
   const report = path.match(/^\/client\/reports(?:\/([^/]+))?$/)
   const transferMatch = path.match(/^\/client\/funds\/transfer(?:\/([^/]+))?$/)
@@ -80,11 +87,15 @@ export default function Portal({ path }: { path: string }) {
   const module = Object.values(destinations).find((item) => item.path === path)
   const title = session.role === 'CLIENT' ? module?.label ?? 'Client module' : roleLabels[session.role] + ' Dashboard'
   return (
-    <PortalShell path={promotions ? destinations.promotions.path : report ? destinations.reports.path : partner ? partner[1] : transferMatch ? destinations.transfer.path : historyMatch ? destinations.transactions.path : withdrawalMatch ? destinations.withdraw.path : depositMatch ? destinations.deposit.path : verificationPath ? destinations.kyc.path : creationKind ? destinations[creationKind].path : path} revision={accountRevision} session={session} service={demoServices.dashboard} signOut={() => {
+    <ClientNotificationBoundary client={session.role === 'CLIENT'} owner={session.user.id} revision={accountRevision}>
+    <PortalShell path={notices ? (path.startsWith('/client/announcements') ? destinations.announcements.path : destinations.notifications.path) : promotions ? destinations.promotions.path : report ? destinations.reports.path : partner ? partner[1] : transferMatch ? destinations.transfer.path : historyMatch ? destinations.transactions.path : withdrawalMatch ? destinations.withdraw.path : depositMatch ? destinations.deposit.path : verificationPath ? destinations.kyc.path : creationKind ? destinations[creationKind].path : path} revision={accountRevision} session={session} service={demoServices.dashboard} signOut={() => {
       void demoAuthentication.signOut().then(() => setSession(null))
     }}>
       {!allowed
         ? <StatusPanel denied title="Access denied" message="This area belongs to a different portal role." href={home} action="Back to your dashboard" />
+        : notices ? session.role === 'CLIENT' && hasPermission(session, 'client:overview')
+          ? <Suspense fallback={<p role="status">Opening notifications…</p>}><NotificationsPage key={path} path={path} /></Suspense>
+          : <StatusPanel denied title="Access denied" message="Notifications are unavailable for this profile." href={home} action="Back to dashboard" />
         : promotions ? session.role === 'CLIENT' && hasPermission(session, 'client:overview')
           ? <Suspense fallback={<p role="status">Opening promotions…</p>}><PromotionsPage key={path} path={path} owner={session.user.id} service={demoServices.promotions} revision={accountRevision} /></Suspense>
           : <StatusPanel denied title="Access denied" message="Promotions are unavailable for this profile." href={home} action="Back to dashboard" />
@@ -122,5 +133,6 @@ export default function Portal({ path }: { path: string }) {
             href={path === home || session.role !== 'CLIENT' ? '/' : home}
             action={path === home || session.role !== 'CLIENT' ? 'Public website' : 'Back to dashboard'} />}
     </PortalShell>
+    </ClientNotificationBoundary>
   )
 }

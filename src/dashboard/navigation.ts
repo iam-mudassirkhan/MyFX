@@ -1,6 +1,6 @@
 import {
   ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Bell, ChartNoAxesCombined, CirclePlus,
-  FileChartColumn, Gift, Handshake, Headset, House, Link2, Settings, ShieldCheck, Users, Wallet,
+  FileChartColumn, Gift, Megaphone, Handshake, Headset, House, Link2, Settings, ShieldCheck, Users, Wallet,
   type LucideIcon,
 } from 'lucide-react'
 import { roleLanding } from './routes'
@@ -28,6 +28,7 @@ export const destinations = {
   reports: destination('reports', 'Reports', FileChartColumn),
   promotions: destination('promotions', 'Promotions', Gift),
   notifications: destination('notifications', 'Notifications', Bell),
+  announcements: destination('announcements', 'Announcements', Megaphone),
   support: destination('support', 'Support', Headset),
   settings: destination('settings', 'Settings', Settings),
 }
@@ -38,7 +39,7 @@ export const groups = [
   { label: 'IB / Partner', icon: Users, items: [destinations.partner, destinations.referrals, destinations.clients, destinations.commissions, destinations.affiliates] },
 ]
 export const standalone = [
-  destinations.kyc, destinations.reports, destinations.promotions, destinations.notifications, destinations.support, destinations.settings,
+  destinations.kyc, destinations.reports, destinations.promotions, destinations.notifications, destinations.announcements, destinations.support, destinations.settings,
 ]
 export const quickActions = [
   destinations.deposit, destinations.withdraw, destinations.transfer, { ...destinations.live, label: 'Open Account' },

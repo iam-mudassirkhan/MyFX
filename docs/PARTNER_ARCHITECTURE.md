@@ -34,3 +34,5 @@ The 365-day sample reconciles to $1,793.25 earned ($697.50 approved unpaid and $
 - Validate future invitation expiry, parent ownership, cycles and depth in a server transaction before accepting a relationship. Require an explicit approval decision. Browser storage, demo roles and frontend route checks provide no production authorization.
 
 Run `node tests/partner-service.mjs` and `node tests/partner-workflow.mjs http://127.0.0.1:4258 chrome` against a local demo build. The workflow also accepts msedge, firefox and webkit. Chrome writes review screenshots under .tools/qa/partner.
+
+The client notification feed uses the existing partner activity and validated destinations. See [notification architecture](NOTIFICATION_ARCHITECTURE.md) for future role and delivery boundaries.
