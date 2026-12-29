@@ -14,6 +14,8 @@ import type { PortalServices, PortalSession, TradingAccount } from './domain'
 import { VerificationIndicator } from './VerificationIndicator'
 import { transactionLabels } from './depositConfig'
 import { withdrawalLabels } from './withdrawalConfig'
+import { FeaturedAccountBadge } from './FeaturedAccount'
+import { featuredAccountBadge } from './accountFeature'
 import './trading-accounts.css'
 
 const accountPath = (id: string) => destinations.accounts.path + '/' + encodeURIComponent(id)
@@ -101,9 +103,9 @@ export function TradingAccountsPage({ session, services }: { session: PortalSess
         filtered.length ? <div className="accounts-table-wrap" role="region" aria-label="Trading accounts" tabIndex={0}>
           <table className="accounts-table">
             <thead><tr>{['Account number', 'Account type', 'Platform', 'Currency', 'Balance', 'Equity', 'Leverage', 'Status', 'Actions'].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
-            <tbody>{filtered.map((a) => <tr key={a.id}>
+            <tbody>{filtered.map((a) => <tr key={a.id} className={featuredAccountBadge(a.name) ? 'portal-featured-account' : undefined}>
               <th scope="row" data-label="Account number"><SiteLink href={accountPath(a.id)}>{a.reference}</SiteLink></th>
-              <td data-label="Account type">{a.name}</td><td data-label="Platform">{a.platform}</td><td data-label="Currency">{a.balance.currency}</td>
+              <td data-label="Account type">{a.name} <FeaturedAccountBadge name={a.name} /></td><td data-label="Platform">{a.platform}</td><td data-label="Currency">{a.balance.currency}</td>
               <td data-label="Balance">{money(a.balance)}{withdrawalAccounts.status === 'success' && withdrawalAccounts.data
                 .filter((item) => item.account.id === a.id && item.funds.reserved.minor > 0)
                 .map(({ funds }) => <small className="accounts-reserved" key={a.id}>Reserved {money(funds.reserved)}</small>)}</td><td data-label="Equity">{money(a.equity)}</td>

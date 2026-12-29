@@ -14,6 +14,8 @@ import { usePortalResource } from './usePortalResource'
 import { ResourceStatus } from './ResourceStatus'
 import { VerificationIndicator } from './VerificationIndicator'
 import { withdrawalLabels } from './withdrawalConfig'
+import { FeaturedAccountBadge } from './FeaturedAccount'
+import { featuredAccountBadge } from './accountFeature'
 
 const candles = [41, 46, 42, 49, 53, 50, 62, 60, 67, 58, 55, 64, 60, 67, 64, 82, 75, 73, 95, 89, 105, 100, 111, 103, 115, 126, 119, 136, 123, 131, 144, 138, 148, 139, 151, 157, 151, 161]
 
@@ -94,9 +96,9 @@ function AccountTable({ items }: { items: readonly TradingAccount[] }) {
     {selected.length ? <div className="portal-table-wrap" tabIndex={0} role="region" aria-label="Trading account table">
       <table role="table">
         <thead role="rowgroup"><tr role="row">{['Account No.', 'Type', 'Platform', 'Balance', 'Equity', 'Leverage', 'Status', 'Actions'].map((heading) => <th role="columnheader" key={heading} scope="col">{heading}</th>)}</tr></thead>
-        <tbody role="rowgroup">{selected.map((account) => <tr role="row" key={account.id}>
+        <tbody role="rowgroup">{selected.map((account) => <tr role="row" key={account.id} className={featuredAccountBadge(account.name) ? 'portal-featured-account' : undefined}>
           <th role="rowheader" scope="row"><SiteLink href={destinations.accounts.path + '/' + encodeURIComponent(account.id)}>{account.reference}</SiteLink></th>
-          <td role="cell" data-column="Type">{account.name}</td>
+          <td role="cell" data-column="Type">{account.name} <FeaturedAccountBadge name={account.name} /></td>
           <td role="cell" data-column="Platform">{account.platform}</td>
           <td role="cell" data-column="Balance">{money(account.balance)}</td>
           <td role="cell" data-column="Equity">{money(account.equity)}</td>

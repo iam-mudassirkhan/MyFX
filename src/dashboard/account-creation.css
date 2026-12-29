@@ -18,8 +18,9 @@
   --account-panel-reflection: radial-gradient(ellipse 85% 17% at 60% 108%, #c1113840, transparent 75%);
 }
 .portal .creation-featured {
-  --glass-rim: linear-gradient(150deg, #ff486c80, #ed1f3735 48%, #ed1f3780);
-  --glass-panel-surface: linear-gradient(155deg, #241015, #0d090b 60%, #220810);
+  --glass-rim: linear-gradient(150deg, #ff486cb0, #ed1f3760 48%, #ed1f37b0);
+  --glass-panel-surface: radial-gradient(ellipse 90% 28% at 65% 104%, #a5113155, transparent),
+    linear-gradient(155deg, #351018, #18090d 60%, #300a14);
 }
 .portal .creation-selected { outline: 1px solid var(--brand-red); outline-offset: 1px; }
 .creation-type-label { position: relative; display: flex; flex-direction: column; gap: 8px; padding: clamp(12px, 1.2vw, 19px); height: 100%; cursor: pointer; }
@@ -32,7 +33,7 @@
 .creation-selected .creation-radio { background: var(--brand-red); border-color: var(--brand-red); color: white; }
 .creation-art { position: relative; display: block; height: clamp(86px, 8vw, 145px); min-height: 0; }
 .creation-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
-.creation-badge { align-self: start; color: #ffd6de; border: 1px solid #ed1f3760; background: #ed1f3720; border-radius: 5px; padding: 3px 7px; font-size: 10px; font-weight: 650; }
+.creation-badge { align-self: start; color: #fff; border: 1px solid #ff526b80; background: linear-gradient(150deg, #bb1630, #760b1c); border-radius: 5px; padding: 3px 7px; font-size: 10px; font-weight: 700; }
 .creation-type-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 8px; font-size: 12px; color: var(--brand-text-secondary); }
 .creation-type-meta strong { color: white; font-variant-numeric: tabular-nums; }
 .creation-type-meta:first-of-type { margin-top: auto; }

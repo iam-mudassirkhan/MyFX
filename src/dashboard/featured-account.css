@@ -1,0 +1,48 @@
+.portal .portal-featured-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: 3px 0 3px 3px;
+  padding: 2px 6px;
+  border: 1px solid #ff526b80;
+  border-radius: 5px;
+  background: linear-gradient(150deg, #bb1630, #760b1c);
+  box-shadow: inset 0 1px 0 #ffffff30;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  vertical-align: middle;
+}
+
+.portal :is(.portal-accounts, .accounts-table) .portal-featured-account {
+  background: linear-gradient(150deg, #391018, #230a10 65%, #300b14);
+}
+.portal :is(.portal-accounts, .accounts-table) .portal-featured-account > :is(th, td) {
+  background: transparent;
+  box-shadow: inset 0 1px 0 #ed1f3755, inset 0 -1px 0 #ed1f3760;
+}
+.portal :is(.portal-accounts, .accounts-table) .portal-featured-account > :first-child {
+  box-shadow: inset 2px 0 0 var(--brand-red), inset 0 1px 0 #ed1f3755, inset 0 -1px 0 #ed1f3760;
+  border-radius: 8px 0 0 8px;
+}
+.portal :is(.portal-accounts, .accounts-table) .portal-featured-account > :last-child {
+  box-shadow: inset -1px 0 0 #ed1f3755, inset 0 1px 0 #ed1f3755, inset 0 -1px 0 #ed1f3760;
+  border-radius: 0 8px 8px 0;
+}
+.portal .portal-featured-account a:not(.portal-menu-popover a) { color: var(--brand-red-highlight); }
+
+@media (max-width: 1250px) {
+  .portal .accounts-table .portal-featured-account,
+  .portal .portal-accounts .portal-featured-account {
+    border-color: #ed1f377d;
+    background: linear-gradient(145deg, #391018, #16090d 75%, #300b14);
+    box-shadow: inset 2px 0 0 var(--brand-red), inset 0 -1px 0 #ed1f3745;
+  }
+  .portal :is(.portal-accounts, .accounts-table) .portal-featured-account > :is(th, td),
+  .portal :is(.portal-accounts, .accounts-table) .portal-featured-account > :is(th, td):is(:first-child, :last-child) {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}
