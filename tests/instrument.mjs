@@ -170,11 +170,10 @@ export async function testInstrument({
     await p.keyboard.press('Escape')
     if (mobile) await p.locator('dialog.drawer').getByRole('button', { name: 'Close' }).click()
     await checkRoute(instrument)
-    await p.locator('footer a[href="/#platforms"]').click()
-    await checkRoute(home + '#platforms')
-    await p.waitForFunction(
-      () => Math.abs(document.querySelector('#platforms').getBoundingClientRect().top) < 120,
-    )
+    const platformLink = p.locator('footer nav[aria-label="Platforms"]').getByRole('link', { name: 'MetaTrader 5', exact: true })
+    assert.equal(await platformLink.getAttribute('href'), '/platforms/metatrader-5')
+    await platformLink.click()
+    await checkRoute(home + 'platforms/metatrader-5')
     await p.goBack()
     await checkRoute(instrument)
     await p.locator('header .fx-logo').click()

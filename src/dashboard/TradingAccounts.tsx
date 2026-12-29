@@ -265,6 +265,7 @@ export function AccountDetailsPage({ session, services, accountId }: { session: 
           <AccountActions account={state.data} />
         </div>
         <SiteLink className="accounts-secondary" href={destinations.transactions.path + '?accountId=' + encodeURIComponent(accountId)}>View transaction history</SiteLink>
+          <SiteLink className="accounts-secondary" href={destinations.reports.path + '/account-statement?accountId=' + encodeURIComponent(accountId)}>Account statement</SiteLink>
         <p className="portal-footnote">Financial and performance data are simulated. Account actions are planned and do not move funds.</p>
       </>}
   </div>

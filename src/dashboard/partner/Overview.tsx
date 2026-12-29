@@ -108,6 +108,7 @@ export function Overview({ data }: { data: Snapshot }) {
         </SiteLink>
       </GlassPanel>
       <Earnings data={data} />
+      <SiteLink className="accounts-secondary" href="/client/reports/commissions">Commission report</SiteLink>
       <div className="portal-overview-grid">
         <Performance data={data} />
         <GlassPanel className="portal-panel" interactive={false}>

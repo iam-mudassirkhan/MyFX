@@ -143,7 +143,8 @@ function HistoryList({ owner, services }: { owner: string; services: PortalServi
         </div>
       </GlassPanel>
     </>}
-    <p className="portal-footnote">All transactions are simulated. Statements and exports are planned for Reports.</p>
+    <SiteLink className="accounts-secondary" href={'/client/reports/transactions' + location.search}>Preview transaction report</SiteLink>
+    <p className="portal-footnote">All transactions are simulated.</p>
   </>
 }
 export default function TransactionHistoryPage({ owner, services, reference }: { owner: string; services: PortalServices; reference?: string }) {

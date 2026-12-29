@@ -26,6 +26,10 @@ export function SiteLink({ onClick, ...props }: Props) {
         if (url.pathname === location.pathname && url.hash) return
         event.preventDefault()
         if (url.pathname === location.pathname) {
+          if (url.search !== location.search) {
+            visit(url)
+            return
+          }
           if (location.hash) history.pushState(null, '', url)
           window.scrollTo({ top: 0, behavior: 'instant' })
           return

@@ -79,6 +79,12 @@ const deposits = createMockDeposits(mockFinancialRepository, (id) => id === clie
 const history = createMockHistory(mockFinancialRepository, (id) => id === clientId, baseAccounts, transactions)
 
 export const demoServices: PortalServices = {
+  reports: {
+    async generate(owner, query, signal) {
+      const { createReportService } = await import('./reports/service')
+      return createReportService(() => demoServices).generate(owner, query, signal)
+    },
+  },
   partner: partnerService,
   deposits,
   transfers: createMockTransfers(mockFinancialRepository, (id) => id === clientId, baseAccounts, verificationEligibility, positionSnapshot),

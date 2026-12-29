@@ -147,7 +147,10 @@ The development run also checks service isolation and a failed detail request wi
 - 4.1.8B — Referral Links and Referred Clients — Completed for local review.
 - 4.1.8C — Commission History — Completed for local review.
 - 4.1.8D — Sub-Affiliates — Completed for local review.
-- 4.1.9 — Reports and Statements — Pending.
+- 4.1.9A — Reports Overview — Completed for local review.
+- 4.1.9B — Account and Financial Statements — Completed for local review.
+- 4.1.9C — Trading and IB Reports — Completed for local review.
+- 4.1.9D — PDF and CSV Export — Completed for local review.
 - 4.1.10 — Promotions and Bonuses — Pending.
 - 4.1.11 — Notifications and Announcements — Pending.
 - 4.1.12 — Support, Profile and Security Settings — Pending.

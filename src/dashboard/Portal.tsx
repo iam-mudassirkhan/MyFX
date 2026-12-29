@@ -21,6 +21,7 @@ const VerificationPage = lazy(() => import('./VerificationPage'))
 const DepositPage = lazy(() => import('./DepositPage'))
 const WithdrawalPage = lazy(() => import('./WithdrawalPage'))
 const PartnerPage = lazy(() => import('./partner/PartnerPage'))
+const ReportsPage = lazy(() => import('./reports/ReportsPage'))
 const TransferPage = lazy(() => import('./TransferPage'))
 const TransactionHistoryPage = lazy(() => import('./TransactionHistoryPage'))
 const SuperAdmin = lazy(() => import('./super-admin/SuperAdmin'))
@@ -66,6 +67,7 @@ export default function Portal({ path }: { path: string }) {
   const verificationPath = path === destinations.kyc.path || path === '/client/kyc'
   const depositMatch = path.match(/^\/client\/funds\/deposit(?:\/([^/]+))?$/)
   const partner = path.match(/^(\/client\/partner\/(?:dashboard|referral-links|referred-clients|commission-history|sub-affiliates))(?:\/([^/]+))?$/)
+  const report = path.match(/^\/client\/reports(?:\/([^/]+))?$/)
   const transferMatch = path.match(/^\/client\/funds\/transfer(?:\/([^/]+))?$/)
   const historyMatch = path.match(/^\/client\/funds\/transactions(?:\/([^/]+))?$/)
   const withdrawalMatch = path.match(/^\/client\/funds\/withdraw(?:\/([^/]+))?$/)
@@ -76,11 +78,14 @@ export default function Portal({ path }: { path: string }) {
   const module = Object.values(destinations).find((item) => item.path === path)
   const title = session.role === 'CLIENT' ? module?.label ?? 'Client module' : roleLabels[session.role] + ' Dashboard'
   return (
-    <PortalShell path={partner ? partner[1] : transferMatch ? destinations.transfer.path : historyMatch ? destinations.transactions.path : withdrawalMatch ? destinations.withdraw.path : depositMatch ? destinations.deposit.path : verificationPath ? destinations.kyc.path : creationKind ? destinations[creationKind].path : path} revision={accountRevision} session={session} service={demoServices.dashboard} signOut={() => {
+    <PortalShell path={report ? destinations.reports.path : partner ? partner[1] : transferMatch ? destinations.transfer.path : historyMatch ? destinations.transactions.path : withdrawalMatch ? destinations.withdraw.path : depositMatch ? destinations.deposit.path : verificationPath ? destinations.kyc.path : creationKind ? destinations[creationKind].path : path} revision={accountRevision} session={session} service={demoServices.dashboard} signOut={() => {
       void demoAuthentication.signOut().then(() => setSession(null))
     }}>
       {!allowed
         ? <StatusPanel denied title="Access denied" message="This area belongs to a different portal role." href={home} action="Back to your dashboard" />
+        : report ? session.role === 'CLIENT' && hasPermission(session, 'client:overview')
+          ? <Suspense fallback={<p role="status">Opening reports…</p>}><ReportsPage key={path} path={path} owner={session.user.id} services={demoServices} /></Suspense>
+          : <StatusPanel denied title="Access denied" message="Reports are unavailable for this profile." href={home} action="Back to your dashboard" />
         : partner && session.role === 'CLIENT' && hasPermission(session,'client:overview')
           ? <Suspense fallback={<p role="status">Opening partner dashboard…</p>}>
               <PartnerPage key={path} owner={session.user.id} path={partner[1]} reference={partner[2]} revision={accountRevision} service={demoServices.partner} />

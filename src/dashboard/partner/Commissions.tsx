@@ -48,6 +48,7 @@ export function Commissions({ data, reference }: { data: Snapshot; reference?: s
   return (
     <>
       <Earnings data={data} />
+      <SiteLink className="accounts-secondary" href="/client/reports/commissions">Preview commission report</SiteLink>
       <Directory
         title="Commission records"
         columns={['Reference', 'Recorded', 'Category', 'Client', 'Amount (USD)', 'Status']}
