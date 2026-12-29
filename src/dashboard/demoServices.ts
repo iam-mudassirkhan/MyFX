@@ -10,6 +10,7 @@ import { createMockWithdrawals } from './mockWithdrawals'
 import { withdrawalLabels } from './withdrawalConfig'
 import { mockFinancialRepository } from './mockFinancialRepository'
 import { partnerService } from './partner/mock'
+import { createPromotionAdapter } from './promotions/adapter'
 import type { AccountSummary, FinancialTransaction, Money, PerformanceRange, PortalNotification, PortalServices, TradingAccount } from './domain'
 
 const usd = (minor: number): Money => ({ minor, currency: 'USD' })
@@ -79,6 +80,7 @@ const deposits = createMockDeposits(mockFinancialRepository, (id) => id === clie
 const history = createMockHistory(mockFinancialRepository, (id) => id === clientId, baseAccounts, transactions)
 
 export const demoServices: PortalServices = {
+  promotions: createPromotionAdapter(() => demoServices),
   reports: {
     async generate(owner, query, signal) {
       const { createReportService } = await import('./reports/service')
@@ -107,7 +109,10 @@ export const demoServices: PortalServices = {
       })
     }),
     notifications: async (userId, signal) => {
-      const activity = await partnerService.read(userId, signal).then(s => s.activity.slice(0, 2), () => [])
+      const [activity, promotionActivity] = await Promise.all([
+        partnerService.read(userId, signal).then(s => s.activity.slice(0, 2), () => []),
+        demoServices.promotions.activity(userId, signal).catch(() => []),
+      ])
       return prepare(userId, signal, () => ({
       items: [...mockVerificationRepository.read(userId).requests.slice().reverse().map((request) => {
         const latest = request.history.at(-1)!
@@ -127,7 +132,7 @@ export const demoServices: PortalServices = {
         id: t.id + '-' + t.status, title: 'Internal transfer · ' + t.status.replaceAll('_', ' '),
         description: 'Your simulated transfer was updated.', at: t.history.at(-1)!.at, read: false,
         href: '/client/funds/transfer/' + t.id, linkLabel: 'View transfer details',
-      })), ...notifications, ...activity].sort((a, b) => b.at.localeCompare(a.at)),
+      })), ...notifications, ...activity, ...promotionActivity].sort((a, b) => b.at.localeCompare(a.at)),
     }))
     },
   },

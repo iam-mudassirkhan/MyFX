@@ -183,8 +183,10 @@ try {
     assert.ok(Number(pdfText.match(/\/Type \/Pages \/Count (\d+)/)?.[1]) > 1)
     for (const row of previewRows) assert.ok(pdfText.includes('(' + row[0] + ')'), row[0])
     assert.ok(pdfText.includes('1793.25 USD') && pdfText.includes('NOT AN OFFICIAL FINANCIAL STATEMENT'))
+    const previousGenerated = await p.locator('.report-preview').getByText(/^Generated /).textContent()
     await p.getByLabel('Status').selectOption('Paid')
     await p.getByRole('button', { name: 'Preview report' }).click()
+    await p.waitForFunction(previous => Array.from(document.querySelectorAll('.report-preview p')).some(p => p.textContent?.startsWith('Generated ') && p.textContent !== previous), previousGenerated)
     await p.waitForFunction(() => {
       const rows = Array.from(document.querySelectorAll('.report-preview tbody tr'))
       return rows.length > 0 && rows.every((row) => row.children[6]?.textContent === 'Paid')

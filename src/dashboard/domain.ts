@@ -114,6 +114,7 @@ export interface TransactionService {
   recent(userId: string, signal: AbortSignal): Promise<Page<FinancialTransaction>>
 }
 export interface PortalServices {
+  promotions: import('./promotions/model').PromotionService
   reports: import('./reports/model').ReportService
   partner: import('./partner/model').PartnerService
   deposits: DepositService
