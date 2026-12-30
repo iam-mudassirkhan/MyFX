@@ -5,7 +5,7 @@
 Open `/super-admin/users` for the read-only directory and
 `/super-admin/users/:clientId` for client details. The sidebar, Recent Users,
 Manage Users and platform search link to these screens. Other management
-modules remain previews.
+modules remain previews. Admin Management is documented in Phase 4.2.3 below.
 
 ### Data and permissions
 
@@ -195,3 +195,31 @@ The deterministic demo representative list includes stable staff references. Ass
 Directory export includes all matching pages and an explicit field allowlist. It excludes contact details, notes, credentials, documents, balances and transactions. CSV values are quoted and spreadsheet formula prefixes are escaped. Export metadata is stored separately without the payload or search terms. Lead export remains approval-required and unavailable until a real approval workflow exists. No production export or external delivery is connected.
 
 Administrative actions do not call financial mutation services. Isolated tests compare account, balance, reservation, transaction, KYC, partner and profile snapshots before and after actions. Future backend work requires server-side authentication and resource authorization, transactional version checks, protected note storage, durable audit and approval enforcement, and independently enforced financial and trading boundaries.
+
+## Phase 4.2.3 — Admin Management
+
+The directory is at `/super-admin/admins` and details at `/super-admin/admins/:id`. The sidebar remains active on detail routes. Directory filters and scroll position are retained within the current authorized session.
+
+### Sources and metrics
+
+The adapter in `administratorManagement.ts` starts with the existing demo Super Admin and Admin identities and eight deterministic fictional records. The Super Admin is protected from all mutations. The Admin demo identity retains its existing login behavior. Other records and new invitations have no authentication accounts. Creation dates for registered identities and last activity for all identities are unavailable. No activity is inferred from a management action.
+
+Total includes all records, including the protected identity and cancelled invitations. Active counts active records. Restricted / Suspended combines those two statuses. Pending Invitations counts pending records. Cards describe the whole directory independently of filters. Search covers names, references and available email. Date filters exclude unavailable creation dates.
+
+### Operations and permissions
+
+Only the Super Admin session receives `admins:view`, `admins:invite`, `admins:edit`, `admins:manage-status`, `admins:assign-role` and `admins:history:view`. Routes and service entry points check grants. The service resolves the actor from the session and rejects unknown demo identities. Existing Admin and Sales login permissions remain unchanged.
+
+Invitations accept a name, reserved example or .test email, approved template and optional reason. Confirmation creates a pending metadata record. Duplicate emails, references and operation IDs are rejected. No password, email delivery or login is created. Resend records an event only. Profile editing changes the display name only.
+
+Pending invitations may be activated as simulated acceptance or cancelled. Active may become Restricted or Suspended. Restricted may become Active or Suspended. Suspended may become Active. Cancelled is terminal. Status and role changes require a reason and confirmation. The Super Admin cannot be modified here.
+
+Operations Admin and Support Admin are read-only simulated template definitions with descriptive scopes and permissions. Assignments record the actor, timestamp and previous and new templates. These templates grant no authentication or client-data access. Super Admin is never an assignable template. Full permission editing and Sales Team management remain deferred.
+
+### Persistence and backend boundary
+
+The versioned `foxnance.demo-administrator-management.v1` record contains only administrator-management metadata and history. A single write stores state and the matching event together. Version checks reject stale dialogs. Operation IDs prevent repeat submissions. Same-origin events refresh other tabs. Web Locks serialize writes where available. Without Web Locks simultaneous writes can race. Invalid records and storage failures surface errors without resetting data.
+
+Browser history is editable and has no production audit guarantee. Production requires server-authenticated identities, tenant and resource authorization, protected invitation delivery, transactional uniqueness and version checks, durable audit records and independently enforced access policies. No client funds, KYC, trading accounts, payments or existing authentication records are modified.
+
+Local checks use `node tests/administrator-management-service.mjs` and `node tests/administrator-management.mjs http://127.0.0.1:4234 chrome`. The browser script also accepts `msedge`, `firefox` and `webkit`. Screenshots remain in the ignored `.tools/qa/administrator-management/` directory.

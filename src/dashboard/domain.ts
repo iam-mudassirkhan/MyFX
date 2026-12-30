@@ -8,6 +8,7 @@ import type { HistoryService } from './transactionDomain'
 import type { WithdrawalService, WithdrawalStatus } from './withdrawalDomain'
 
 export type Permission = 'client:overview' | 'client:accounts' | 'client:kyc' | 'client:funds' | 'platform:view' | 'clients:view'
+  | 'admins:view' | 'admins:invite' | 'admins:edit' | 'admins:manage-status' | 'admins:assign-role' | 'admins:history:view'
   | 'clients:manage-status' | 'clients:notes:view' | 'clients:notes:create' | 'clients:assign' | 'clients:history:view' | 'clients:export'
 export type Money = Readonly<{ minor: number; currency: 'USD' }>
 export type Timestamp = string

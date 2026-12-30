@@ -18,6 +18,9 @@ import { ClientDirectoryPage } from './ClientDirectoryPage'
 import { initialDirectoryNavigation } from './directoryNavigation'
 import { ClientDetailsPage } from './ClientDetailsPage'
 import { createClientAdministration } from './clientAdministration'
+import { createAdministratorManagement } from './administratorManagement'
+import { AdministratorDirectory, AdministratorDetails } from './AdministratorPages'
+import { initialAdministratorNavigation } from './administratorNavigation'
 
 function Navigation({ path, close, count }: { path: string; close?: () => void; count: number }) {
   return <nav className="portal-nav" aria-label="Portal navigation">
@@ -50,9 +53,14 @@ export default function SuperAdmin(props: Props) {
 }
 function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const [navigation,setNavigation] = useState(initialDirectoryNavigation)
+  const [adminNavigation,setAdminNavigation] = useState(initialAdministratorNavigation)
   const service = useMemo(() => createPlatformService(session,services),[session,services])
   const directory = useMemo(() => createClientDirectory(session,services),[session,services])
   const administration = useMemo(() => createClientAdministration(session,directory),[session,directory])
+  const adminService = useMemo(() => createAdministratorManagement(session),[session])
+  const adminRoute = path === nav.admins.path || path.startsWith(nav.admins.path+'/')
+  let administratorId = ''
+  try { administratorId = decodeURIComponent(path.slice(nav.admins.path.length+1)) } catch { /* Invalid references remain unavailable. */ }
   const userRoute = path === nav.users.path || path.startsWith(nav.users.path+'/')
   const rawId = path.slice(nav.users.path.length+1)
   let clientId = ''
@@ -72,12 +80,17 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
     </PortalMenu>
   </>
   return <PortalShell session={session} revision={revision} path={path} service={services.dashboard} signOut={signOut} options={{
-    className:'sa', navigation: close => <Navigation path={userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
+    className:'sa', navigation: close => <Navigation path={adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
     heading: <><SiteLink href={nav.home.path} className="sa-brand"><img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" /></SiteLink>
       <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
     tools, profileLabel:'SA Super Admin Platform Owner profile menu', profile:<span className="sa-profile"> Super Admin <small>Platform Owner</small></span>,
   }}>
-    {toggle => userRoute ? !hasPermission(session,'clients:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
+    {toggle => adminRoute ? !hasPermission(session,'admins:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
+      <h2>Access denied</h2><p>Administrator management is unavailable for this profile.</p></GlassPanel> :
+      path === nav.admins.path ? <AdministratorDirectory service={adminService} session={session} revision={revision}
+        navigation={adminNavigation} setNavigation={setAdminNavigation}/> :
+        <AdministratorDetails key={administratorId} id={administratorId} service={adminService} session={session} revision={revision}/> :
+      userRoute ? !hasPermission(session,'clients:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
       <h2>Access denied</h2><p>Client directory access is unavailable for this profile.</p></GlassPanel> :
       path === nav.users.path ? <ClientDirectoryPage service={directory} admin={administration} session={session} revision={revision} navigation={navigation} setNavigation={setNavigation}/> :
         <ClientDetailsPage key={clientId} id={clientId} service={directory} admin={administration} session={session} revision={revision}/> :

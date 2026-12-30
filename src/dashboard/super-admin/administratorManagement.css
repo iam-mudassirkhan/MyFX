@@ -1,0 +1,38 @@
+.am-page { min-width:0 }
+.am-page .sc-heading { flex-wrap:wrap }
+.am-page .sc-heading > .portal-primary { align-self:center }
+.am-metric-content { display:flex; align-items:center; gap:12px; padding:16px; min-height:76px }
+.am-metric-content svg { color:#ff405b; flex-shrink:0 }
+.am-metric-content span { display:grid; gap:3px; min-width:0 }
+.am-metric-content small { color:var(--brand-text-secondary) }
+.am-metric-content strong { font-size:25px; line-height:1.2 }
+.am-filters { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin-bottom:12px }
+.am-filters .sc-search { flex:1 1 250px }
+.am-filters > label:not(.sc-search) { display:grid; gap:4px; font-size:12px; color:var(--brand-text-secondary); min-width:0 }
+.am-filters select,.am-filters input[type=date] { min-height:38px; max-width:100%; border:1px solid #ffffff38; background:#161619; color:white; border-radius:8px; padding:6px 9px; font:inherit }
+.am-badge { display:inline-block; border:1px solid currentColor; border-radius:20px; padding:2px 8px; font-size:12px; font-weight:600; white-space:normal }
+.am-badge.active { color:#62dba2; background:#12382a }
+.am-badge.pending,.am-badge.restricted { color:#ffd07a; background:#392a13 }
+.am-badge.suspended,.am-badge.cancelled { color:#ff8996; background:#41171f }
+.am-avatar { display:grid; place-items:center; width:48px; height:48px; border:1px solid #a22a42; background:#3c1823; color:#ff7185; border-radius:50%; flex-shrink:0 }
+.am-review { display:grid; gap:12px }
+.am-page .sc-table td,.am-dialog { overflow-wrap:anywhere }
+.fx dialog.am-dialog .sc-management-menu button,.fx dialog.am-dialog .sc-management-menu a { justify-content:flex-start; text-align:left }
+@media(max-width:650px) {
+  .am-metric-content { padding:10px; gap:7px; min-height:68px }
+  .am-metric-content strong { font-size:20px }
+  .am-metric-content svg { width:18px }
+  .am-filters > label:not(.sc-search) { flex:1 1 130px }
+  .am-filters .sc-search { flex-basis:100% }
+  .am-dialog .dialog-body { padding:62px 18px 18px }
+}
+
+.am-dialog .sc-management-form input {
+  width:100%; min-width:0; min-height:40px; border:1px solid #ffffff42; border-radius:8px;
+  padding:10px; color:white; background:#161619; font:inherit
+}
+.am-dialog .sc-management-form small { color:var(--brand-text-secondary) }
+.am-dialog .sc-management-form [aria-invalid=true] { border-color:#ff7185 }
+@media(max-width:650px) {
+  .am-dialog .sc-management-form input,.am-dialog .sc-management-form select { min-height:44px }
+}

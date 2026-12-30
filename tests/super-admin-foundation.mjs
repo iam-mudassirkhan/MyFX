@@ -43,8 +43,12 @@ try {
       const links=page.locator('.portal-sidebar .portal-nav-link')
       for(let i=1;i<17;i++){
         await links.nth(i).click()
-        await page.getByRole('heading',{name:i===1?'Users & Clients':'Upcoming module',exact:true}).waitFor()
+        await page.getByRole('heading',{name:i===1?'Users & Clients':i===2?'Admin Management':'Upcoming module',exact:true}).waitFor()
         assert.equal(await links.nth(i).getAttribute('aria-current'),'page')
+        if(i===2) {
+          assert.equal(new URL(page.url()).pathname,'/super-admin/admins')
+          await page.getByText('Total Administrators',{exact:true}).waitFor()
+        }
       }
       await page.getByText('Back to dashboard').click()
       const search = page.getByLabel('Search platform')
