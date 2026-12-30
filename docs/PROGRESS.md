@@ -547,3 +547,13 @@ Phase 4.1.5 is ready for local review. Phase 4.1.6 Withdraw Funds awaits approva
 - Follow-up local performance measurements did not reproduce the larger earlier slowdowns. No further runtime optimization or visual redesign was made. See [client delivery](CLIENT_DELIVERY.md) for measurements, local preview instructions, limitations and the protected Preview recommendation.
 - Three unrelated edits remain unstaged and separate from the verified candidate. The local authentication edit has a demo-name mismatch with the shared profile and its edited theme test. Use the clean candidate for demonstration pending separate review.
 - Actual client approval, native Safari and physical-device checks, and hosted deployment verification remain pending. No push or deployment was made.
+
+## Phase 4.2.2A corrections and 4.2.2B — Client administration
+
+- Corrected distinct active-live client counts, global directory search matching, chronological recent users with missing dates last, and session-scoped directory navigation state. The correction checkpoint is `8c01464`.
+- Added simulated client status management, staff notes, representative assignment, client-specific history and controlled filtered CSV export. See [Super Admin architecture](SUPER_ADMIN.md) for permissions, persistence and backend boundaries.
+- Administrative records use separate versioned browser storage. Status changes do not enforce login, trading or payment restrictions. The demo does not grant sales access or change KYC and financial records.
+- Isolated service tests passed for permissions, transitions, duplicate and stale operations, notes, assignments, export, malformed records, write failures and unchanged financial snapshots. Directory and platform services, workspace service, financial persistence and synchronization passed.
+- Local preview regressions passed for Super Admin foundation, overview, directory, cross-dashboard synchronization, standard production authentication and the client workspace workflow. Homepage and asset checks passed.
+- Mobile touch emulation, short viewport, long text and reduced motion passed. The management browser test covers cross-tab conflicts, refresh, filtering, CSV, keyboard dismissal and axe checks. A Windows WebKit focus restoration failure was corrected. Final management workflows passed Chrome, Edge, Firefox and Windows WebKit. Native Safari and physical mobile keyboards remain untested.
+- Screenshots are in the ignored `.tools/qa/client-management/` directory. The local demo preview uses port 4233, development uses 5232, and the standard production preview uses 4232. No push, deployment or backend integration was made. Phase 4.2.3 awaits approval.

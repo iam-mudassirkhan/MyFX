@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Bell, ChevronRight, Menu } from 'lucide-react'
 import { GlassPanel } from '../../components/ui/GlassPanel'
 import { SiteLink } from '../../components/ui/SiteLink'
@@ -14,8 +14,10 @@ import './shell.css'
 import { Dashboard } from './Overview'
 import { hasPermission } from '../permissions'
 import { createClientDirectory } from './clientDirectory'
-import { ClientDirectoryPage, initialDirectoryNavigation } from './ClientDirectoryPage'
+import { ClientDirectoryPage } from './ClientDirectoryPage'
+import { initialDirectoryNavigation } from './directoryNavigation'
 import { ClientDetailsPage } from './ClientDetailsPage'
+import { createClientAdministration } from './clientAdministration'
 
 function Navigation({ path, close, count }: { path: string; close?: () => void; count: number }) {
   return <nav className="portal-nav" aria-label="Portal navigation">
@@ -47,9 +49,10 @@ export default function SuperAdmin(props: Props) {
   return <SuperAdminSession key={JSON.stringify([session.user.id,session.role,session.permissions])} {...props}/>
 }
 function SuperAdminSession({path,session,services,revision,signOut}: Props) {
-  const navigation = useRef(initialDirectoryNavigation())
+  const [navigation,setNavigation] = useState(initialDirectoryNavigation)
   const service = useMemo(() => createPlatformService(session,services),[session,services])
   const directory = useMemo(() => createClientDirectory(session,services),[session,services])
+  const administration = useMemo(() => createClientAdministration(session,directory),[session,directory])
   const userRoute = path === nav.users.path || path.startsWith(nav.users.path+'/')
   const rawId = path.slice(nav.users.path.length+1)
   let clientId = ''
@@ -76,8 +79,8 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   }}>
     {toggle => userRoute ? !hasPermission(session,'clients:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
       <h2>Access denied</h2><p>Client directory access is unavailable for this profile.</p></GlassPanel> :
-      path === nav.users.path ? <ClientDirectoryPage service={directory} revision={revision} navigation={navigation}/> :
-        <ClientDetailsPage key={clientId} id={clientId} service={directory} revision={revision}/> :
+      path === nav.users.path ? <ClientDirectoryPage service={directory} admin={administration} session={session} revision={revision} navigation={navigation} setNavigation={setNavigation}/> :
+        <ClientDetailsPage key={clientId} id={clientId} service={directory} admin={administration} session={session} revision={revision}/> :
       current === nav.home ? <Dashboard service={service} revision={revision} toggle={toggle}/> : <>
       <div className="sa-welcome">
         <button className="portal-icon-button" onClick={toggle} aria-label="Toggle sidebar"><Menu size={20} /></button>

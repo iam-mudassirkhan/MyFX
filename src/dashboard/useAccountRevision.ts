@@ -6,6 +6,7 @@ import { partnerEvent, partnerPrefix } from './partner/mock'
 import { workspaceEvent, workspacePrefix } from './clientWorkspace/store'
 const promotionEvent = 'foxnance:promotions-changed'
 const promotionPrefix = 'foxnance.demo-promotions.v1.'
+const administration = ['foxnance:client-administration-changed', 'foxnance.demo-client-administration.v1.'] as const
 
 function revisionStore(sources: readonly (readonly [string, string])[]) {
   let revision = 0
@@ -31,7 +32,7 @@ function revisionStore(sources: readonly (readonly [string, string])[]) {
 const finance = [financialStoreEvent, financialStorePrefix] as const
 const verification = [kycStoreEvent, kycStorePrefix] as const
 const accounts = [accountStoreEvent, accountStorePrefix] as const
-const generalStore = revisionStore([finance, verification, accounts, [partnerEvent, partnerPrefix],
+const generalStore = revisionStore([finance, verification, accounts, administration, [partnerEvent, partnerPrefix],
   [promotionEvent, promotionPrefix], [workspaceEvent, workspacePrefix]])
 const fundingStore = revisionStore([finance, verification, accounts])
 const financeStore = revisionStore([finance])

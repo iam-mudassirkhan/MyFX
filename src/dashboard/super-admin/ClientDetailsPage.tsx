@@ -8,6 +8,8 @@ import { usePortalResource } from '../usePortalResource'
 import { Avatar, Badge } from './ClientVisuals'
 import type { ClientDetailSection, ClientSection, DirectoryClient, createClientDirectory } from './clientDirectory'
 import type { HistoryType } from '../transactionDomain'
+import type { PortalSession } from '../domain'
+import { AdministrativeSummary, type Administration } from './ClientManagement'
 type DirectoryService = ReturnType<typeof createClientDirectory>
 
 const sections: {id:ClientSection | 'overview'; label:string}[] = [
@@ -49,7 +51,7 @@ function Overview({client}: {client:DirectoryClient}) {
     ['Live accounts',client.live],['Demo accounts',client.demo],['Partner status',client.partner]]}/>
     {client.source==='simulated' && <p className="sc-note">Simulated directory entry. Shared services are unavailable.</p>}</>
 }
-function Detail({client, service, revision}: {client:DirectoryClient; service:DirectoryService; revision:number}) {
+function Detail({client, service, admin, session, revision}: {client:DirectoryClient; service:DirectoryService; admin:Administration;session:PortalSession;revision:number}) {
   const [tab,setTab] = useState<ClientSection | 'overview'>('overview')
   const [cursors,setCursors] = useState<(string | undefined)[]>([undefined])
   const [type,setType] = useState<HistoryType | 'all'>('all')
@@ -62,6 +64,7 @@ function Detail({client, service, revision}: {client:DirectoryClient; service:Di
       <div><h2>{client.name}</h2><p>{client.reference} · {client.email}</p></div>
       <Badge status={client.verification}/><span className="sa-badge limited">{client.source==='shared'?'Shared demo':'Simulated'}</span>
     </GlassPanel>
+    <AdministrativeSummary client={client} admin={admin} session={session} revision={revision}/>
     <div className="sc-tabs" role="tablist" aria-label="Client details sections">
       {sections.map((s,i)=><button key={s.id} role="tab" id={'sc-tab-'+s.id} aria-controls="sc-tab-panel" aria-selected={tab===s.id}
         tabIndex={tab===s.id?0:-1} onClick={()=>select(s.id)} onKeyDown={e=>{
@@ -94,7 +97,7 @@ function Detail({client, service, revision}: {client:DirectoryClient; service:Di
     </GlassPanel>
   </>
 }
-export function ClientDetailsPage({id, service, revision}: {id:string; service:DirectoryService; revision:number}) {
+export function ClientDetailsPage({id, service, admin, session, revision}: {id:string; service:DirectoryService;admin:Administration;session:PortalSession; revision:number}) {
   useLayoutEffect(()=>{ window.scrollTo({top:0,behavior:'instant'}) },[id])
   const load = useCallback((signal:AbortSignal)=>service.get(id,signal),[service,id])
   const client = usePortalResource(load,revision,true)
@@ -102,7 +105,7 @@ export function ClientDetailsPage({id, service, revision}: {id:string; service:D
     <SiteLink className="sc-back" href="/super-admin/users"><ArrowLeft size={16}/> Back to Users &amp; Clients</SiteLink>
     <p className="sc-crumb">Platform / Users &amp; Clients / Client Details</p>
     {client.state.status!=='success' ? <ResourceStatus status={client.state.status} retry={client.retry}/> :
-      client.state.data ? <Detail key={id} client={client.state.data} service={service} revision={revision}/> :
+      client.state.data ? <Detail key={id} client={client.state.data} service={service} admin={admin} session={session} revision={revision}/> :
         <GlassPanel className="sc-section" interactive={false}><h2>Client unavailable</h2><p>This client reference could not be found.</p></GlassPanel>}
   </section>
 }

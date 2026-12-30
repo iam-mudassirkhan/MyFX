@@ -169,4 +169,29 @@ Screenshots remain local in `.tools/qa/super-admin/`. The sync test uses disposa
 
 Replace the service adapter with authenticated, tenant-scoped API reads and server-side aggregation, cursor pagination and search. Replace browser session restoration with server authentication. Verify every resource grant, assignment and reviewer action independently on the server. Require durable audit records, authoritative settlement and reconciliation. Keep reviewer and payout authority separate. Agree metric definitions and policy with the client before replacing simulations. See [withdrawals](WITHDRAWAL_ARCHITECTURE.md) and [transfers](TRANSFER_HISTORY_ARCHITECTURE.md).
 
-Phase 4.2.2B is reserved for a separate approval. No deployment or production connection is part of this milestone.
+Phase 4.2.2B is documented below. No deployment or production connection is part of this milestone.
+
+## Phase 4.2.2B — Client administration
+
+The Users & Clients directory and details provide simulated management actions. The focused asynchronous adapter in `clientAdministration.ts` resolves stable IDs through the existing directory. It stores administrative metadata separately from profiles, authentication, KYC, accounts, partner and financial records. The default administrative status is Active when no record exists. This is a local display default.
+
+The centralized permission model grants the following capabilities only to the demo Super Admin. Service entry points also check the session role and known demo identity.
+
+- `clients:view` for directory and administrative state
+- `clients:manage-status` for status changes
+- `clients:notes:view` and `clients:notes:create` for staff notes
+- `clients:assign` for eligible representatives and assignment filtering
+- `clients:history:view` for client-specific events
+- `clients:export` for the controlled directory CSV
+
+Active may move to Restricted or Suspended. Restricted may move to Active or Suspended. Suspended may move to Active. Every change needs a reason of 3–500 characters and confirmation. No-op and unsupported transitions are rejected. These statuses do not suspend login, restrict trading or payments, or change KYC or partner status.
+
+Each client uses a versioned localStorage record under `foxnance.demo-client-administration.v1.`. A write saves the new state and corresponding history together. Operation IDs prevent duplicate submissions and expected versions detect stale dialogs. Storage failures and malformed records surface errors without resetting existing data. Same-origin events refresh other tabs. Web Locks serialize writes where available. Without Web Locks, simultaneous tabs may race because localStorage has no atomic compare-and-swap. Browser storage is editable and provides no production security or durable audit guarantee.
+
+Notes are append-only plain text with author and timestamp. History records the action without duplicating the note body. Staff-only labels and warnings discourage entering secrets. Browser storage is visible to anyone with access to the browser profile, so it must never contain confidential production data. Notes are excluded from client views, search and CSV.
+
+The deterministic demo representative list includes stable staff references. Assignment, reassignment and removal are confirmed and recorded. Assignment grants no client access. Client history is separate from client activity and records only actual local actions, newest first.
+
+Directory export includes all matching pages and an explicit field allowlist. It excludes contact details, notes, credentials, documents, balances and transactions. CSV values are quoted and spreadsheet formula prefixes are escaped. Export metadata is stored separately without the payload or search terms. Lead export remains approval-required and unavailable until a real approval workflow exists. No production export or external delivery is connected.
+
+Administrative actions do not call financial mutation services. Isolated tests compare account, balance, reservation, transaction, KYC, partner and profile snapshots before and after actions. Future backend work requires server-side authentication and resource authorization, transactional version checks, protected note storage, durable audit and approval enforcement, and independently enforced financial and trading boundaries.
