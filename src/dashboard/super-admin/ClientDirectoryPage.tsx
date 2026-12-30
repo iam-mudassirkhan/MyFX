@@ -11,7 +11,7 @@ import type { DirectoryQuery, createClientDirectory } from './clientDirectory'
 import { Avatar, Badge } from './ClientVisuals'
 import { useCardTilt } from '../../hooks/useCardTilt'
 import { AdminBadge, ExportClients, ManageClient, type Administration } from './ClientManagement'
-import { adminStatuses, representatives, type AdminDirectoryQuery, type AdminStatus } from './clientAdministration'
+import { adminStatuses, type AdminDirectoryQuery, type AdminStatus } from './clientAdministration'
 import { hasPermission } from '../permissions'
 import type { PortalSession } from '../domain'
 import type { DirectoryNavigation } from './directoryNavigation'
@@ -23,8 +23,10 @@ const statuses = Object.keys(statusLabels) as VerificationStatus[]
 const countries = ['United Kingdom','United Arab Emirates','Canada','Australia']
 const partners = ['Not enrolled','Pending','Active','Restricted','Rejected','Suspended']
 function clientPath(id: string) { return '/super-admin/users/' + encodeURIComponent(id) }
-function Filters({query, apply, close,assign}: {query:AdminDirectoryQuery; apply:(q:AdminDirectoryQuery)=>void; close:()=>void;assign:boolean}) {
+function Filters({query, apply, close,assign,admin}: {query:AdminDirectoryQuery; apply:(q:AdminDirectoryQuery)=>void; close:()=>void;assign:boolean;admin:Administration}) {
   const [draft,setDraft] = useState(query)
+  const loadReps=useCallback((signal:AbortSignal)=>assign?admin.representatives('',signal):Promise.resolve([]),[admin,assign])
+  const reps=usePortalResource(loadReps)
   const patch = (value:AdminDirectoryQuery) => setDraft(d => ({...d,...value}))
   const invalid = !!draft.from && !!draft.to && draft.from > draft.to
   return <Modal drawer className="sc-filter-drawer" onClose={close}>
@@ -34,7 +36,7 @@ function Filters({query, apply, close,assign}: {query:AdminDirectoryQuery; apply
         <option value="">All statuses</option>{adminStatuses.map(s=><option key={s} value={s}>{s}</option>)}</select></label>
       {assign && <label>Sales representative<select value={draft.representative ?? ''} onChange={e=>patch({representative:e.target.value || undefined})}>
         <option value="">All representatives</option><option value="unassigned">Unassigned</option>
-        {representatives.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>}
+        {reps.state.status==='success' && reps.state.data.map(r=><option key={r.id} value={r.id}>{r.name} · {r.status}</option>)}</select></label>}
       <label>Verification status<select value={draft.verification ?? ''} onChange={e=>patch({verification:e.target.value as DirectoryQuery['verification']})}>
         <option value="">All statuses</option><option value="pending">All pending</option>{statuses.map(s=><option key={s} value={s}>{statusLabels[s]}</option>)}</select></label>
       <label>Country<select value={draft.country ?? ''} onChange={e=>patch({country:e.target.value})}>
@@ -140,6 +142,6 @@ export function ClientDirectoryPage({admin,session, revision, navigation, setNav
         </div></>}
       <span className="sc-sr" role="status">{copied && <><Check size={12}/>{copied}</>}</span>
     </GlassPanel>
-    {filterOpen && <Filters query={query} apply={update} close={()=>setFilterOpen(false)} assign={hasPermission(session,'clients:assign')}/>}
+    {filterOpen && <Filters query={query} apply={update} close={()=>setFilterOpen(false)} assign={hasPermission(session,'clients:assign')} admin={admin}/>}
   </section>
 }

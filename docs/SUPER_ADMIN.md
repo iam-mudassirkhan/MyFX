@@ -223,3 +223,29 @@ The versioned `foxnance.demo-administrator-management.v1` record contains only a
 Browser history is editable and has no production audit guarantee. Production requires server-authenticated identities, tenant and resource authorization, protected invitation delivery, transactional uniqueness and version checks, durable audit records and independently enforced access policies. No client funds, KYC, trading accounts, payments or existing authentication records are modified.
 
 Local checks use `node tests/administrator-management-service.mjs` and `node tests/administrator-management.mjs http://127.0.0.1:4234 chrome`. The browser script also accepts `msedge`, `firefox` and `webkit`. Screenshots remain in the ignored `.tools/qa/administrator-management/` directory.
+
+## Phase 4.2.4 — Sales Team management
+
+### Routes and service contracts
+
+`/super-admin/sales` provides the directory and `/super-admin/sales/:representativeId` provides Overview, Assigned Clients, Performance and Administrative History. The asynchronous `createSalesTeam` service supports directory queries, detail and assignment queries, invitations, profile and status commands, and history. Unknown IDs return an unavailable state. Directory filters and scroll position are retained when returning from details.
+
+### Sources and identity
+
+The registered Sales demo identity retains `demo-sales_agent` and `SALES-DEMO-01`. Existing simulated identities retain `sample-sales-02` and `sample-sales-03` and their original references. New invitations receive stable generated IDs and references and remain simulated. Profile changes affect display metadata only. A sales representative has no automatic partner identity or authentication privileges.
+
+Client assignments remain in the existing client administration records under `foxnance.demo-client-administration.v1.<clientId>`. Both management screens read and write through the same client administration service. No independent assignment store is created. The directory counts distinct client IDs, with one representative per client. It distinguishes service-backed clients from simulated directory entries. Performance counts assigned, approved and pending verification records and known active live accounts. Unknown account coverage is reported separately. No revenue, commission or payout calculation is provided.
+
+### Lifecycle and authorization
+
+New invitations require a reserved example.com, example.org, example.net or .test address and start pending. Duplicate emails, references and operations are rejected. Resend records a local event without delivering email. Pending may become active through simulated acceptance or cancelled. Active may become restricted or suspended. Restricted may become active or suspended. Suspended may become active. Cancelled is terminal. Status changes require a reason and confirmation. Existing assignments remain on restriction or suspension, and new assignments require an active representative. Reassignment and removal require confirmation.
+
+Only authorized Super Admin sessions receive `sales-team:view`, `sales-team:invite`, `sales-team:edit`, `sales-team:manage-status`, `sales-team:assign` and `sales-team:history:view`. Assignment also requires `clients:assign`, and combined assignment history requires `clients:history:view`. Services resolve the actor from the session. Existing Client, Admin and Sales login privileges remain unchanged.
+
+### Persistence and production boundary
+
+The versioned `foxnance.demo-sales-team.v1` store holds representative metadata and management events only. Client assignment events remain with the client record. Writes validate records and operation IDs, check versions and store the event with the changed record. Same-origin notifications and storage events refresh both screens. Web Locks serialize relevant writes where available. Without browser locking, concurrent writes may race. Local storage and history are editable and provide no tamper-proof audit guarantee.
+
+Production requires server-side authentication, permission and tenant/resource checks, transactional assignment and uniqueness enforcement, durable audit records and an approved invitation workflow. A future assigned-client permission must scope every query to the authenticated representative and authorized assignments. Displaying an assignment grants no access to client data. This phase adds no login, email delivery, CRM, partner, payment or commission integration.
+
+Local checks use `node tests/sales-team-service.mjs` and `node tests/sales-team.mjs http://127.0.0.1:4235 chrome`. The browser script also accepts `msedge`, `firefox` and `webkit`. Screenshots remain in the ignored `.tools/qa/sales-team/` directory.

@@ -1,0 +1,15 @@
+.sales-page .sc-person,.sales-page .sc-client-header,.sales-dialog { overflow-wrap:anywhere }
+.sales-page .sc-person span { min-width:0 }
+.sales-page .sc-table td:first-child { white-space:normal }
+.sales-search-label { display:grid; gap:6px; max-width:420px; margin-bottom:16px; font-size:14px }
+.sales-search-label input { min-width:0 }
+.sales-dialog .sc-management-form select { min-width:0; max-width:100% }
+.sales-dialog .am-review { overflow-wrap:anywhere }
+
+.sales-page .sc-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.sales-dialog .sc-management-form input {
+  width:100%; min-width:0; min-height:40px; border:1px solid #ffffff42; border-radius:8px;
+  padding:10px; color:white; background:#161619; font:inherit
+}
+.fx dialog.sales-dialog .sc-management-menu button,.fx dialog.sales-dialog .sc-management-menu a { justify-content:flex-start; text-align:left }
+@media(max-width:650px) { .sales-dialog .sc-management-form input,.sales-dialog .sc-management-form select { min-height:44px } }

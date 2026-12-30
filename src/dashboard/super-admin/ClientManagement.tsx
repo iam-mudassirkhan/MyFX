@@ -8,8 +8,9 @@ import { transactionDate } from '../format'
 import { hasPermission } from '../permissions'
 import type { PortalSession, Permission } from '../domain'
 import type { DirectoryClient } from './clientDirectory'
-import { adminStatuses, canTransition, representatives, adminActorLabel, type AdminCommand, type AdminStatus,
+import { adminStatuses, canTransition, adminActorLabel, type AdminCommand, type AdminStatus,
   type AdminDirectoryQuery, type createClientAdministration } from './clientAdministration'
+import type { SalesRepresentativeInfo } from './salesRoster'
 import './management.css'
 
 export type Administration = ReturnType<typeof createClientAdministration>
@@ -37,17 +38,20 @@ function Feed({admin,id,kind,revision}: {admin:Administration;id:string;kind:'no
       <time>{transactionDate(e.at)}</time>{(e.previous || e.next) && <p>{e.previous ?? 'Unassigned'} → {e.next ?? 'Unassigned'}</p>}{e.reason && <p>{e.reason}</p>}
       <small>Event {e.id}</small></article>)}</div>
 }
-function RepresentativePicker({admin,value,change}: {admin:Administration;value:string;change:(id:string)=>void}) {
+function RepresentativePicker({admin,value,selected,change}: {admin:Administration;value:string;selected:SalesRepresentativeInfo|null;change:(id:string)=>void}) {
   const [search,setSearch]=useState('')
-  const load=useCallback((signal:AbortSignal)=>admin.representatives(search,signal),[admin,search])
+  const load=useCallback((signal:AbortSignal)=>admin.representatives('',signal),[admin])
   const resource=usePortalResource(load)
+  const matches=resource.state.status==='success'?resource.state.data.filter(r=>r.status==='active' &&
+    (r.name+' '+r.reference).toLowerCase().includes(search.trim().toLowerCase())):[]
+  const current=resource.state.status==='success'?resource.state.data.find(r=>r.id===value):selected
   return <>
     <label>Search representatives<input value={search} onChange={e=>setSearch(e.target.value)}/></label>
     {resource.state.status!=='success' ? <ResourceStatus status={resource.state.status} retry={resource.retry}/> :
       <label>Confirm representative<select value={value} onChange={e=>change(e.target.value)}>
         <option value="">Unassigned</option>
-        {value && !resource.state.data.some(r=>r.id===value) && <option value={value}>{representatives.find(r=>r.id===value)?.name}</option>}
-        {resource.state.data.map(r=><option key={r.id} value={r.id}>{r.name} · {r.reference}</option>)}
+        {value && !matches.some(r=>r.id===value) && <option value={value} disabled>{current?.name ?? value}{current?.status!=='active'?' · Ineligible':''}</option>}
+        {matches.map(r=><option key={r.id} value={r.id}>{r.name} · {r.reference}</option>)}
       </select></label>}
   </>
 }
@@ -106,9 +110,9 @@ function Dialog({client,admin,session,revision,close}: {client:DirectoryClient;a
           <label>Required reason<textarea required minLength={3} maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></label></>}
         {mode==='note' && <><p>Staff only. Do not enter passwords, identity numbers or payment credentials.</p>
           <label>Internal note<textarea required minLength={3} maxLength={2000} value={text} onChange={e=>setText(e.target.value)}/></label></>}
-        {mode==='assign' && <><p>Current representative · {representatives.find(r=>r.id===current.representative)?.name ?? 'Unassigned'}</p>
+        {mode==='assign' && <><p>Current representative · {current.representativeInfo ? current.representativeInfo.name+' · '+current.representativeInfo.status : 'Unassigned'}</p>
           {current.assignedAt && <p>Assigned {transactionDate(current.assignedAt)} · {adminActorLabel(current.assignedBy ?? '')}</p>}
-          <RepresentativePicker admin={admin} value={rep} change={setRep}/>
+          <RepresentativePicker admin={admin} value={rep} selected={current.representativeInfo} change={setRep}/>
           <p>Confirm this assignment change. It grants no access to client data.</p></>}
         <div className="sc-actions"><button type="button" disabled={busy} onClick={close}>Cancel</button>
           <button className={'portal-primary '+(mode==='status'&&status==='suspended'?'sc-danger':'')} disabled={busy ||
@@ -135,7 +139,7 @@ export function AdministrativeSummary({client,admin,session,revision}: {client:D
   return <div className="sc-admin-summary">
     {resource.state.status==='success' ? <>
       <span>Administrative status <AdminBadge status={resource.state.data.status}/></span>
-      <span>Sales representative · {representatives.filter(r=>r.id===current?.representative).map(r=>r.name+' · '+r.reference)[0] ?? 'Unassigned'}</span>
+      <span>Sales representative · {current?.representativeInfo ? current.representativeInfo.name+' · '+current.representativeInfo.reference+' · '+current.representativeInfo.status : 'Unassigned'}</span>
     </> : <ResourceStatus status={resource.state.status} retry={resource.retry}/>}
     <ManageClient client={client} admin={admin} session={session} revision={revision} detail/>
   </div>

@@ -3,6 +3,7 @@ import { previewPolicy } from './policy'
 import { hasPermission } from '../permissions'
 import { browserMockStorage, withMockLock, type MockStoragePort } from '../mockStorage'
 import { demoProfile } from '../demoProfile'
+import { readSalesRoster, salesStoreKey, salesInfo } from './salesRoster'
 import { countActiveClients, type DirectoryQuery, type DirectoryClient, type createClientDirectory } from './clientDirectory'
 
 export const adminPrefix = 'foxnance.demo-client-administration.v1.'
@@ -18,11 +19,6 @@ export type AdminRecord = {
   schema:1; clientId:string; version:number; status:AdminStatus; representative:string | null
   assignedAt:string | null; assignedBy:string | null; notes:AdminNote[]; history:AdminEvent[]
 }
-export const representatives = [
-  {id:'demo-sales_agent', reference:'SALES-DEMO-01', name:'Demo Sales & Marketing'},
-  {id:'sample-sales-02', reference:'SALES-DEMO-02', name:'Avery North'},
-  {id:'sample-sales-03', reference:'SALES-DEMO-03', name:'Morgan Vale'},
-] as const
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
 const validStatus = (s:unknown): s is AdminStatus => adminStatuses.some(v=>v===s)
 export function canTransition(from:AdminStatus,to:AdminStatus) {
@@ -32,7 +28,7 @@ const validText = (s:unknown,min:number,max:number): s is string =>
   typeof s==='string' && s.trim().length>=min && s.trim().length<=max &&
   !Array.from(s).some(c=>c.charCodeAt(0)<32 && ![9,10,13].includes(c.charCodeAt(0)))
 const validDate = (s:unknown) => typeof s==='string' && Number.isFinite(Date.parse(s))
-const knownRep = (id:string) => representatives.some(r=>r.id===id)
+
 const blank = (clientId:string):AdminRecord => ({schema:1,clientId,version:0,status:'active',representative:null,
   assignedAt:null,assignedBy:null,notes:[],history:[]})
 export function csvCell(value:string | number | null) {
@@ -78,7 +74,7 @@ export function createClientAdministration(session:PortalSession, directory:Retu
     let r:AdminRecord
     try { r=JSON.parse(raw) as AdminRecord } catch { throw new Error('Administrative record is invalid.') }
     if (!r || r.schema!==1 || r.clientId!==id || !Number.isSafeInteger(r.version) || r.version<0 ||
-      !validStatus(r.status) || !(r.representative===null || typeof r.representative==='string' && knownRep(r.representative)) ||
+      !validStatus(r.status) || !(r.representative===null || typeof r.representative==='string' && readSalesRoster(storage).records.some(x=>x.id===r.representative)) ||
       !(r.assignedAt===null || validDate(r.assignedAt)) || !(r.assignedBy===null || typeof r.assignedBy==='string') ||
       !Array.isArray(r.notes) || !Array.isArray(r.history) ||
       r.notes.some(n=>!n || !uuid.test(n.id) || !validText(n.text,3,2000) || !validDate(n.at) || !validText(n.author,1,120)) ||
@@ -95,7 +91,7 @@ export function createClientAdministration(session:PortalSession, directory:Retu
     authorize(permission,signal)
     await resolve(id,signal)
     if (!uuid.test(command.operationId) || !Number.isSafeInteger(command.expectedVersion)) throw new Error('Invalid operation.')
-    return withMockLock(adminPrefix+id,()=>{
+    const save=()=>withMockLock(adminPrefix+id,()=>{
       signal.throwIfAborted()
       const r=read(id)
       if (r.history.some(e=>e.id===command.operationId)) throw new Error('This operation was already submitted.')
@@ -110,7 +106,8 @@ export function createClientAdministration(session:PortalSession, directory:Retu
         if (!validText(command.text,3,2000)) throw new Error('Enter a note of 3 to 2000 characters.')
         r.notes.unshift({id:command.operationId,author:actor,at,text:command.text.trim()})
       } else if (command.action==='assign') {
-        if (command.representative!==null && !knownRep(command.representative)) throw new Error('Representative is unavailable.')
+        if (command.representative!==null && !readSalesRoster(storage).records.some(x=>x.id===command.representative && x.status==='active'))
+          throw new Error('Representative is unavailable or ineligible.')
         if (r.representative===command.representative) throw new Error('Assignment is unchanged.')
         previous=r.representative; next=command.representative; r.representative=next
         r.assignedAt=next?at:null; r.assignedBy=next?actor:null
@@ -123,6 +120,7 @@ export function createClientAdministration(session:PortalSession, directory:Retu
       notify()
       return {version:r.version,operationId:command.operationId}
     })
+    return command.action==='assign'?withMockLock(salesStoreKey,save):save()
   }
   async function matching(query:AdminDirectoryQuery,signal:AbortSignal) {
     authorize('clients:view',signal)
@@ -136,7 +134,7 @@ export function createClientAdministration(session:PortalSession, directory:Retu
         const r=read(client.id)
         if ((!query.adminStatus || r.status===query.adminStatus) &&
           (query.representative===undefined || (query.representative==='unassigned'?r.representative===null:r.representative===query.representative)))
-          rows.push({...client,adminStatus:r.status,representative:r.representative})
+          rows.push({...client,adminStatus:r.status,representative:r.representative,version:r.version})
       }
     } while (page<=pages)
     return rows
@@ -154,7 +152,8 @@ export function createClientAdministration(session:PortalSession, directory:Retu
     async state(id:string,signal:AbortSignal) {
       authorize('clients:view',signal); await resolve(id,signal)
       const r=read(id)
-      return {version:r.version,status:r.status,representative:r.representative,assignedAt:r.assignedAt,assignedBy:r.assignedBy}
+      return {version:r.version,status:r.status,representative:r.representative,assignedAt:r.assignedAt,assignedBy:r.assignedBy,
+        representativeInfo:(()=>{const rep=readSalesRoster(storage).records.find(x=>x.id===r.representative);return rep?salesInfo(rep):null})()}
     },
     async notes(id:string,signal:AbortSignal) {
       authorize('clients:notes:view',signal); await resolve(id,signal); return read(id).notes
@@ -162,9 +161,10 @@ export function createClientAdministration(session:PortalSession, directory:Retu
     async history(id:string,signal:AbortSignal) {
       authorize('clients:history:view',signal); await resolve(id,signal); return read(id).history
     },
-    async representatives(query:string,signal:AbortSignal) {
+    async representatives(query:string,signal:AbortSignal,eligibleOnly=false) {
       authorize('clients:assign',signal)
-      return representatives.filter(r=>(r.name+' '+r.reference).toLowerCase().includes(query.trim().toLowerCase()))
+      return readSalesRoster(storage).records.filter(r=>(!eligibleOnly || r.status==='active') &&
+        (r.name+' '+r.reference+' '+r.email).toLowerCase().includes(query.trim().toLowerCase())).map(salesInfo)
     },
     async commit(id:string,command:AdminCommand,signal:AbortSignal) { return commit(id,command,signal) },
     async export(query:AdminDirectoryQuery,signal:AbortSignal,operationId=crypto.randomUUID(),scope:'directory'|'leads'='directory') {
@@ -182,7 +182,7 @@ export function createClientAdministration(session:PortalSession, directory:Retu
       for (const c of rows) {
         const r=read(c.id)
         lines.push([c.reference,c.country,c.verification,r.status,c.registered,c.live,c.demo,
-          representatives.find(x=>x.id===r.representative)?.reference ?? null,c.source].map(csvCell).join(','))
+          readSalesRoster(storage).records.find(x=>x.id===r.representative)?.reference ?? null,c.source].map(csvCell).join(','))
       }
       // Log only the count and actor. No search terms or payload are persisted.
       const at=new Date().toISOString(), key=adminPrefix+'exports'
@@ -203,5 +203,5 @@ export function createClientAdministration(session:PortalSession, directory:Retu
   }
 }
 export type AdminDirectoryQuery = DirectoryQuery & {adminStatus?:AdminStatus | ''; representative?:string}
-export type ManagedClient = DirectoryClient & {adminStatus:AdminStatus; representative:string | null}
+export type ManagedClient = DirectoryClient & {adminStatus:AdminStatus; representative:string | null; version:number}
 export const adminActorLabel = (id:string) => id===demoProfile('SUPER_ADMIN').id ? 'Demo Super Admin' : id
