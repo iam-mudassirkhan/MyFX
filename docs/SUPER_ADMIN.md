@@ -321,3 +321,25 @@ Only the authorized Super Admin demo session receives `trading-accounts:view`, `
 A production implementation needs server-side authentication, permission and owner/tenant checks on every read and mutation, protected financial projections, transactional version and idempotency checks, durable audit storage and separately approved execution controls. MT5 provisioning, trading execution and financial settlement remain unavailable. KYC management is deferred to Phase 4.2.8.
 
 Focused checks use `node tests/super-admin-trading-accounts-service.mjs` and `node tests/super-admin-trading-accounts.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Browser screenshots remain under the ignored `.tools/qa/trading-accounts/` directory.
+
+## Phase 4.2.8 — KYC & Verification Management
+
+### Shared requests and privacy
+
+`/super-admin/kyc` lists submitted shared verification requests and `/super-admin/kyc/:requestId` shows overview, requirements, fictional document summaries and history. The authorized client directory resolves shared owners. The adapter checks both the record and request owner, excludes ambiguous references and never falls back to another owner. Drafts and simulated directory-only clients do not enter the queue. Cards count requests by source status, not distinct clients or review outcomes.
+
+The shared VerificationService provides source status, timestamps and fictional sample references. The projection exposes category, side, sample ID and step only. Profile details, raw drafts, identity numbers, addresses and images are withheld. Previews are labeled fictional and contain no uploaded documents. The client service has no reviewer mutation. The pure `applyVerificationDecision` helper remains an isolated future boundary and is never called by this module.
+
+### Review and permissions
+
+The Approval Center is the single review store. Approve for follow-up, reject review and request additional information record a review outcome with an operation ID, session actor, timestamp, reason when required and an affected step for information requests. The new information outcome is limited to KYC. A decision is final for that source request in this demo. It does not notify the client or change the shared verification status. A new source submission would require a separately supported source lifecycle. The protected KYC rejection rule remains enabled.
+
+Only the authorized Super Admin demo session receives `kyc:view`, `kyc:review` and `kyc:history:view`. Review also requires `approvals:review` and the shared approval service checks the actor, source revision, version, duplicate operation and self-review. KYC decisions from Approval Center require KYC review permission as well. Review history requires the corresponding history grants. Preview role templates grant no actual access.
+
+### Persistence and production boundary
+
+Review metadata is stored only in the existing versioned Approval Center store. Its validation supports older decisions and the new KYC information-request step. Web Locks and an in-page queue serialize writes where available. Same-origin storage events and revision notifications refresh both screens. Without Web Locks, separate tabs may race. Browser storage is editable, profile and origin specific, and cannot synchronize across devices or provide tamper-proof auditing.
+
+Review-only actions leave KYC source status, account eligibility, account ownership and status, balances, reservations and financial history unchanged. No MT5 provisioning, payment execution or real verification is connected. Production requires server-authenticated reviewer identity, tenant and resource authorization, maker-checker and eligibility checks, transactional idempotency and audit, protected document access, encrypted private storage, content validation and malware scanning, retention and deletion policies and separately authorized source transitions.
+
+Focused checks use `node tests/super-admin-kyc-service.mjs` and `node tests/super-admin-kyc.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots remain in the ignored `.tools/qa/kyc-management/` directory. Deposit and Withdrawal Management remain deferred.

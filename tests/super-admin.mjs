@@ -93,9 +93,9 @@ try {
     for(let i=0;i<count;i++){
       const href=await links.nth(i).getAttribute('href')
       await links.nth(i).click()
-      await page.getByRole('heading',{name:href==='/super-admin/users'?'Users & Clients':href==='/super-admin/admins'?'Admin Management':href==='/super-admin/sales'?'Sales Team':href==='/super-admin/trading-accounts'?'Trading Accounts':href==='/super-admin/roles'?'Roles & Permissions':href==='/super-admin/approvals'?'Approval Center':'Upcoming module',exact:true}).waitFor()
+      await page.getByRole('heading',{name:href==='/super-admin/users'?'Users & Clients':href==='/super-admin/admins'?'Admin Management':href==='/super-admin/sales'?'Sales Team':href==='/super-admin/trading-accounts'?'Trading Accounts':href==='/super-admin/kyc'?'KYC / Verification':href==='/super-admin/roles'?'Roles & Permissions':href==='/super-admin/approvals'?'Approval Center':'Upcoming module',exact:true}).waitFor()
       assert.equal(new URL(page.url()).pathname,href)
-      if(href==='/super-admin/trading-accounts') await page.getByText('Platform dashboard',{exact:true}).click()
+      if(href==='/super-admin/trading-accounts' || href==='/super-admin/kyc') await page.getByText('Platform dashboard',{exact:true}).click()
       else await page.getByText('Back to dashboard').click()
       await page.locator('.sa-board').waitFor()
     }

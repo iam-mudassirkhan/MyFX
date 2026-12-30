@@ -14,7 +14,7 @@ import './approvals.css'
 
 const base='/super-admin/approvals'
 const kinds:Record<ApprovalKind,string>={withdrawal:'Withdrawal',kyc:'KYC verification',account:'Live account'}
-const statuses:Record<ReviewStatus,string>={pending:'Pending review',approved_for_followup:'Approved for follow-up',rejected:'Review rejected'}
+const statuses:Record<ReviewStatus,string>={pending:'Pending review',approved_for_followup:'Approved for follow-up',rejected:'Review rejected',information_requested:'Information requested'}
 const badge=(status:ReviewStatus)=><span className={'approval-badge '+status}>{statuses[status]}</span>
 type Props={service:ApprovalCenter;session:PortalSession;revision:number}
 
@@ -107,7 +107,7 @@ function HistoryRows({events}:{events:Awaited<ReturnType<ApprovalCenter['history
   return <div className="sc-admin-feed">{events.map(e=><article key={e.id}>
     <strong>{statuses[e.next]} · <SiteLink href={approvalPath(e.requestId)}>{e.sourceReference}</SiteLink></strong>
     <time dateTime={e.at}>{transactionDate(e.at)}</time><p>Reviewer · {e.actor}</p>
-    <p>Pending review → {statuses[e.next]}</p>{e.reason && <p>Reason · {e.reason}</p>}<small>Operation {e.id}</small>
+    <p>Pending review → {statuses[e.next]}</p>{e.affectedStep && <p>Step · {e.affectedStep}</p>}{e.reason && <p>Reason · {e.reason}</p>}<small>Operation {e.id}</small>
   </article>)}</div>
 }
 export function ApprovalDetails({service,session,revision,id}:Props & {id:string}) {
@@ -137,7 +137,7 @@ export function ApprovalDetails({service,session,revision,id}:Props & {id:string
           ['Reservation amount',item.reservationAmount?money(item.reservationAmount):'Not applicable']
         ].map(([k,v])=><div key={String(k)}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <p className="sc-note">Review decisions are local simulations. Source execution remains unavailable.</p>
-        {eligible && hasPermission(session,'approvals:review') && <div className="sc-actions">
+        {eligible && hasPermission(session,'approvals:review') && (item.kind!=='kyc' || hasPermission(session,'kyc:review')) && <div className="sc-actions">
           {(['approved_for_followup','rejected'] as const).map(o=><button key={o} onClick={e=>{
             trigger.current=e.currentTarget;setSnapshot(item);setOutcome(o)
           }}>{o==='rejected'?'Reject review':'Approve for follow-up'}</button>)}</div>}

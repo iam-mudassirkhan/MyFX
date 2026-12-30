@@ -1,4 +1,6 @@
 import type { PortalServices, PortalSession, Permission, Money } from '../domain'
+import type { VerificationStep } from '../kycDomain'
+import { steps } from '../kycConfig'
 import { demoProfile } from '../demoProfile'
 import { hasPermission } from '../permissions'
 import { browserMockStorage, readMockRecord, writeMockRecord, withMockLock, type MockStoragePort } from '../mockStorage'
@@ -15,7 +17,7 @@ function withApprovalLock<T>(work:()=>T|Promise<T>):Promise<T> {
   return result
 }
 export type ApprovalKind='withdrawal'|'kyc'|'account'
-export type ReviewStatus='pending'|'approved_for_followup'|'rejected'
+export type ReviewStatus='pending'|'approved_for_followup'|'rejected'|'information_requested'
 export type ApprovalItem={
   id:string;kind:ApprovalKind;sourceReference:string;clientId:string;clientReference:string;submittedAt:string
   sourceStatus:string;reviewStatus:ReviewStatus;revision:string;amount:Money|null;reservation:'held'|'released'|'consumed'|null
@@ -23,11 +25,11 @@ export type ApprovalItem={
   safeDetail:string;version:number
 }
 export type ReviewEvent={id:string;requestId:string;sourceReference:string;kind:ApprovalKind;actor:string;at:string
-  previous:'pending';next:Exclude<ReviewStatus,'pending'>;reason:string;version:number}
+  previous:'pending';next:Exclude<ReviewStatus,'pending'>;reason:string;version:number;affectedStep?:VerificationStep}
 export type RuleEvent={id:string;ruleId:RuleId;actor:string;at:string;previous:RuleConfig;next:RuleConfig;reason:string;version:number}
 type Store={schema:1;decisions:ReviewEvent[];rules:RuleConfig[];ruleHistory:RuleEvent[]}
 export type DecisionInput={operationId:string;requestId:string;expectedVersion:number;sourceRevision:string
-  outcome:Exclude<ReviewStatus,'pending'>;reason:string}
+  outcome:Exclude<ReviewStatus,'pending'>;reason:string;affectedStep?:VerificationStep}
 export type RuleInput={operationId:string;id:RuleId;expectedVersion:number;required:boolean;approver:string;reason:string}
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
 const kinds:ApprovalKind[]=['withdrawal','kyc','account']
@@ -58,8 +60,9 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
         s.rules.some(r=>!validRule(r)) || new Set(s.rules.map(r=>r.id)).size!==s.rules.length ||
         s.decisions.some(e=>!e || !uuid.test(e.id) || !kinds.includes(e.kind) || !validReference(e.kind,e.sourceReference) ||
           e.requestId!==requestKey(e.kind,e.sourceReference) || e.actor!==demoProfile('SUPER_ADMIN').id ||
-          !dateValid(e.at) || e.previous!=='pending' || !['approved_for_followup','rejected'].includes(e.next) ||
-          e.version!==1 || !reasonValid(e.reason,e.next==='rejected'?3:0)) ||
+          !dateValid(e.at) || e.previous!=='pending' || !['approved_for_followup','rejected','information_requested'].includes(e.next) ||
+          (e.next==='information_requested' ? e.kind!=='kyc' || !steps.includes(e.affectedStep!) : e.affectedStep!==undefined) ||
+          e.version!==1 || !reasonValid(e.reason,e.next==='approved_for_followup'?0:3)) ||
         s.ruleHistory.some(e=>!e || !uuid.test(e.id) || !ruleDefinition(e.ruleId) ||
           e.actor!==demoProfile('SUPER_ADMIN').id || !dateValid(e.at) || !validRule(e.previous) || !validRule(e.next) ||
           e.previous.id!==e.ruleId || e.next.id!==e.ruleId || !reasonValid(e.reason) || !Number.isSafeInteger(e.version) || e.version<1) ||
@@ -157,6 +160,10 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
       const page=Math.min(pages,Math.max(1,Math.floor(q.page || 1)))
       return {items:rows.slice((page-1)*size,page*size),total:rows.length,page,pages,summary}
     },
+    async kycProjections(signal:AbortSignal) {
+      auth('approvals:view',signal)
+      return (await projection(signal)).filter(i=>i.kind==='kyc')
+    },
     async get(id:string,signal:AbortSignal) {
       auth('approvals:view',signal)
       return (await projection(signal)).find(i=>i.id===id) ?? null
@@ -173,8 +180,9 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
     },
     async decide(input:DecisionInput,signal:AbortSignal) {
       auth('approvals:review',signal)
-      if(!['approved_for_followup','rejected'].includes(input.outcome) ||
-        !reasonValid(input.reason,input.outcome==='rejected'?3:0)) throw new Error('A valid decision and reason are required.')
+      if(!['approved_for_followup','rejected','information_requested'].includes(input.outcome) ||
+        (input.outcome==='information_requested' ? !steps.includes(input.affectedStep!) : input.affectedStep!==undefined) ||
+        !reasonValid(input.reason,input.outcome==='approved_for_followup'?0:3)) throw new Error('A valid decision and reason are required.')
       return withApprovalLock(async()=>{
         signal.throwIfAborted()
         const s=read();operation(s,input.operationId)
@@ -182,8 +190,13 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
         if(!item || !eligible(item) || item.reviewStatus!=='pending' || item.clientId===session.user.id)
           throw new Error('Request is unavailable for review.')
         if(item.version!==input.expectedVersion || item.revision!==input.sourceRevision) throw new Error('Request changed. Refresh before reviewing.')
+        if(item.kind==='kyc') auth('kyc:review',signal)
+        if(input.outcome==='information_requested') {
+          if(item.kind!=='kyc') throw new Error('Information requests are available for KYC only.')
+        }
         const event:ReviewEvent={id:input.operationId,requestId:item.id,sourceReference:item.sourceReference,kind:item.kind,
-          actor:session.user.id,at:new Date().toISOString(),previous:'pending',next:input.outcome,reason:input.reason.trim(),version:1}
+          actor:session.user.id,at:new Date().toISOString(),previous:'pending',next:input.outcome,reason:input.reason.trim(),version:1,
+          ...(input.affectedStep ? {affectedStep:input.affectedStep} : {})}
         s.decisions.unshift(event);save(s);return event
       })
     },

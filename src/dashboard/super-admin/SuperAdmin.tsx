@@ -29,6 +29,9 @@ import { RoleDirectory, RoleDetails } from './RolePages'
 import { initialRoleNavigation } from './roleNavigation'
 import { createApprovalCenter } from './approvalCenter'
 import { ApprovalQueue, ApprovalDetails, ApprovalRules, ApprovalHistory } from './ApprovalPages'
+import { createKycManagement } from './kycManagement'
+import { KycDirectory, KycDetails } from './KycPages'
+import { initialKycNavigation } from './kycNavigation'
 import { createTradingManagement } from './tradingManagement'
 import { TradingDirectory, TradingDetails } from './TradingAccountPages'
 import { initialTradingNavigation } from './tradingNavigation'
@@ -66,6 +69,7 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const [navigation,setNavigation] = useState(initialDirectoryNavigation)
   const [adminNavigation,setAdminNavigation] = useState(initialAdministratorNavigation)
   const [salesNavigation,setSalesNavigation] = useState(initialSalesNavigation)
+  const [kycNavigation,setKycNavigation] = useState(initialKycNavigation)
   const [tradingNavigation,setTradingNavigation] = useState(initialTradingNavigation)
   const [roleNavigation,setRoleNavigation] = useState(initialRoleNavigation)
   const service = useMemo(() => createPlatformService(session,services),[session,services])
@@ -75,6 +79,10 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const salesService = useMemo(() => createSalesTeam(session,administration),[session,administration])
   const roleService = useMemo(() => createRoleManagement(session,adminService,salesService),[session,adminService,salesService])
   const approvals = useMemo(() => createApprovalCenter(session,services,directory),[session,services,directory])
+  const kyc = useMemo(() => createKycManagement(session,services,directory,approvals),[session,services,directory,approvals])
+  const kycRoute = path === nav.kyc.path || path.startsWith(nav.kyc.path+'/')
+  let kycId = ''
+  try { kycId = decodeURIComponent(path.slice(nav.kyc.path.length+1)) } catch { /* Invalid references remain unavailable. */ }
   const trading = useMemo(() => createTradingManagement(session,services,directory,approvals),[session,services,directory,approvals])
   const tradingRoute = path === nav.accounts.path || path.startsWith(nav.accounts.path+'/')
   let tradingId = ''
@@ -110,12 +118,16 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
     </PortalMenu>
   </>
   return <PortalShell session={session} revision={revision} path={path} service={services.dashboard} signOut={signOut} options={{
-    className:'sa', navigation: close => <Navigation path={tradingRoute ? nav.accounts.path : approvalRoute ? nav.approvals.path : roleRoute ? nav.roles.path : salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
+    className:'sa', navigation: close => <Navigation path={kycRoute ? nav.kyc.path : tradingRoute ? nav.accounts.path : approvalRoute ? nav.approvals.path : roleRoute ? nav.roles.path : salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
     heading: <><SiteLink href={nav.home.path} className="sa-brand"><img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" /></SiteLink>
       <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
     tools, profileLabel:'SA Super Admin Platform Owner profile menu', profile:<span className="sa-profile"> Super Admin <small>Platform Owner</small></span>,
   }}>
-    {toggle => tradingRoute ? !hasPermission(session,'trading-accounts:view') ?
+    {toggle => kycRoute ? !hasPermission(session,'kyc:view') ?
+      <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>KYC management access is unavailable.</p></GlassPanel> :
+      path === nav.kyc.path ? <KycDirectory service={kyc} revision={revision} navigation={kycNavigation} setNavigation={setKycNavigation}/> :
+      <KycDetails key={kycId} id={kycId} service={kyc} session={session} revision={revision}/> :
+      tradingRoute ? !hasPermission(session,'trading-accounts:view') ?
       <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>Trading account access is unavailable.</p></GlassPanel> :
       path === nav.accounts.path ? <TradingDirectory service={trading} session={session} revision={revision} navigation={tradingNavigation} setNavigation={setTradingNavigation}/> :
       <TradingDetails key={tradingId} id={tradingId} service={trading} session={session} revision={revision}/> :
