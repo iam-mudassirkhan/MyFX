@@ -1,5 +1,5 @@
-import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, Clock3, Copy, Gift, Info, Layers3, Link2, Search, ShieldCheck, Trophy, Users } from 'lucide-react'
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, Clock3, Copy, Gift, Info, Layers3, Link2, Search, ShieldCheck } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { GlassPanel } from '../../components/ui/GlassPanel'
 import { Modal } from '../../components/ui/Modal'
 import { SiteLink } from '../../components/ui/SiteLink'
@@ -8,12 +8,11 @@ import { transactionDate } from '../format'
 import { ResourceStatus } from '../ResourceStatus'
 import { usePortalResource } from '../usePortalResource'
 import { eligibilityLabels, participationLabels, type Campaign, type CampaignView, type Participation, type PromotionService, type PromotionSnapshot } from './model'
-import { TrophyArtwork } from './TrophyArtwork'
 import './promotions.css'
 
 const root = '/client/promotions'
 const bonuses = root + '/my-bonuses'
-const icons = { gift: Gift, trophy: Trophy, partner: Users, calendar: CalendarDays }
+
 const categories = ['All categories', 'Welcome', 'Loyalty', 'Partner', 'Seasonal']
 const filters = ['All promotions', 'Available', 'Participating', 'Completed', 'Expired'] as const
 type Filter = typeof filters[number]
@@ -21,37 +20,14 @@ const date = (s: string) => new Intl.DateTimeFormat('en-US', { month: 'short', d
 const campaignPath = (id: string) => root + '/' + encodeURIComponent(id)
 const participationPath = (id: string) => root + '/participation/' + encodeURIComponent(id)
 
-function GiftArtwork() {
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
-  const paint = (name: string) => 'url(#' + uid + name + ')'
-  return <svg className="promo-gift-art" viewBox="0 0 300 230" aria-hidden="true">
-    <defs>
-      <linearGradient id={uid + "gift-face"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#b3b9c1"/><stop offset=".18" stopColor="#555b64"/><stop offset=".48" stopColor="#202329"/><stop offset=".78" stopColor="#5b6069"/><stop offset="1" stopColor="#17191e"/></linearGradient>
-      <linearGradient id={uid + "gift-side"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#707783"/><stop offset=".35" stopColor="#252830"/><stop offset="1" stopColor="#101116"/></linearGradient>
-      <linearGradient id={uid + "gift-red"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ff8590"/><stop offset=".25" stopColor="#e82340"/><stop offset=".6" stopColor="#a50020"/><stop offset="1" stopColor="#5c0012"/></linearGradient>
-      <radialGradient id={uid + "gift-shadow"}><stop stopColor="#ed1f37" stopOpacity=".32"/><stop offset="1" stopColor="#ed1f37" stopOpacity="0"/></radialGradient>
-    </defs>
-    <ellipse cx="152" cy="207" rx="125" ry="17" fill={paint("gift-shadow")}/>
-    <path d="M54 91 177 108 177 197 54 175Z" fill={paint("gift-face")} stroke="#858b95" strokeWidth="1.2"/>
-    <path d="m177 108 72-35v88l-72 36Z" fill={paint("gift-side")} stroke="#6c727c" strokeWidth="1.2"/>
-    <path d="m48 72 72-34 135 18-78 37Z" fill={paint("gift-face")} stroke="#a1a6af" strokeWidth="1.2"/>
-    <path d="m48 72 129 21v24L48 95Z" fill={paint("gift-face")} stroke="#898e98"/>
-    <path d="m177 93 78-37v23l-78 38Z" fill={paint("gift-side")} stroke="#727782"/>
-    <path d="m99 80 19 3v103l-19-3Z" fill={paint("gift-red")}/>
-    <path d="m99 80 73-36 20 3-74 36Z" fill={paint("gift-red")}/>
-    <path d="m207 78 15-7v108l-15 7Z" fill={paint("gift-red")}/>
-    <path d="m69 59 133 20 17-8L85 51Z" fill={paint("gift-red")}/>
-    <path d="M143 57C112 55 90 39 100 27c10-12 37 7 46 27-4-23 5-42 20-40 17 3 9 25-18 42Z" fill="none" stroke={paint("gift-red")} strokeWidth="9" strokeLinejoin="round"/>
-    <path d="m136 54 18 2 4 10-20-2Z" fill={paint("gift-red")} stroke="#f8596b"/>
-    <path d="m55 98 118 20M181 119l64-31" fill="none" stroke="#fff" strokeOpacity=".22"/>
-  </svg>
-}
 function Art({ campaign, large = false }: { campaign: Campaign; large?: boolean }) {
-  const Icon = icons[campaign.artwork]
   return <div className={'promo-art' + (large ? ' promo-art-large' : '')} aria-hidden="true">
-    {campaign.artwork === 'gift' ? <GiftArtwork /> : campaign.artwork === 'trophy' ? <TrophyArtwork /> : campaign.artwork === 'partner' || campaign.artwork === 'calendar'
-      ? <img src={campaign.artwork === 'partner' ? '/foxnance/partnership-rings.webp' : '/foxnance/tool-art/calendar-320.webp'} alt="" width="320" height="240" loading="lazy" />
-      : <Icon strokeWidth={1.3} />}
+    {campaign.artwork === 'calendar'
+      ? <img src="/foxnance/tool-art/calendar-320.webp" alt="" width="320" height="240" loading="lazy" />
+      : <img className={'promo-art-image promo-art-image-' + campaign.artwork}
+          src={'/foxnance/promotion-art/' + campaign.artwork + '-320.webp'}
+          srcSet={'/foxnance/promotion-art/' + campaign.artwork + '-320.webp 320w, /foxnance/promotion-art/' + campaign.artwork + '-640.webp 640w'}
+          sizes={large ? '220px' : '150px'} alt="" width={campaign.artwork === 'partner' ? 320 : 280} height={campaign.artwork === 'partner' ? 156 : 320} loading={large ? 'eager' : 'lazy'} decoding="async" />}
   </div>
 }
 function Badge({ children, tone = '' }: { children: ReactNode; tone?: string }) {

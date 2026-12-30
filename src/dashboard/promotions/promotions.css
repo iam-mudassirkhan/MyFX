@@ -12,9 +12,9 @@
 .promo-feature-meta, .promo-card-tags, .promo-card-meta, .promo-actions, .promo-section-heading, .promo-detail-hero p { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .promo-feature-meta { font-size: 13px; color: var(--brand-text-muted); }
 .promo-art { display: grid; place-items: center; min-width: 0; color: #e1e1e5; background: radial-gradient(ellipse at 50% 85%, #ed1f3726, transparent 58%), linear-gradient(145deg, #222328, #0c0c0e); }
-.promo-art > svg:not(.promo-gift-art) { width: 54px; height: 54px; filter: drop-shadow(0 5px 8px #000); }
+.promo-art > svg:not(.promo-gift-art):not(.promo-illustration) { width: 54px; height: 54px; filter: drop-shadow(0 5px 8px #000); }
 .promo-art-large { background: none; min-height: 140px; }
-.promo-art-large > svg:not(.promo-gift-art) { width: clamp(80px, 12vw, 145px); height: auto; }
+.promo-art-large > svg:not(.promo-gift-art):not(.promo-illustration) { width: clamp(80px, 12vw, 145px); height: auto; }
 .promo-gift-art { display: block; width: min(100%, 180px); height: auto; }
 .promo-art-large .promo-gift-art { width: min(100%, 340px); }
 .promo-summary-bar { display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); flex-wrap: wrap; padding: 15px 18px; border-radius: 13px; }
@@ -109,3 +109,21 @@
 
 .promo-header h1 { font-size: clamp(27px, 3vw, 42px); font-weight: 700; line-height: 1.14; letter-spacing: -.04em; margin: 0; }
 .promo-art img { mix-blend-mode: screen; }
+
+.promo-art img.promo-art-image {
+  display: block;
+  width: min(112px, 85%);
+  height: 112px;
+  object-fit: contain;
+  border-radius: 0;
+  mix-blend-mode: normal;
+}
+.promo-art img.promo-art-image-partner {
+  width: min(150px, 90%);
+}
+.promo-art-large img.promo-art-image {
+  width: min(200px, 90%);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 0;
+}

@@ -27,6 +27,10 @@ node_modules/
 !/public/foxnance/tool-art/*.webp
 !/public/foxnance/company-art/
 !/public/foxnance/company-art/*.webp
+!/public/foxnance/promotion-art/
+!/public/foxnance/promotion-art/gift-*.webp
+!/public/foxnance/promotion-art/trophy-*.webp
+!/public/foxnance/promotion-art/partner-*.webp
 .env
 .env.*
 !.env.example
