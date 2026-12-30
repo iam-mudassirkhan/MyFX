@@ -15,6 +15,24 @@
   vertical-align: middle;
 }
 
+@container (max-width: 600px) {
+  .portal .portal-accounts .portal-featured-badge {
+    display: flex;
+    max-width: 100%;
+    margin: 4px 0 0;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 1250px) {
+  .portal .accounts-table .portal-featured-badge {
+    display: flex;
+    max-width: 100%;
+    margin: 4px 0 0;
+    white-space: normal;
+  }
+}
+
 .portal :is(.portal-accounts, .accounts-table) .portal-featured-account {
   background: linear-gradient(150deg, #391018, #230a10 65%, #300b14);
 }
