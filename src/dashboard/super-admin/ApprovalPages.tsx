@@ -13,7 +13,7 @@ import type { RuleConfig } from './approvalRules'
 import './approvals.css'
 
 const base='/super-admin/approvals'
-const kinds:Record<ApprovalKind,string>={withdrawal:'Withdrawal',kyc:'KYC verification',account:'Live account'}
+const kinds:Record<ApprovalKind,string>={withdrawal:'Withdrawal',kyc:'KYC verification',account:'Live account',deposit:'Deposit'}
 const statuses:Record<ReviewStatus,string>={pending:'Pending review',approved_for_followup:'Approved for follow-up',rejected:'Review rejected',information_requested:'Information requested'}
 const badge=(status:ReviewStatus)=><span className={'approval-badge '+status}>{statuses[status]}</span>
 type Props={service:ApprovalCenter;session:PortalSession;revision:number}
@@ -124,7 +124,7 @@ export function ApprovalDetails({service,session,revision,id}:Props & {id:string
     trigger.current=null
   }},[outcome])
   const item=resource.state.status==='success'?resource.state.data:null
-  const eligible=item && item.reviewStatus==='pending' && (item.kind==='account'?item.sourceStatus==='pending':item.sourceStatus==='pending_review')
+  const eligible=item && item.reviewStatus==='pending' && (item.kind==='account' || item.kind==='deposit'?item.sourceStatus==='pending':item.sourceStatus==='pending_review')
   return <section className="sc-page approvals-page">
     <SiteLink className="sc-back" href={base}><ArrowLeft size={16}/> Back to Approval Center</SiteLink>
     {resource.state.status!=='success'?<ResourceStatus status={resource.state.status} retry={resource.retry}/>:
@@ -137,7 +137,8 @@ export function ApprovalDetails({service,session,revision,id}:Props & {id:string
           ['Reservation amount',item.reservationAmount?money(item.reservationAmount):'Not applicable']
         ].map(([k,v])=><div key={String(k)}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <p className="sc-note">Review decisions are local simulations. Source execution remains unavailable.</p>
-        {eligible && hasPermission(session,'approvals:review') && (item.kind!=='kyc' || hasPermission(session,'kyc:review')) && <div className="sc-actions">
+        {eligible && hasPermission(session,'approvals:review') && (item.kind!=='kyc' || hasPermission(session,'kyc:review')) &&
+          (item.kind!=='deposit' || hasPermission(session,'deposits:review')) && <div className="sc-actions">
           {(['approved_for_followup','rejected'] as const).map(o=><button key={o} onClick={e=>{
             trigger.current=e.currentTarget;setSnapshot(item);setOutcome(o)
           }}>{o==='rejected'?'Reject review':'Approve for follow-up'}</button>)}</div>}

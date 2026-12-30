@@ -1,0 +1,31 @@
+.deposit-admin { min-width:0 }
+.deposit-metric { display:flex; align-items:center; gap:14px; min-height:78px; padding:12px 16px }
+.deposit-metric svg,.deposit-icon { color:#ff4e66; flex:none }
+.deposit-metric span { display:grid; gap:4px; min-width:0 }
+.deposit-metric small { color:var(--brand-text-secondary) }
+.deposit-metric strong { font-size:clamp(16px,1.7vw,24px); overflow-wrap:anywhere }
+.deposit-admin .sc-table-scroll { container-type:inline-size }
+.deposit-table { font-size:12px }
+.deposit-table td,.deposit-table th { padding:10px 6px; vertical-align:middle; overflow-wrap:anywhere }
+.deposit-table td small { display:block; color:var(--brand-text-secondary); margin-top:4px }
+.deposit-view { display:inline-flex; align-items:center; gap:4px; white-space:nowrap }
+.deposit-icon { display:grid; place-items:center; width:50px; height:50px; border:1px solid #e9385655; border-radius:12px; background:#b0153026 }
+.deposit-admin .sc-fields dd,.deposit-admin .sc-client-header h2,.deposit-admin .sc-record { overflow-wrap:anywhere }
+.deposit-admin .sc-record { margin-bottom:8px }
+@container (max-width: 1000px) {
+  .deposit-table,.deposit-table tbody { display:block; width:100% }
+  .deposit-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .deposit-table tbody { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .deposit-table tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid #ffffff28; border-radius:10px; padding:10px; margin:0 }
+  .deposit-table td { display:block; border:0; padding:5px; width:auto; min-width:0; max-width:none; white-space:normal!important }
+  .deposit-table td[data-label]::before { display:block; content:attr(data-label); color:var(--brand-text-secondary); font-size:11px; margin-bottom:3px }
+}
+@container (max-width: 570px) { .deposit-table tbody { grid-template-columns:1fr } }
+@media(max-width:650px) {
+  .deposit-metric { min-height:65px; padding:10px; gap:8px }
+  .deposit-metric small { font-size:11px }
+  .deposit-admin .sc-actions .sc-button { min-height:40px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .deposit-admin * { transition:none!important; scroll-behavior:auto!important }
+}

@@ -16,7 +16,7 @@ function withApprovalLock<T>(work:()=>T|Promise<T>):Promise<T> {
   localWrites=result.catch(()=>{})
   return result
 }
-export type ApprovalKind='withdrawal'|'kyc'|'account'
+export type ApprovalKind='withdrawal'|'kyc'|'account'|'deposit'
 export type ReviewStatus='pending'|'approved_for_followup'|'rejected'|'information_requested'
 export type ApprovalItem={
   id:string;kind:ApprovalKind;sourceReference:string;clientId:string;clientReference:string;submittedAt:string
@@ -32,14 +32,14 @@ export type DecisionInput={operationId:string;requestId:string;expectedVersion:n
   outcome:Exclude<ReviewStatus,'pending'>;reason:string;affectedStep?:VerificationStep}
 export type RuleInput={operationId:string;id:RuleId;expectedVersion:number;required:boolean;approver:string;reason:string}
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
-const kinds:ApprovalKind[]=['withdrawal','kyc','account']
+const kinds:ApprovalKind[]=['withdrawal','kyc','account','deposit']
 const reasonValid=(v:unknown,min=3)=>typeof v==='string' && v.trim().length>=min && v.trim().length<=500 &&
   !Array.from(v).some(c=>c.charCodeAt(0)<32 && ![9,10,13].includes(c.charCodeAt(0)))
 const dateValid=(v:unknown)=>typeof v==='string' && Number.isFinite(Date.parse(v))
 function requestKey(kind:ApprovalKind,reference:string) {return kind+'~'+reference}
 export function approvalPath(id:string) {return '/super-admin/approvals/'+encodeURIComponent(id)}
 function validReference(kind:ApprovalKind,ref:string) {
-  const prefix={withdrawal:'wd-',kyc:'kyc-',account:'request-'}[kind]
+  const prefix={withdrawal:'wd-',kyc:'kyc-',account:'request-',deposit:'dep-'}[kind]
   return typeof ref==='string' && ref.startsWith(prefix) && uuid.test(ref.slice(prefix.length))
 }
 export function createApprovalCenter(session:PortalSession,services:PortalServices,
@@ -55,6 +55,10 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
     if(raw===null) return {schema:1,decisions:[],rules:defaultRules(),ruleHistory:[]}
     try {
       const s=JSON.parse(raw) as Store
+      // Existing v1 stores predate the protected deposit rule. Add its immutable default on read.
+      if(s && Array.isArray(s.rules) && s.rules.length===approvalRuleCatalog.length-1 &&
+        !s.rules.some(r=>r.id==='deposit-review') && !s.ruleHistory?.some(e=>e.ruleId==='deposit-review'))
+        s.rules.push(defaultRules().find(r=>r.id==='deposit-review')!)
       if(!s || s.schema!==1 || !Array.isArray(s.decisions) || !Array.isArray(s.rules) ||
         !Array.isArray(s.ruleHistory) || s.rules.length!==approvalRuleCatalog.length ||
         s.rules.some(r=>!validRule(r)) || new Set(s.rules.map(r=>r.id)).size!==s.rules.length ||
@@ -90,7 +94,7 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
     if(typeof id!=='string' || !uuid.test(id)) throw new Error('Invalid operation reference.')
     if([...s.decisions,...s.ruleHistory].some(e=>e.id===id)) throw new Error('Operation already submitted.')
   }
-  async function sources(signal:AbortSignal):Promise<Omit<ApprovalItem,'reviewStatus'|'version'>[]> {
+  async function sources(signal:AbortSignal,only?:ApprovalKind):Promise<Omit<ApprovalItem,'reviewStatus'|'version'>[]> {
     const clients=[]
     let page=1,pages:number
     do {
@@ -102,7 +106,8 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
     for(const client of clients) {
       const owner=client.id
       const [accounts,kyc,creation]=await Promise.all([services.accounts.list(owner,signal),
-        services.verification.current(owner,signal),services.accounts.creation.requests(owner,signal)])
+        !only || only==='kyc'?services.verification.current(owner,signal):Promise.resolve(null),
+        !only || only==='account'?services.accounts.creation.requests(owner,signal):Promise.resolve([])])
       const add=(kind:ApprovalKind,ref:string,submittedAt:string,status:string,amount:Money|null,
         reservation:ApprovalItem['reservation'],safeDetail:string,revision:unknown,reservationAmount:Money|null=null)=>{
         if(!validReference(kind,ref) || !dateValid(submittedAt)) return
@@ -114,6 +119,14 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
       for(const account of accounts.items) {
         if(seenAccounts.has(account.id)) continue
         seenAccounts.add(account.id)
+        if((!only || only==='deposit') && hasPermission(session,'deposits:view')) for(const d of await services.deposits.forAccount(owner,account.id,signal)) {
+          if(d.ownerId!==owner || d.accountId!==account.id) continue
+          const amounts=[d.amounts.requested,d.amounts.providerFee,d.amounts.brokerageFee,d.amounts.payable,d.amounts.credited]
+            .map(m=>m?{minor:m.minor,currency:m.currency}:null)
+          add('deposit',d.id,d.createdAt,d.status,amounts[0],null,'Trading account · '+account.reference,
+            [d.accountId,d.methodId,amounts,d.history.map(h=>[h.status,h.at])])
+        }
+        if(only && only!=='withdrawal') continue
         for(const w of await services.withdrawals.forAccount(owner,account.id,signal)) {
           if(w.ownerId!==owner || w.accountId!==account.id) continue
           const hold=reservationFor(w)
@@ -121,7 +134,7 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
             'Trading account · '+account.reference,[w.history.map(h=>[h.status,h.at]),w.amounts.requested,hold.state,hold.amount],hold.amount)
         }
       }
-      if(kyc.ownerId===owner) for(const r of kyc.requests) {
+      if(kyc?.ownerId===owner) for(const r of kyc.requests) {
         if(r.ownerId!==owner) continue
         add('kyc',r.id,r.submittedAt,r.status,null,null,'Verification submission',r.history.map(h=>[h.status,h.at]))
       }
@@ -132,11 +145,13 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
       }
     }
     signal.throwIfAborted()
-    return [...new Map(items.map(i=>[i.id,i])).values()]
+    const depositCounts=new Map<string,number>()
+    items.filter(i=>i.kind==='deposit').forEach(i=>depositCounts.set(i.id,(depositCounts.get(i.id)??0)+1))
+    return [...new Map(items.filter(i=>i.kind!=='deposit' || depositCounts.get(i.id)===1).map(i=>[i.id,i])).values()]
   }
-  const eligible=(i:Pick<ApprovalItem,'kind'|'sourceStatus'>)=>i.kind==='account'?i.sourceStatus==='pending':i.sourceStatus==='pending_review'
-  async function projection(signal:AbortSignal) {
-    const s=read(),all=await sources(signal)
+  const eligible=(i:Pick<ApprovalItem,'kind'|'sourceStatus'>)=>i.kind==='account' || i.kind==='deposit'?i.sourceStatus==='pending':i.sourceStatus==='pending_review'
+  async function projection(signal:AbortSignal,only?:ApprovalKind) {
+    const s=read(),all=await sources(signal,only)
     return all.filter(i=>eligible(i) || s.decisions.some(e=>e.requestId===i.id)).map(i=>{
       const event=s.decisions.find(e=>e.requestId===i.id)
       return {...i,reviewStatus:event?.next ?? 'pending',version:event?.version ?? 0} as ApprovalItem
@@ -146,7 +161,7 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
     async list(q:{search?:string;kind?:ApprovalKind|'';status?:ReviewStatus|'';from?:string;to?:string;
       sort?:'newest'|'oldest';page?:number;size?:number},signal:AbortSignal) {
       auth('approvals:view',signal)
-      const all=await projection(signal),decisions=read().decisions,term=(q.search ?? '').trim().toLowerCase()
+      const all=await projection(signal),decisions=read().decisions.filter(e=>e.kind!=='deposit' || hasPermission(session,'deposits:view')),term=(q.search ?? '').trim().toLowerCase()
       const summary={pending:all.filter(i=>i.reviewStatus==='pending' && eligible(i)).length,
         approved:decisions.filter(i=>i.next==='approved_for_followup').length,
         rejected:decisions.filter(i=>i.next==='rejected').length,
@@ -164,13 +179,17 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
       auth('approvals:view',signal)
       return (await projection(signal)).filter(i=>i.kind==='kyc')
     },
+    async depositProjections(signal:AbortSignal) {
+      auth('approvals:view',signal);auth('deposits:view',signal)
+      return projection(signal,'deposit')
+    },
     async get(id:string,signal:AbortSignal) {
       auth('approvals:view',signal)
       return (await projection(signal)).find(i=>i.id===id) ?? null
     },
     async history(signal:AbortSignal,requestId?:string) {
       auth('approvals:history:view',signal)
-      return read().decisions.filter(e=>!requestId || e.requestId===requestId)
+      return read().decisions.filter(e=>(e.kind!=='deposit' || hasPermission(session,'deposits:history:view')) && (!requestId || e.requestId===requestId))
     },
     async rules(signal:AbortSignal) {
       auth('approvals:rules:view',signal)
@@ -191,6 +210,7 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
           throw new Error('Request is unavailable for review.')
         if(item.version!==input.expectedVersion || item.revision!==input.sourceRevision) throw new Error('Request changed. Refresh before reviewing.')
         if(item.kind==='kyc') auth('kyc:review',signal)
+        if(item.kind==='deposit') auth('deposits:review',signal)
         if(input.outcome==='information_requested') {
           if(item.kind!=='kyc') throw new Error('Information requests are available for KYC only.')
         }

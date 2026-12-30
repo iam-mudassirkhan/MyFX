@@ -607,6 +607,16 @@ Phase 4.1.5 is ready for local review. Phase 4.1.6 Withdraw Funds awaits approva
 - Local previews use `http://127.0.0.1:5241/super-admin/trading-accounts` for development and `http://127.0.0.1:4243/super-admin/trading-accounts` for the demo production build. Standard production preview uses port 4242. Screenshots and logs remain in the ignored `.tools/qa/trading-accounts/` directory.
 - Browser storage is editable and origin/profile specific. Cross-tab writes can race without Web Locks. Native Safari and physical mobile devices remain untested. Server-side authorization and audit enforcement remain future work. Phase 4.2.8 KYC Management remains deferred. No push or deployment was performed.
 
+## Phase 4.2.9 — Super Admin Deposit Management
+
+- Added the deposit directory, detail sections, source timeline, payment method summary and simulated review controls. Shared deposit requests and account ownership provide the data. Completed totals use source credited amounts in integer minor units, with no contribution from pending requests or transfers.
+- Approval Center now includes pending deposit requests under a protected review rule. Follow-up and rejection decisions share its versioned metadata store. Source status, payments, balances, reservations, KYC and ledger movements remain unchanged by review.
+- PASS for focused deposit and approval service tests, 17 shared service regressions, ESLint, TypeScript, standard and demo builds, 81 asset checks, homepage regression and standard production demo-auth protection.
+- PASS for Chrome, Edge, Firefox and Windows WebKit deposit workflows. Chrome covered 320–1920px including 820, 821 and 822, touch emulation, reduced motion, focus restoration and axe checks. Screenshots and logs remain in the ignored `.tools/qa/super-admin-deposits/` directory.
+- Dashboard and financial browser regressions passed. Overview and synchronization assertions were updated for the additional protected rule and pending deposit approval, then rerun successfully. Native Safari and physical mobile devices remain untested.
+- Local development uses `http://127.0.0.1:5242/super-admin/deposits` and the demo production preview uses `http://127.0.0.1:4249/super-admin/deposits`. Browser-local data is profile and origin specific. Without Web Locks, separate tabs can race.
+- Real payment verification, provider integration and settlement remain deferred. Production requires server authorization, transactional idempotency and durable reconciliation. Withdrawal Management remains deferred to Phase 4.2.10. No push or deployment was performed.
+
 ## Phase 4.2.8 — Super Admin KYC & Verification Management
 
 - Added the KYC directory and request details with source-status counts, search, filters, pagination, requirements, fictional sample summaries and review history. Shared verification records and client ownership resolve the queue. Drafts do not enter it.

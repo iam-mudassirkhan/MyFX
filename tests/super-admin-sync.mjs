@@ -107,7 +107,8 @@ try {
   await page.locator('.sa-hold').getByText('$1,000.00').waitFor()
   assert.equal(await page.locator('.sa-kpi strong').nth(2).textContent(),'$0.00')
   assert.equal(await page.locator('.sa-kpi strong').nth(3).textContent(),'$0.00')
-  assert.equal(await page.locator('.sa-kpi strong').last().textContent(),'1')
+  // The pending withdrawal and deposit both enter the shared approval queue.
+  assert.equal(await page.locator('.sa-kpi strong').last().textContent(),'2')
   assert.equal(await page.locator('.sa-monitor').getByText('$100.00',{exact:true}).count(),1)
   await page.screenshot({path:out+'/shared-activity.png',fullPage:true})
   await logout()

@@ -3,6 +3,8 @@ export const approvalRuleCatalog = [
     behavior:'Review metadata only. Reservations and payouts remain controlled by the withdrawal service.'},
   {id:'kyc-rejection',name:'KYC rejection',scope:'Verification rejection',protected:true,source:'Shared KYC submissions',
     behavior:'Review metadata only. No verification status or documents are changed.'},
+  {id:'deposit-review',name:'Deposit review',scope:'Pending deposit review',protected:true,source:'Shared deposit requests',
+    behavior:'Protected review metadata only. No payment confirmation, settlement or account credit is connected.'},
   {id:'manual-credit',name:'Manual bonus / credit',scope:'Manual financial credit',protected:true,source:'Future workflow',
     behavior:'No credit execution or request source is connected.'},
   {id:'promotions',name:'Promotions create / edit',scope:'Promotion changes',protected:false,source:'Future workflow',

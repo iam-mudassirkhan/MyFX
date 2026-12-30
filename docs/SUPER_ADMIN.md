@@ -343,3 +343,25 @@ Review metadata is stored only in the existing versioned Approval Center store. 
 Review-only actions leave KYC source status, account eligibility, account ownership and status, balances, reservations and financial history unchanged. No MT5 provisioning, payment execution or real verification is connected. Production requires server-authenticated reviewer identity, tenant and resource authorization, maker-checker and eligibility checks, transactional idempotency and audit, protected document access, encrypted private storage, content validation and malware scanning, retention and deletion policies and separately authorized source transitions.
 
 Focused checks use `node tests/super-admin-kyc-service.mjs` and `node tests/super-admin-kyc.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots remain in the ignored `.tools/qa/kyc-management/` directory. Deposit and Withdrawal Management remain deferred.
+
+## Phase 4.2.9 — Super Admin Deposit Management
+
+### Shared data and ownership
+
+`/super-admin/deposits` and `/super-admin/deposits/:depositId` read the shared DepositService. The adapter resolves shared directory owners and their trading accounts, then requests deposits for each account. It validates both owner and account references, excludes ambiguous IDs and never substitutes another client's data. Only safe amount, method, account and status fields are projected. Legacy transaction fixtures and internal transfers are not deposit requests.
+
+The directory's counts use the current filters across all dates unless a date range is selected. Total counts source requests, Pending includes pending and processing, and Completed counts completed source requests. Completed Deposit Amount sums recorded credited amounts for completed requests using safe integer minor units, grouped by currency. If a completed amount is unavailable, the total is unavailable. An empty completed set displays zero USD under the current USD-only domain contract.
+
+### Amounts and review
+
+Requested, provider fee, brokerage fee, payable and credited values come from the source quote. Null values remain not configured. A quoted credit on a pending request does not establish a payment or ledger movement. The shared repository validates movements for completed requests. Method availability and limits come from demo configuration. No payment credentials, gateway calls or payment confirmation are supported.
+
+The Approval Center projects pending deposits under a stable deposit reference. Processing and terminal source requests cannot receive a new review. Approve for follow-up and reject record a local review decision only, with a required reason for rejection. The protected deposit-review rule cannot be disabled. Approval Center and Deposit Management share the same decision store and source revision checks. A review never changes the source status, amounts, balances, reservations, KYC, ownership, eligibility or movements.
+
+### Authorization and persistence
+
+Only the Super Admin demo session receives `deposits:view`, `deposits:review` and `deposits:history:view`. Review also requires `approvals:review`; history requires the corresponding Approval Center history grant to read decisions. Route and service checks fail closed. Actor identity comes from the session. The existing versioned approval store validates records, operation IDs and versions and uses Web Locks where available. Same-origin revision events and storage events refresh the views. Browser storage is editable and profile specific. Without Web Locks, separate tabs can race. Source and review stores do not share an atomic transaction.
+
+Production requires server-authenticated, tenant-scoped authorization, transactional source revisions and idempotency, durable audit, protected payment data and independently verified payment-provider events. Settlement and ledger credit require separately authorized, reconciled server workflows. No live gateway or financial execution is connected. Withdrawal Management remains deferred.
+
+Focused checks use `node tests/super-admin-deposit-service.mjs` and `node tests/super-admin-deposits.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots remain in the ignored `.tools/qa/super-admin-deposits/` directory.
