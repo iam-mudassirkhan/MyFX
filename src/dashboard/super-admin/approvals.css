@@ -1,0 +1,22 @@
+.approvals-page .approval-links{display:flex;flex-wrap:wrap;gap:.65rem;margin:0 0 1.2rem}
+.approval-links a{border:1px solid #494348;border-radius:.55rem;padding:.55rem .85rem;color:#fff;text-decoration:none;background:#171517}
+.approval-links a:hover,.approval-links a:focus-visible{border-color:#ff4252}
+.approval-badge{display:inline-block;border:1px solid #6b5434;color:#ffd28a;background:#302419;border-radius:1rem;padding:.22rem .55rem;font-size:.78rem;white-space:nowrap}
+.approval-badge.approved_for_followup{color:#9be6b1;background:#14291d;border-color:#365e43}
+.approval-badge.rejected{color:#ffb5bc;background:#32191e;border-color:#71343d}
+.approval-rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}
+.approval-rule-grid .sc-section{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:.45rem}
+.approval-rule-grid button{margin-top:auto}
+.approval-filters{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+.approval-dialog label{display:grid;gap:.4rem;margin:.8rem 0;color:#eee}
+.approval-dialog textarea{min-height:5rem}
+.approval-dialog input[type=checkbox]{accent-color:#e32538;width:1.1rem;height:1.1rem}
+.approval-dialog .sc-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.approval-dialog p,.approval-rule-grid p{color:#d1cbd0;line-height:1.5}
+.approval-filters input:not([type=date]),.approval-dialog textarea{width:100%;min-width:0;border:1px solid #ffffff45;background:#161619;color:#fff;border-radius:8px;padding:9px 11px;font:inherit}
+.approval-filters input:not([type=date]){min-height:38px}
+.approval-dialog textarea:focus-visible,.approval-filters input:focus-visible{outline:2px solid #ff536a;outline-offset:2px}
+.approvals-page .sc-table td a{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.approvals-page .sc-table td:first-child{overflow-wrap:anywhere}
+.approval-dialog .sc-actions button:not(.portal-primary),.approvals-page .sc-actions button:not(.portal-primary){border:1px solid #ffffff40;border-radius:8px;padding:8px 12px;background:#1b191c;color:#fff}
+.approval-dialog label:has(input[type=checkbox]){display:flex;align-items:center;gap:.65rem}

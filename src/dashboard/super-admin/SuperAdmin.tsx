@@ -27,6 +27,8 @@ import { initialSalesNavigation } from './salesNavigation'
 import { createRoleManagement } from './roleManagement'
 import { RoleDirectory, RoleDetails } from './RolePages'
 import { initialRoleNavigation } from './roleNavigation'
+import { createApprovalCenter } from './approvalCenter'
+import { ApprovalQueue, ApprovalDetails, ApprovalRules, ApprovalHistory } from './ApprovalPages'
 
 function Navigation({ path, close, count }: { path: string; close?: () => void; count: number }) {
   return <nav className="portal-nav" aria-label="Portal navigation">
@@ -68,6 +70,10 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const adminService = useMemo(() => createAdministratorManagement(session),[session])
   const salesService = useMemo(() => createSalesTeam(session,administration),[session,administration])
   const roleService = useMemo(() => createRoleManagement(session,adminService,salesService),[session,adminService,salesService])
+  const approvals = useMemo(() => createApprovalCenter(session,services,directory),[session,services,directory])
+  const approvalRoute = path === nav.approvals.path || path.startsWith(nav.approvals.path+'/')
+  let approvalId = ''
+  try { approvalId = decodeURIComponent(path.slice(nav.approvals.path.length+1)) } catch { /* Unavailable reference. */ }
   const roleRoute = path === nav.roles.path || path.startsWith(nav.roles.path+'/')
   let roleId = ''
   try { roleId = decodeURIComponent(path.slice(nav.roles.path.length+1)) } catch { /* Invalid references remain unavailable. */ }
@@ -90,18 +96,26 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
       {events.length > 0 && <i className="portal-bell-dot" />}</>}>
       <div className="portal-popover-heading"><strong>Notifications</strong></div>
       {notices.state.status !== 'success' ? <ResourceStatus status={notices.state.status} retry={notices.retry} />
-        : events.length ? events.slice(0,5).map(e => <SiteLink key={e.id} href={destinations[e.module].path}>{e.label} · {e.detail}</SiteLink>)
+        : events.length ? events.slice(0,5).map(e => <SiteLink key={e.id} href={e.href ?? destinations[e.module].path}>{e.label} · {e.detail}</SiteLink>)
         : <p>No new client activity.</p>}
       <SiteLink href={nav.notifications.path}>View all notifications <ArrowRight size={14} /></SiteLink>
     </PortalMenu>
   </>
   return <PortalShell session={session} revision={revision} path={path} service={services.dashboard} signOut={signOut} options={{
-    className:'sa', navigation: close => <Navigation path={roleRoute ? nav.roles.path : salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
+    className:'sa', navigation: close => <Navigation path={approvalRoute ? nav.approvals.path : roleRoute ? nav.roles.path : salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
     heading: <><SiteLink href={nav.home.path} className="sa-brand"><img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" /></SiteLink>
       <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
     tools, profileLabel:'SA Super Admin Platform Owner profile menu', profile:<span className="sa-profile"> Super Admin <small>Platform Owner</small></span>,
   }}>
-    {toggle => roleRoute ? !hasPermission(session,'roles:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
+    {toggle => approvalRoute ? !hasPermission(session,'approvals:view') ||
+      path===nav.approvals.path+'/rules' && !hasPermission(session,'approvals:rules:view') ||
+      path===nav.approvals.path+'/history' && !hasPermission(session,'approvals:history:view') ?
+      <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>Approval Center access is unavailable.</p></GlassPanel> :
+      path===nav.approvals.path ? <ApprovalQueue service={approvals} session={session} revision={revision}/> :
+      path===nav.approvals.path+'/rules' ? <ApprovalRules service={approvals} session={session} revision={revision}/> :
+      path===nav.approvals.path+'/history' ? <ApprovalHistory service={approvals} session={session} revision={revision}/> :
+      <ApprovalDetails key={approvalId} id={approvalId} service={approvals} session={session} revision={revision}/> :
+      roleRoute ? !hasPermission(session,'roles:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
       <h2>Access denied</h2><p>Role management is unavailable for this profile.</p></GlassPanel> :
       path === nav.roles.path ? <RoleDirectory service={roleService} session={session} revision={revision}
         navigation={roleNavigation} setNavigation={setRoleNavigation}/> :
@@ -120,7 +134,7 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
       <h2>Access denied</h2><p>Client directory access is unavailable for this profile.</p></GlassPanel> :
       path === nav.users.path ? <ClientDirectoryPage service={directory} admin={administration} session={session} revision={revision} navigation={navigation} setNavigation={setNavigation}/> :
         <ClientDetailsPage key={clientId} id={clientId} service={directory} admin={administration} session={session} revision={revision}/> :
-      current === nav.home ? <Dashboard service={service} roles={roleService} revision={revision} toggle={toggle}/> : <>
+      current === nav.home ? <Dashboard service={service} roles={roleService} approvals={approvals} revision={revision} toggle={toggle}/> : <>
       <div className="sa-welcome">
         <button className="portal-icon-button" onClick={toggle} aria-label="Toggle sidebar"><Menu size={20} /></button>
         <div><h2>{current?.label ?? 'Unknown module'}</h2>

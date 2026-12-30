@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { usePortalResource } from '../usePortalResource'
 import { ResourceStatus } from '../ResourceStatus'
 import type { RoleManagement } from './roleManagement'
+import type { ApprovalCenter } from './approvalCenter'
 import { Check, Minus, X, LockKeyhole, Plus, ShieldCheck } from 'lucide-react'
 import { GlassPanel } from '../../components/ui/GlassPanel'
 import { SiteLink } from '../../components/ui/SiteLink'
@@ -43,23 +44,25 @@ function Access({initial,access}: Pick<PolicyPreview,'access'> & {initial:Contro
     </Table>
   </Panel>
 }
-function Rules({rules}:Pick<PolicyPreview,'rules'>) {
+function Rules({service,revision}:{service:ApprovalCenter;revision:number}) {
+  const load=useCallback((signal:AbortSignal)=>service.rules(signal),[service])
+  const resource=usePortalResource(load,revision,true)
+  if(resource.state.status!=='success') return <Panel title="Approval Rules"><ResourceStatus status={resource.state.status} retry={resource.retry}/></Panel>
+  const rules=resource.state.data.rules
   return <>
-    <Panel title="Approval Rules" description="Sample Super Admin approval rules."
-      tools={<SiteLink href={nav.approvals.path} className="portal-primary">Edit Rules</SiteLink>}>
+    <Panel title="Approval Rules" description="Simulated policy configuration."
+      tools={<SiteLink href={nav.approvals.path+'/rules'} className="portal-primary">View Rules</SiteLink>}>
       <Table name="Approval rules" columns={['Action / Request Type','Approval','Approver','Status']}>
-        {rules.map(r=><tr key={r.label}><td>{r.label}</td><td><span className="sa-badge negative">{r.required?'Yes':'No'}</span></td>
-          <td>{r.approver}</td><td><span className="sa-badge positive">Preview</span></td></tr>)}
+        {rules.map(r=><tr key={r.id}><td>{r.definition.name}</td><td><span className="sa-badge negative">{r.required?'Yes':'No'}</span></td>
+          <td>Super Admin</td><td><span className="sa-badge positive">{r.definition.protected?'Protected':'Preview'}</span></td></tr>)}
       </Table>
     </Panel>
-    <Panel title="Restricted Actions" description="Read-only policy preview." tools={<SiteLink className="portal-primary" href={nav.approvals.path}>Configure</SiteLink>}>
-      <ul className="sa-locks">{rules.map(r=><li key={r.label}>
-        <LockKeyhole size={14}/>{r.short} {r.short.endsWith('s')?'require':'requires'} {r.short==='Withdrawals'?'Super Admin ':''}approval
-        <span role="switch" aria-checked={r.required} aria-readonly="true" aria-label={r.short+' approval preview'}/>
-      </li>)}</ul>
+    <Panel title="Restricted Actions" description="Protected rules and future policy previews." tools={<SiteLink className="portal-primary" href={nav.approvals.path+'/rules'}>View rules</SiteLink>}>
+      <ul className="sa-locks">{rules.map(r=><li key={r.id}>
+        <LockKeyhole size={15}/>{r.definition.name} {r.required?'requires review':'review optional in preview'}
+        <span role="switch" aria-checked={r.required} aria-readonly="true" aria-label={r.definition.name+' approval preview'}/></li>)}</ul>
     </Panel></>
-}
-const groups:Resource[][] = [['users'],['accounts'],['deposits','withdrawals'],['kyc'],['promotions'],['reports'],['settings']]
+}const groups:Resource[][] = [['users'],['accounts'],['deposits','withdrawals'],['kyc'],['promotions'],['reports'],['settings']]
 function Matrix({access}:Pick<PolicyPreview,'access'>) {
   return <Panel title="Permission Matrix (Overview)" description="Preview · Green full, amber limited, red none." className="sa-matrix">
     <Table name="Access by role" columns={['Module','Super Admin','Admin','Sales & Mkt']}>
@@ -85,10 +88,10 @@ function QuickControls() {
       <SiteLink href={link.path}><Icon size={22} strokeWidth={1.6}/>{label}</SiteLink>
     </GlassPanel>)}</div></Panel>
 }
-export function Controls({policy,roles,revision}: {policy:PolicyPreview;roles:RoleManagement;revision:number}) {
+export function Controls({policy,roles,approvals,revision}: {policy:PolicyPreview;roles:RoleManagement;approvals:ApprovalCenter;revision:number}) {
   return <>
     <div className="sa-management"><Roles service={roles} revision={revision}/><Access initial="ADMIN" access={policy.access}/>
       <Access initial="SALES_AGENT" access={policy.access}/></div>
-    <div className="sa-policies"><Rules rules={policy.rules}/><Matrix access={policy.access}/><QuickControls/></div>
+    <div className="sa-policies"><Rules service={approvals} revision={revision}/><Matrix access={policy.access}/><QuickControls/></div>
   </>
 }

@@ -41,6 +41,7 @@ export interface AccountCreationResult {
 }
 export type CreationErrors = Partial<Record<keyof CreationDraft | 'eligibility' | 'request', string>>
 export interface AccountCreationService {
+  requests(userId: string, signal: AbortSignal): Promise<readonly AccountCreationRequest[]>
   options(signal: AbortSignal): Promise<CreationOptions>
   eligibility(userId: string, signal: AbortSignal): Promise<CreationEligibility>
   validate(draft: CreationDraft, eligibility: CreationEligibility, options: CreationOptions): CreationErrors

@@ -5,6 +5,15 @@ export function hasPermission(session: PortalSession, permission: Permission) {
     case 'platform:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes(permission)
     case 'clients:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes(permission)
     case 'roles:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes(permission)
+    case 'approvals:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes(permission)
+    case 'approvals:review':
+    case 'approvals:rules:view':
+    case 'approvals:history:view':
+      return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') &&
+        session.permissions.includes('approvals:view') && session.permissions.includes(permission)
+    case 'approvals:rules:configure':
+      return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') &&
+        session.permissions.includes('approvals:view') && session.permissions.includes('approvals:rules:view') && session.permissions.includes(permission)
     case 'roles:create':
     case 'roles:edit':
     case 'roles:assign':

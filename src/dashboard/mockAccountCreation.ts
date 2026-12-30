@@ -13,6 +13,7 @@ export function createMockAccountCreation(
     if (!authorize(id)) throw new Error('Demo client is unavailable')
   }
   return {
+    async requests(id, signal) { check(id, signal); return repository.read(id) },
     async options(signal) { signal.throwIfAborted(); return creationOptions },
     async eligibility(id, signal) { check(id, signal); return eligibilityFor(id) },
     validate: validateCreation,

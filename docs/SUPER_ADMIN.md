@@ -273,3 +273,27 @@ Only authorized Super Admin sessions receive `roles:view`, `roles:create`, `role
 The versioned `foxnance.demo-role-templates.v1` store contains custom template configuration and its change history. Operations use unique IDs, version checks, validation and Web Locks where available. Same-origin events and storage notifications refresh open views. A single write stores each change and its event. Without Web Locks, concurrent writes can race. Browser storage is editable and history is not tamper-proof.
 
 A production backend must authenticate principals, enforce tenant and resource scopes on every request, validate policies and dependencies, enforce assignment eligibility and transactional uniqueness, and maintain durable audit records. Server-side provisioning and approval execution remain future work. No financial, KYC, partner, account or client records are changed by role configuration.
+
+## Phase 4.2.6 — Approval Center and rules
+
+### Routes and source mapping
+
+`/super-admin/approvals` lists shared requests. `/super-admin/approvals/:requestId` opens a safe source projection. `/super-admin/approvals/rules` and `/super-admin/approvals/history` show policy previews and recorded decisions.
+
+The authorized client directory resolves shared owners only. Withdrawal requests come from the owner-scoped withdrawal service and retain the requested amount and reservation state and amount. KYC submissions come from the verification service with only reference, status and timestamps. Live account creation requests come from the account creation service. Completed demo account creation and simulated directory-only clients are excluded. The older `ApprovalRequest` interface lacks source revision and ownership detail, so the center uses a typed read projection without creating another source repository. No raw KYC drafts or source notes are returned.
+
+### Review and policy boundaries
+
+Pending review counts source-pending requests without a recorded decision. Approved and rejected counts cover all recorded decisions. Awaiting follow-up counts approved reviews whose source is still pending. Source pending includes requests already reviewed. All counts span all dates and the overview labels both pending counts.
+
+A confirmation records an approved-for-follow-up or rejected review in local metadata. Rejection requires a reason. No decision executes a payout, releases a reservation, credits funds, changes KYC or provisions an account. Source status and revision are checked again before saving. The session supplies the reviewer and self-review is denied when the owner matches. There is no independent maker identity for every future workflow, so sensitive execution remains unavailable.
+
+The typed rule catalog protects withdrawal, KYC rejection and manual credit rules. Promotion and lead-export requirements can be changed as previews with a reason and confirmation. The only supported approver is Super Admin. Future workflows have no connected request source. The legacy client export safeguard remains unchanged. Neither rule previews nor custom role templates change actual session grants or source enforcement.
+
+### Permissions and storage
+
+Super Admin demo sessions receive `approvals:view`, `approvals:review`, `approvals:rules:view`, `approvals:rules:configure` and `approvals:history:view`. Other roles and missing grants are denied. Client directory permission is also required to resolve shared owners. Production demo authentication remains disabled in standard builds.
+
+`foxnance.demo-approvals.v1` stores only review and rule metadata with history in one write. Operation IDs, source revisions and rule versions prevent duplicate or stale changes. Same-origin events and storage notifications refresh views. Web Locks serialize cross-tab writes where available and a local queue serializes writes within one tab. Without Web Locks, different tabs can race. Source writes use separate locks, so a source can change immediately after review validation. Browser history is editable and is not a secure audit record.
+
+Production requires server-side authentication, resource scope and maker-checker enforcement, transactional source and decision version checks, durable audit records and separately authorized execution. No live approval, payment, KYC or provisioning integration is included. Trading Accounts Management remains deferred.

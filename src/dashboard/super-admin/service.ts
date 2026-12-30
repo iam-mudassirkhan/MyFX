@@ -2,13 +2,13 @@ import { demoProfile } from '../demoProfile'
 import type { PortalServices, PortalSession } from '../domain'
 import { hasPermission } from '../permissions'
 import { safeAdd } from '../depositConfig'
-import { money } from '../format'
 import { roleLabels, type Role } from '../routes'
 import type { HistoryTransaction } from '../transactionDomain'
 import { funding, simulatedAnalytics } from './analytics'
 import { previewPolicy } from './policy'
 import type { DirectoryEntry, PlatformService, Result } from './domain'
 import { createClientDirectory } from './clientDirectory'
+import { approvalPath, createApprovalCenter } from './approvalCenter'
 
 const client = demoProfile('CLIENT')
 const owner = client.id
@@ -21,6 +21,7 @@ const users: DirectoryEntry[] = (Object.keys(joined) as Role[]).map(role => {
 
 export function createPlatformService(session: PortalSession, services: PortalServices): PlatformService {
   const directory = createClientDirectory(session, services)
+  const center = createApprovalCenter(session,services,directory)
   function authorize(signal: AbortSignal) {
     signal.throwIfAborted()
     if (!hasPermission(session,'platform:view')) throw new Error('Platform access required')
@@ -37,22 +38,26 @@ export function createPlatformService(session: PortalSession, services: PortalSe
   }
   async function snapshot(signal: AbortSignal) {
     authorize(signal)
-    const [accounts, entries, kyc] = await Promise.all([
-      services.withdrawals.accounts(owner,signal), history(signal), services.verification.current(owner,signal),
+    const [accounts, entries] = await Promise.all([
+      services.withdrawals.accounts(owner,signal), history(signal),
     ])
     const approvals: Result[] = []
-    for (const {account} of accounts) if (account.kind === 'live' && account.status === 'pending')
-      approvals.push({ id:account.id, label:account.reference, detail:'Account provisioning pending', module:'accounts' })
-    const request = kyc.requests.at(-1)
-    if (kyc.status === 'pending_review' && request)
-      approvals.push({ id:request.id, label:'KYC verification', detail:'Pending review', module:'kyc' })
-    for (const t of entries) if (t.type === 'withdrawal' && t.status === 'pending_review')
-      approvals.push({ id:t.id, label:'Withdrawal · ' + money(t.requested), detail:'Pending review', module:'withdrawals' })
-    return { accounts, entries, approvals }
+    let approvalSummary: Awaited<ReturnType<typeof center.list>>['summary'] | null=null
+    if(hasPermission(session,'approvals:view') && hasPermission(session,'clients:view')) {
+      let page=1,pages:number
+      do {
+        const result=await center.list({status:'pending',page,size:50},signal)
+        approvalSummary=result.summary;pages=result.pages
+        approvals.push(...result.items.map(i=>({id:i.id,label:i.kind+' · '+i.sourceReference,
+          detail:i.clientReference,module:'approvals' as const,href:approvalPath(i.id)})))
+        page++
+      } while(page<=pages)
+    }
+    return { accounts, entries, approvals, approvalSummary }
   }
   return {
     async overview(period,signal) {
-      const [{ accounts, entries, approvals }, clients] = await Promise.all([snapshot(signal), directory.list({size:50},signal)])
+      const [{ accounts, entries, approvals, approvalSummary }, clients] = await Promise.all([snapshot(signal), directory.list({size:50},signal)])
       const live = accounts.filter(a => a.account.kind === 'live')
       return {
         clients: clients.total,
@@ -66,7 +71,7 @@ export function createPlatformService(session: PortalSession, services: PortalSe
           if (a.funds.reserved.currency !== 'USD') throw new Error('Unsupported currency')
           return safeAdd(sum,a.funds.reserved.minor)
         },0) },
-        approvals, policy:previewPolicy,
+        approvals, approvalSummary, policy:previewPolicy,
         health: ['Platform Status','Trading Engine','Payment Gateway','KYC Service','Database']
           .map(label => ({label,status:'Operational' as const})), uptime:'99.98%',
       }
@@ -82,7 +87,7 @@ export function createPlatformService(session: PortalSession, services: PortalSe
           href:u.type === roleLabels.SALES_AGENT ? '/super-admin/sales' : u.type === roleLabels.SUPER_ADMIN ? '/super-admin/dashboard' : '/super-admin/admins' })),
         ...accounts.map(({account:a}) => ({id:a.id,label:a.reference,detail:[a.name,a.kind,a.status].join(' · '),module:'accounts' as const})),
         ...entries.map(t => ({id:t.id,label:t.type + ' · ' + t.id,detail:t.status.replaceAll('_',' '),module:'transactions' as const})),
-        ...approvals.filter(a => a.module === 'kyc'),
+        ...approvals,
       ]
       const clientIds = new Set(clients.items.map(c => c.id))
       const seen = new Set<string>()
@@ -95,11 +100,15 @@ export function createPlatformService(session: PortalSession, services: PortalSe
     },
     async notifications(signal) {
       authorize(signal)
-      const [events, accounts] = await Promise.all([services.dashboard.notifications(owner,signal), services.accounts.list(owner,signal)])
-      const items: Result[] = events.items.filter(n => !n.read && !n.id.startsWith('notice-')).map(n =>
-        ({id:n.id, label:n.title, detail:client.clientReference!, module:n.id.startsWith('kyc-') ? 'kyc' : 'transactions'}))
-      for (const a of accounts.items) if (a.status === 'pending')
-        items.push({id:a.id,label:'Account awaiting provisioning',detail:a.reference,module:'accounts'})
+      const [events, snapshotResult] = await Promise.all([services.dashboard.notifications(owner,signal), snapshot(signal)])
+      const linked=new Set<string>()
+      const items: Result[] = events.items.filter(n => !n.read && !n.id.startsWith('notice-')).map(n => {
+        const match=snapshotResult.approvals.find(a=>n.id.startsWith(a.id.slice(a.id.indexOf('~')+1)))
+        if(match) linked.add(match.id)
+        return {id:n.id,label:n.title,detail:client.clientReference!,module:match?'approvals':n.id.startsWith('kyc-')?'kyc':'transactions',
+          ...(match?{href:match.href}:{})}
+      })
+      items.push(...snapshotResult.approvals.filter(a=>!linked.has(a.id)).map(a=>({...a,label:'Request awaiting review'})))
       return {items}
     },
   }

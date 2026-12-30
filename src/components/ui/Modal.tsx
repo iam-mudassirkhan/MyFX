@@ -30,7 +30,7 @@ export function Modal({
       ref={ref}
       aria-labelledby="dialog-heading"
       className={(drawer ? 'drawer' : 'modal') + (className ? ' ' + className : '')}
-      onCancel={onClose}
+      onCancel={(event) => { event.preventDefault(); onClose() }}
       onClick={(event) => {
         if (event.target === ref.current) onClose()
       }}

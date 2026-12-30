@@ -12,6 +12,7 @@ import { nav } from './navigation'
 import { Monitoring } from './Monitoring'
 import { Controls } from './Controls'
 import type { RoleManagement } from './roleManagement'
+import type { ApprovalCenter } from './approvalCenter'
 import './overview.css'
 
 const labels = { '1D':'Today', '7D':'Last 7 Days', '1M':'Last 30 Days', '3M':'Last 90 Days', YTD:'This Year', '6M':'Last 180 Days', '1Y':'Last 365 Days', custom:'Custom Range' }
@@ -60,7 +61,8 @@ function Metrics({data}: {data:Overview}) {
     ['Total Deposits',money(data.deposits.value),<Delta trend={data.deposits}/>],
     ['Total Withdrawals',money(data.withdrawals.value),<Delta trend={data.withdrawals}/>],
     ['Trading Volume',money(data.volume.value),<><Delta trend={data.volume}/> <small>Simulated</small></>],
-    ['Pending Approvals',data.approvals.length,<SiteLink className="portal-primary" href={nav.approvals.path}>Review <ArrowRight size={13}/></SiteLink>],
+    ['Pending Approvals',data.approvalSummary?.pending ?? '—',<><small>Review pending · Source pending {data.approvalSummary?.sourcePending ?? '—'}</small>
+      <SiteLink className="portal-primary" href={nav.approvals.path}>Review <ArrowRight size={13}/></SiteLink></>],
   ] as const
   return <div className="sa-metrics">{cards.map(([label,value,note],i)=>
     <GlassPanel key={label} className="sa-kpi glass-panel--raised">
@@ -69,7 +71,7 @@ function Metrics({data}: {data:Overview}) {
     </GlassPanel>)}</div>
 }
 
-export function Dashboard({service,roles,revision,toggle}: {service:PlatformService;roles:RoleManagement;revision:number;toggle:()=>void}) {
+export function Dashboard({service,roles,approvals,revision,toggle}: {service:PlatformService;roles:RoleManagement;approvals:ApprovalCenter;revision:number;toggle:()=>void}) {
   const [range,setRange] = useState<Range>('1M')
   const [period,setPeriod] = useState(()=>periodFor('1M'))
   const [custom,setCustom] = useState(false)
@@ -98,7 +100,7 @@ export function Dashboard({service,roles,revision,toggle}: {service:PlatformServ
       <div className="sa-board">
         <Metrics data={state.data}/>
         <Monitoring data={state.data} range={range} select={select} periods={Object.keys(ranges).filter(k=>k !== 'YTD') as (keyof typeof ranges)[]}/>
-        <Controls policy={state.data.policy} roles={roles} revision={revision}/>
+        <Controls policy={state.data.policy} roles={roles} approvals={approvals} revision={revision}/>
         <p className="portal-footnote">Demo data · Funding and simulated analytics use {period.from} – {period.to} UTC. Latest activity spans all dates. Access and rules are read-only examples.</p>
       </div>}
   </>

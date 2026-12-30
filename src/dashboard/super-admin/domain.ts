@@ -17,6 +17,7 @@ export interface Overview {
   users: Page<DirectoryEntry>
   recent: Page<Pick<HistoryTransaction, 'id' | 'type' | 'amount' | 'createdAt' | 'status'> & { user: string }>
   approvals: Result[]
+  approvalSummary: {pending:number;approved:number;rejected:number;followup:number;sourcePending:number} | null
   reserved: Money
   health: { label: string; status: Health }[]
   uptime: string
