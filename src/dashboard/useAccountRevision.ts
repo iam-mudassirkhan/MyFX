@@ -36,7 +36,7 @@ function revisionStore(sources: readonly (readonly [string, string])[]) {
 const finance = [financialStoreEvent, financialStorePrefix] as const
 const verification = [kycStoreEvent, kycStorePrefix] as const
 const accounts = [accountStoreEvent, accountStorePrefix] as const
-const generalStore = revisionStore([finance, verification, accounts, administration, administrators, sales, roleTemplates, approvals, [partnerEvent, partnerPrefix],
+const generalStore = revisionStore([['foxnance:trading-oversight-changed', 'foxnance.demo-trading-oversight.v1'], finance, verification, accounts, administration, administrators, sales, roleTemplates, approvals, [partnerEvent, partnerPrefix],
   [promotionEvent, promotionPrefix], [workspaceEvent, workspacePrefix]])
 const fundingStore = revisionStore([finance, verification, accounts])
 const financeStore = revisionStore([finance])

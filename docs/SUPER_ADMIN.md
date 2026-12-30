@@ -297,3 +297,27 @@ Super Admin demo sessions receive `approvals:view`, `approvals:review`, `approva
 `foxnance.demo-approvals.v1` stores only review and rule metadata with history in one write. Operation IDs, source revisions and rule versions prevent duplicate or stale changes. Same-origin events and storage notifications refresh views. Web Locks serialize cross-tab writes where available and a local queue serializes writes within one tab. Without Web Locks, different tabs can race. Source writes use separate locks, so a source can change immediately after review validation. Browser history is editable and is not a secure audit record.
 
 Production requires server-side authentication, resource scope and maker-checker enforcement, transactional source and decision version checks, durable audit records and separately authorized execution. No live approval, payment, KYC or provisioning integration is included. Trading Accounts Management remains deferred.
+
+## Phase 4.2.7 — Trading Accounts Management
+
+### Routes and shared sources
+
+`/super-admin/trading-accounts` lists shared account records and `/super-admin/trading-accounts/:accountId` provides Overview, Financial Summary, Transaction History, Account Activity, Administrative History and, for eligible live requests, Approval Review. Directory search, filters and pagination are retained in the authorized Super Admin session.
+
+`tradingManagement.ts` resolves owners from shared client directory entries and checks account detail against that owner. Simulated directory-only clients and isolated foreign fixtures are excluded. Ambiguous account IDs and unknown references are unavailable. Public references and internal IDs remain distinct. Account requests are linked through the shared creation request identity. Total counts distinct shared account records including pending requests. Active Live counts active live records, Demo counts demo records, and Pending counts pending creation requests. These counts do not sum money.
+
+Balances and equity come from the shared account service. Live withdrawal reservations and available funds come from the shared withdrawal eligibility service. Demo funds are kept separate and withdrawal availability is unavailable for Demo accounts. Pending live requests are shown as unprovisioned. Unified history is owner-scoped and includes a transfer once for either participating account. The adapter rejects a page containing an out-of-scope transaction and exposes only the account-scoped transaction projection. Account activity shows only the recorded creation timestamp when available. Approval Review links to the existing Approval Center projection. A review outcome never provisions an account.
+
+### Simulated oversight
+
+Flag, clear, note, restriction request and suspension request record administrative metadata only. They never change the account lifecycle, login, ownership, leverage, funds, KYC, withdrawal eligibility or financial requests. Reasons are required and validated. Repeated flags, clears and duplicate restriction or suspension requests are rejected. The service checks the current session, operation ID and expected version before saving.
+
+The versioned `foxnance.demo-trading-oversight.v1` store contains management events only. The event records the account and owner references, session actor, timestamp, reason, previous and next flag and version. A single write persists the event and resulting state. Same-origin events and storage notifications refresh open views. Web Locks serialize writes where supported, with an in-page queue as a fallback. Separate tabs can race without Web Locks. Source services and oversight storage do not share a transaction. Storage is browser-profile and origin specific and can be edited by the user. It provides no tamper-proof audit guarantee.
+
+### Authorization and backend boundary
+
+Only the authorized Super Admin demo session receives `trading-accounts:view`, `trading-accounts:history:view`, `trading-accounts:review` and `trading-accounts:notes:create`. Route and service checks use the centralized permission function. Notes additionally require review access. Actor identity comes from the session. Preview role templates do not grant access. Standard production authentication remains disconnected.
+
+A production implementation needs server-side authentication, permission and owner/tenant checks on every read and mutation, protected financial projections, transactional version and idempotency checks, durable audit storage and separately approved execution controls. MT5 provisioning, trading execution and financial settlement remain unavailable. KYC management is deferred to Phase 4.2.8.
+
+Focused checks use `node tests/super-admin-trading-accounts-service.mjs` and `node tests/super-admin-trading-accounts.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Browser screenshots remain under the ignored `.tools/qa/trading-accounts/` directory.

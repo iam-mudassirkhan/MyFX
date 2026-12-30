@@ -4,6 +4,11 @@ export function hasPermission(session: PortalSession, permission: Permission) {
   switch (permission) {
     case 'platform:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes(permission)
     case 'clients:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes(permission)
+    case 'trading-accounts:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes('clients:view') && session.permissions.includes(permission)
+    case 'trading-accounts:history:view':
+    case 'trading-accounts:review':
+    case 'trading-accounts:notes:create':
+      return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes('clients:view') && session.permissions.includes('trading-accounts:view') && session.permissions.includes(permission)
     case 'roles:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes(permission)
     case 'approvals:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes(permission)
     case 'approvals:review':

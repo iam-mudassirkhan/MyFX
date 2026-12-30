@@ -16,6 +16,7 @@ export function Modal({
   // Close while still attached so the browser restores focus to the trigger.
   useLayoutEffect(() => {
     const dialog = ref.current!
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     dialog.showModal()
     dialog.querySelector<HTMLElement>('[data-dialog-initial-focus]')?.focus()
     const previous = document.body.style.overflow
@@ -23,6 +24,7 @@ export function Modal({
     return () => {
       document.body.style.overflow = previous
       dialog.close()
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true })
     }
   }, [])
   return (
