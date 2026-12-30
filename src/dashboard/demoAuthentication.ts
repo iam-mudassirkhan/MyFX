@@ -3,6 +3,8 @@ import { dashboardDemoEnabled } from './config'
 import { roleLanding, type Role } from './routes'
 import { demoProfile } from './demoProfile'
 
+import { clearAssistantSession } from '../assistant/session'
+
 const sessionKey = 'foxnance.dashboard-demo.v1'
 const demoRoles: Readonly<Record<string, Role>> = {
   'client@foxnance.com': 'CLIENT',
@@ -26,6 +28,7 @@ function demoSession(role: Role): PortalSession {
 }
 
 function save(role: Role | null) {
+  clearAssistantSession()
   memoryRole = role
   try {
     if (role) sessionStorage.setItem(sessionKey, role)

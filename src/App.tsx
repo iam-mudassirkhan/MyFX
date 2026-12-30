@@ -44,6 +44,8 @@ import { AccountAccess, type AccountChoice } from './auth/AccountAccess'
 import { LoginDialog } from './components/auth/LoginDialog'
 import { portalRole, signInPath } from './dashboard/routes'
 
+import { AssistantLauncher } from './assistant/AssistantLauncher'
+
 const SignupDialog = lazy(() => import('./components/auth/SignupDialog'))
 const Portal = lazy(() => import('./dashboard/Portal'))
 
@@ -82,7 +84,13 @@ export function App() {
 
   if (path === accountsPath) return null
   if (portalRole(path)) return <Suspense fallback={<main role="status">Opening Foxnance portal…</main>}><Portal path={path} /></Suspense>
-  return <Site key={path} path={path} />
+  const marketing = path === '/' || instrumentPages.has(path) || path === academyPath ||
+    path === toolsPath || path === tradingCalculatorsPath ||
+    legalDocuments.some(doc => legalDocumentPath(doc.slug) === path)
+  return <>
+    <Site key={path} path={path} />
+    {marketing && <AssistantLauncher />}
+  </>
 }
 
 function Site({ path }: { path: string }) {

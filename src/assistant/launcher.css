@@ -1,0 +1,111 @@
+.fa-dock, .fa-loading {
+  --fa-inset: 24px;
+  position: fixed;
+  z-index: 6;
+  bottom: calc(var(--fa-inset) + env(safe-area-inset-bottom));
+  right: calc(var(--fa-inset) + env(safe-area-inset-right));
+}
+.fa-dock {
+  --fa-size: 64px;
+  width: var(--fa-size);
+  height: var(--fa-size);
+  margin-bottom: calc(var(--fa-lift, 0px) + var(--fa-greeting-lift, 0px));
+}
+.fa-dock:has([aria-expanded="true"]) { margin-bottom: 0 }
+.fa-launch {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid var(--brand-red);
+  background: radial-gradient(ellipse at top, #414147, #121215 46%, var(--brand-black) 74%);
+  box-shadow: inset 0 1px 2px #ffffff80, inset 0 -2px 6px var(--brand-red-deep),
+    0 0 0 3px #09090be6, 0 4px 20px var(--brand-red-deep), 0 8px 14px #000b;
+  transition: scale .2s var(--ease), translate .2s var(--ease);
+}
+.fa-fox {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url('./fox-support.webp') center / 95% auto no-repeat;
+}
+.fa-greeting {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 14px);
+  width: min(288px, calc(100vw - var(--fa-size) - 2 * var(--fa-inset) - 14px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  display: flex;
+  align-items: stretch;
+  border-radius: 18px;
+  border: 1px solid #ffffff36;
+  background: linear-gradient(115deg, #252528, #101012 76%);
+  color: var(--brand-white);
+  box-shadow: inset 0 1px 0 #ffffff14, 0 9px 32px #000a, 0 0 0 2px #0004;
+  font: 13px/1.45 var(--font-sans);
+  transform-origin: center right;
+  transform: translate(24px, -50%) scale(.82);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform .42s var(--ease), opacity .32s ease, visibility 0s .42s;
+}
+.fa-greeting[data-visible="true"] {
+  visibility: visible;
+  transform: translate(0, -50%) scale(1);
+  opacity: 1;
+  transition-delay: 0s;
+}
+.fa-greeting::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  top: calc(50% - 6px);
+  right: -7px;
+  transform: rotate(45deg);
+  background: #101012;
+  border-top: 1px solid #ffffff36;
+  border-right: 1px solid #ffffff36;
+}
+.fa-hello {
+  flex: 1;
+  text-align: left;
+  padding: 12px 0 12px 16px;
+  border-radius: 16px;
+}
+.fa-hello strong { display: block; font-size: 14px; font-weight: 630; letter-spacing: -.025em }
+.fa-hello span { display: block; margin-top: 2px; color: var(--brand-text-secondary) }
+.fa-dismiss { display: grid; place-items: center; width: 44px; color: var(--brand-text-muted); border-radius: 14px }
+.fa-dismiss:hover { color: var(--brand-white); background: #ffffff0a }
+.fa-greeting button:focus-visible { outline-offset: -3px }
+.fa-loading { bottom: 100px; background: var(--brand-black); padding: 10px; border-radius: 12px }
+body:has(dialog[open]:not(.fa-window)) .fa-dock,
+body:has(.fx main :is(input,textarea,select):focus) .fa-dock { visibility: hidden }
+body:has(dialog[open], .fx main :is(input,textarea,select):focus) .fa-greeting { display: none }
+@media(max-width: 640px), (max-height: 520px) {
+  .fa-dock { --fa-inset: 16px; --fa-size: 56px }
+  .fa-hello { padding: 10px 0 10px 12px }
+  .fa-hello strong { font-size: 13px }
+  .fa-hello span { font-size: 12px }
+}
+@media(max-width: 365px) {
+  .fa-greeting { top: auto; bottom: -6px; transform: translateX(20px) scale(.82) }
+  .fa-greeting[data-visible="true"] { transform: none }
+  .fa-greeting::after { top: auto; bottom: 28px }
+}
+@media(prefers-reduced-motion: no-preference) {
+  .fa-launch:not([aria-expanded="true"]) .fa-fox { animation: fa-float 5s ease-in-out infinite }
+  .fa-launch:not([aria-expanded="true"])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 17px var(--brand-red);
+    animation: fa-breathe 5s ease-in-out infinite;
+    z-index: -1;
+  }
+  .fa-launch:hover { scale: 1.04; translate: 0 -3px }
+}
+@keyframes fa-float { 50% { transform: translateY(-1px) } }
+@keyframes fa-breathe { 0%,100% { opacity: .12 } 50% { opacity: .52 } }

@@ -1,0 +1,163 @@
+dialog.fa-window {
+  --fa-edge: color-mix(in srgb, var(--brand-white) 14%, transparent);
+  --fa-gap: 18px;
+  position: fixed;
+  inset: auto calc(24px + env(safe-area-inset-right)) calc(102px + env(safe-area-inset-bottom)) auto;
+  margin: 0;
+  padding: 0;
+  width: min(404px, 95vw);
+  height: min(620px, calc(var(--fa-height, 100dvh) - 122px - env(safe-area-inset-bottom)));
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+  border-radius: 24px;
+  background: linear-gradient(145deg,#1c1c20, #0c0c0e 42%,#111114);
+  color: var(--brand-white);
+  font: 14px/1.48 var(--font-sans);
+  box-shadow: inset 0 1px #fff2, 0 18px 60px #000c, 0 0 32px #0008;
+  text-align: left;
+}
+dialog.fa-window[open] { animation: fa-appear .22s var(--ease) }
+.fa-window::backdrop { background: #0002; backdrop-filter: none }
+@keyframes fa-appear { from { opacity: 0; transform: translateY(10px) scale(.98) } }
+.fa-inner { display: flex; flex-direction: column; height: 100% }
+.fa-window :is(button,a) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 550; transition: background .18s, border-color .18s }
+.fa-window :is(button,a):hover { background-color: #ffffff10 }
+.fa-window :focus-visible { outline-offset: -3px; outline: 2px solid var(--brand-white) }
+.fa-window svg { flex: none }
+.fa-window header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  background: radial-gradient(ellipse at top left, var(--brand-red-tint-strong),transparent 62%), linear-gradient(#ffffff05,transparent);
+  padding: 15px 10px 15px var(--fa-gap);
+  border-bottom: 1px solid var(--fa-edge);
+}
+.fa-window .fa-fox { width: 45px; margin-right: 11px; flex: none; border: 1px solid var(--brand-red); box-shadow: 0 0 14px var(--brand-red-deep) }
+.fa-window header div { margin-right: auto }
+.fa-window h2 { margin: 0 0 4px; font-size: 16px; font-weight: 650; letter-spacing: -.035em }
+.fa-window header p { font-size: 12px; color: var(--brand-text-secondary) }
+.fa-window header p::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 6px 2px 0; background: var(--brand-red-light); border-radius: 50% }
+.fa-window header button { width: 40px; height: 42px; border-radius: 12px; color: var(--brand-text-secondary); flex: none }
+.fa-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+  padding: var(--fa-gap);
+  overflow-wrap: anywhere;
+}
+.fa-bot, .fa-visitor { width: fit-content; max-width: 94% }
+.fa-bot p, .fa-visitor p { color: var(--brand-white); font-size: 14px; line-height: 1.48; padding: 12px 15px; white-space: pre-wrap; background: #232327; border: 1px solid #ffffff10; border-radius: 5px 17px 17px }
+.fa-visitor { margin-left: auto }
+.fa-visitor p { background: var(--brand-red-deep); border-color: var(--brand-red-dark); border-radius: 17px 5px 17px 17px }
+.fa-stamp, .fa-welcome time, .fa-window small {
+  display: flex;
+  gap: 9px;
+  color: var(--brand-text-muted);
+  font-size: 11px;
+}
+.fa-stamp { margin: 16px 2px 5px }
+.fa-visitor .fa-stamp { justify-content: flex-end }
+.fa-welcome { position: relative; max-width: 100% }
+.fa-welcome p { padding-right: 64px; background: linear-gradient(120deg,#28282c,#1b1b1f); border-radius: 5px 17px 17px }
+.fa-welcome time { position: absolute; right: 11px; bottom: 8px; font-size: 10px }
+.fa-topics { display: grid; gap: 6px; margin-top: 17px }
+@media(max-width: 600px) and (min-height: 740px) {
+  .fa-window .fa-topics { gap: 10px; margin-top: 24px }
+  .fa-window .fa-topics button { min-height: 54px; font-size: 14px }
+  .fa-window .fa-welcome p { font-size: 16px; padding-block: 18px }
+}
+@media(max-height: 590px) {
+  .fa-window .fa-topics { margin-top: 10px; gap: 4px }
+}
+.fa-topics h3 { font-weight: 600; color: var(--brand-text-muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 3px }
+.fa-topics button, .fa-secondary {
+  border-radius: 12px;
+  min-height: 44px;
+  border: 1px solid var(--fa-edge);
+  background: linear-gradient(170deg,#ffffff0f,transparent);
+  font-size: 13px;
+  padding: 6px 13px;
+  text-align: left;
+}
+.fa-topics button { justify-content: flex-start; gap: 12px }
+.fa-topics svg:first-child, .fa-actions button:last-child svg { color: var(--brand-red-light) }
+.fa-topics svg:last-child { margin-left: auto; color: var(--brand-text-muted) }
+.fa-topics button:hover, .fa-suggest button:hover { border-color: var(--brand-red-dark) }
+.fa-links, .fa-suggest { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px }
+.fa-links a, .fa-suggest button { border: 1px solid var(--fa-edge); border-radius: 12px; padding: 9px 12px; min-height: 42px; font-size: 13px; text-align: left }
+.fa-links a { background: var(--brand-red-tint); border-color: var(--brand-red-deep) }
+.fa-actions { display: flex; justify-content: space-between; padding: 4px 10px; border-top: 1px solid var(--fa-edge) }
+.fa-actions button, .fa-back { min-height: 42px; border-radius: 12px; padding: 0 9px; font-size: 13px }
+.fa-actions button:first-child, .fa-back { color: var(--brand-text-secondary) }
+.fa-compose { padding: 0 14px 12px }
+.fa-compose > div { display: flex; align-items: center; border: 1px solid #ffffff30; border-radius: 17px; padding: 4px; background: #050506; box-shadow: inset 0 2px 6px #0009 }
+.fa-compose > div:focus-within { border-color: var(--brand-red-light) }
+.fa-compose textarea { flex: 1; min-width: 0; padding: 8px 10px; resize: none; field-sizing: content; max-height: 80px; outline: 0 !important }
+.fa-compose textarea::placeholder { color: var(--brand-text-muted) }
+.fa-compose button { height: 42px; width: 42px; border-radius: 13px; background: var(--button-fill); box-shadow: var(--polish) }
+.fa-compose button:disabled { cursor: default; background: #313136; color: var(--brand-text-muted); box-shadow: none }
+.fa-compose small { justify-content: center; margin-top: 8px; text-align: center }
+.fa-handoff h3 { font-size: 20px; letter-spacing: -.03em; font-weight: 650; margin: 5px 0 6px }
+.fa-handoff p { font-size: 13px; color: var(--brand-text-secondary) }
+.fa-handoff form, .fa-handoff label { display: grid; gap: 5px; font-size: 13px; font-weight: 500 }
+.fa-handoff form { margin-top: 12px; gap: 8px }
+.fa-handoff { padding-block: 10px }
+.fa-handoff p { line-height: 1.4 }
+.fa-handoff .fa-back { margin-left: -8px }
+.fa-handoff :is(input,textarea)::placeholder { color: var(--brand-text-muted) }
+.fa-handoff :is(input,select,textarea) {
+  color-scheme: dark;
+  background: #0b0b0d;
+  font-weight: 400;
+  border: 1px solid #ffffff30;
+  border-radius: 10px;
+  padding: 9px 12px;
+  width: 100%;
+  min-height: 42px;
+  resize: none;
+}
+.fa-handoff [role="alert"] { color: var(--brand-red-light) }
+.fa-handoff > button:not(.fa-back) { margin-top: 16px }
+.fa-primary, .fa-secondary { width: 100%; min-height: 44px; border-radius: 12px }
+.fa-primary { background: var(--button-fill); box-shadow: var(--polish) }
+.fa-confirm { text-align: center; margin: 38px auto 0 }
+.fa-confirm svg { margin: 0 auto 18px; background: var(--brand-red-deep); padding: 11px; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--brand-red) }
+.fa-confirm div { padding: 18px; margin: 24px 0; background: #ffffff08; border: 1px solid var(--fa-edge); border-radius: 16px; font-size: 12px; color: var(--brand-text-muted) }
+.fa-confirm strong { display: block; margin-top: 7px; color: var(--brand-white); font-size: 14px; user-select: all }
+@media (max-width: 600px), (max-height: 550px) {
+  dialog.fa-window {
+    --fa-gap: 15px;
+    inset: var(--fa-top, 0px) 0 auto;
+    width: 100%;
+    height: var(--fa-height, 100dvh);
+    border: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .fa-window header { padding: 10px 6px 10px var(--fa-gap) }
+  .fa-window header button, .fa-compose button { width: 44px; height: 44px }
+  .fa-window :is(input,select,textarea) { font-size: 16px }
+  .fa-window .fa-fox { width: 38px; margin-right: 8px }
+  .fa-window h2 { font-size: 15px }
+  .fa-window header p { font-size: 11px }
+  .fa-links a, .fa-suggest button, .fa-actions button, .fa-back { min-height: 44px }
+  .fa-compose small { font-size: 10px }
+}
+@media(max-width: 365px) {
+  .fa-window header { padding-left: 9px }
+  .fa-window header button { width: 38px }
+  .fa-window h2 { font-size: 14px }
+  .fa-actions button { font-size: 12px }
+  .fa-window .fa-fox { width: 32px; margin-right: 6px }
+}
+@media(max-height: 430px) {
+  .fa-window header, .fa-actions { padding-block: 0 }
+  .fa-compose { padding-bottom: 4px }
+  .fa-compose small { margin-top: 2px }
+  .fa-compose textarea { max-height: 42px }
+}
