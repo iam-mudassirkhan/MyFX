@@ -1,0 +1,63 @@
+.roles-page .sc-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px }
+.role-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.role-actions button,.role-tool button:not(.portal-primary):not(.close) { display:inline-flex; align-items:center; gap:6px }
+.role-actions button:not(.portal-primary) { border:1px solid #ffffff38; border-radius:8px; background:#ffffff0a; padding:9px 12px; color:white; min-height:38px; cursor:pointer }
+.roles-page .sc-table td { overflow-wrap:anywhere }
+.roles-page .sc-table td:first-child { white-space:normal }
+.roles-page .sc-person { min-width:140px }
+.role-matrix,.role-review,.role-tool .dialog-body,.role-session { display:grid; gap:12px; min-width:0 }
+.role-search,.role-tool label,.role-editor .sc-management-form label { display:grid; gap:6px }
+.role-search input,.role-tool select,.role-editor input:not([type=checkbox]),.role-editor select {
+  min-width:0; width:100%; min-height:40px; color:white; background:#161619; border:1px solid #ffffff42; border-radius:8px; padding:9px; font:inherit
+}
+.role-resource,.role-session { border:1px solid #ffffff2b; border-radius:10px; padding:10px 12px; min-width:0 }
+.role-resource summary,.role-session summary { cursor:pointer; font-weight:600 }
+.role-resource summary small { margin-left:8px; color:var(--brand-text-secondary); font-weight:400 }
+.role-matrix-scroll { overflow-x:auto; margin-top:9px }
+.role-matrix table { width:100%; border-collapse:collapse; font-size:13px; text-align:left }
+.role-matrix td,.role-matrix th { padding:9px 6px; border-bottom:1px solid #ffffff1c; vertical-align:top }
+.role-matrix td small { display:block; color:var(--brand-text-secondary) }
+.role-check { display:flex!important; align-items:center; gap:6px; white-space:nowrap }
+.role-check input { accent-color:#e71938; width:17px; height:17px }
+.role-state { color:var(--brand-text-secondary) }
+.role-state.granted { color:#62dba2 }
+.role-editor.modal { width:min(960px,calc(100vw - 24px)); max-width:960px; max-height:92dvh; overflow:auto }
+.role-tool.modal { width:min(680px,calc(100vw - 24px)); max-width:680px; max-height:90dvh; overflow:auto }
+.role-editor .dialog-body,.role-tool .dialog-body { padding:58px 20px 20px; position:relative }
+.fx dialog.role-editor .close,.fx dialog.role-tool .close { position:absolute; top:14px; right:14px }
+.role-diff { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; overflow-wrap:anywhere }
+.role-diff > div { border:1px solid #ffffff25; border-radius:8px; padding:10px; min-width:0 }
+.role-dirty { color:#ffd07a; display:flex; gap:12px; align-items:center }
+.role-tool p,.role-review p,.role-editor p { overflow-wrap:anywhere }
+.role-editor :focus-visible,.role-tool :focus-visible,.roles-page :focus-visible { outline:2px solid #ff536a; outline-offset:2px }
+@media(max-width:650px) {
+  .role-diff { grid-template-columns:1fr }
+  .role-matrix th,.role-matrix td { padding:7px 4px }
+  .role-matrix table { min-width:470px }
+  .role-editor .sc-management-form input,.role-editor select,.role-tool select { min-height:44px }
+  .role-actions button { min-height:44px }
+}
+@media(prefers-reduced-motion:reduce) { .roles-page *,.role-editor *,.role-tool * { transition:none!important; scroll-behavior:auto!important } }
+
+@media(max-width:650px) {
+  .role-matrix table,.role-matrix tbody { display:block; width:100%; min-width:0 }
+  .role-matrix thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .role-matrix tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px; padding:8px 0; border-bottom:1px solid #ffffff25 }
+  .role-matrix tbody th,.role-matrix td:last-child { grid-column:1 / -1 }
+  .role-matrix td,.role-matrix th { border:0; padding:3px 0; overflow-wrap:anywhere }
+  .role-matrix td::before { content:attr(data-label); display:block; color:var(--brand-text-secondary); font-size:11px; margin-bottom:3px }
+  .role-matrix-scroll { overflow:visible }
+}
+
+.role-matrix td { min-width:110px; width:25%; overflow-wrap:anywhere }
+.role-cell-scope { margin:5px 0; color:var(--brand-text-secondary); font-size:12px }
+.role-cell-scope select { min-width:0; max-width:100%; font:inherit; color:white; background:#161619; border:1px solid #ffffff42; border-radius:6px; padding:4px }
+@media(max-width:650px) {
+  .role-matrix tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+  .role-matrix td { display:block; width:auto; min-width:0; border:1px solid #ffffff25; border-radius:8px; padding:8px }
+  .role-matrix td::before { font-weight:600; font-size:13px; color:white }
+  .role-matrix td:last-child { grid-column:auto }
+}
+
+.roles-page .sc-client-header .role-actions { flex:0 1 auto; justify-content:flex-end }
+@media(max-width:650px) { .roles-page .sc-client-header .role-actions { flex:1 1 100%; justify-content:flex-start } }

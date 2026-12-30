@@ -24,6 +24,9 @@ import { initialAdministratorNavigation } from './administratorNavigation'
 import { createSalesTeam } from './salesTeam'
 import { SalesDirectory, SalesDetails } from './SalesTeamPages'
 import { initialSalesNavigation } from './salesNavigation'
+import { createRoleManagement } from './roleManagement'
+import { RoleDirectory, RoleDetails } from './RolePages'
+import { initialRoleNavigation } from './roleNavigation'
 
 function Navigation({ path, close, count }: { path: string; close?: () => void; count: number }) {
   return <nav className="portal-nav" aria-label="Portal navigation">
@@ -58,11 +61,16 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const [navigation,setNavigation] = useState(initialDirectoryNavigation)
   const [adminNavigation,setAdminNavigation] = useState(initialAdministratorNavigation)
   const [salesNavigation,setSalesNavigation] = useState(initialSalesNavigation)
+  const [roleNavigation,setRoleNavigation] = useState(initialRoleNavigation)
   const service = useMemo(() => createPlatformService(session,services),[session,services])
   const directory = useMemo(() => createClientDirectory(session,services),[session,services])
   const administration = useMemo(() => createClientAdministration(session,directory),[session,directory])
   const adminService = useMemo(() => createAdministratorManagement(session),[session])
   const salesService = useMemo(() => createSalesTeam(session,administration),[session,administration])
+  const roleService = useMemo(() => createRoleManagement(session,adminService,salesService),[session,adminService,salesService])
+  const roleRoute = path === nav.roles.path || path.startsWith(nav.roles.path+'/')
+  let roleId = ''
+  try { roleId = decodeURIComponent(path.slice(nav.roles.path.length+1)) } catch { /* Invalid references remain unavailable. */ }
   const salesRoute = path === nav.sales.path || path.startsWith(nav.sales.path+'/')
   let salesId = ''
   try { salesId = decodeURIComponent(path.slice(nav.sales.path.length+1)) } catch { /* Invalid references remain unavailable. */ }
@@ -88,12 +96,17 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
     </PortalMenu>
   </>
   return <PortalShell session={session} revision={revision} path={path} service={services.dashboard} signOut={signOut} options={{
-    className:'sa', navigation: close => <Navigation path={salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
+    className:'sa', navigation: close => <Navigation path={roleRoute ? nav.roles.path : salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
     heading: <><SiteLink href={nav.home.path} className="sa-brand"><img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" /></SiteLink>
       <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
     tools, profileLabel:'SA Super Admin Platform Owner profile menu', profile:<span className="sa-profile"> Super Admin <small>Platform Owner</small></span>,
   }}>
-    {toggle => salesRoute ? !hasPermission(session,'sales-team:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
+    {toggle => roleRoute ? !hasPermission(session,'roles:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
+      <h2>Access denied</h2><p>Role management is unavailable for this profile.</p></GlassPanel> :
+      path === nav.roles.path ? <RoleDirectory service={roleService} session={session} revision={revision}
+        navigation={roleNavigation} setNavigation={setRoleNavigation}/> :
+        <RoleDetails key={roleId} id={roleId} service={roleService} session={session} revision={revision}/> :
+      salesRoute ? !hasPermission(session,'sales-team:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
       <h2>Access denied</h2><p>Sales management is unavailable for this profile.</p></GlassPanel> :
       path === nav.sales.path ? <SalesDirectory service={salesService} session={session} revision={revision}
         navigation={salesNavigation} setNavigation={setSalesNavigation}/> :
@@ -107,7 +120,7 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
       <h2>Access denied</h2><p>Client directory access is unavailable for this profile.</p></GlassPanel> :
       path === nav.users.path ? <ClientDirectoryPage service={directory} admin={administration} session={session} revision={revision} navigation={navigation} setNavigation={setNavigation}/> :
         <ClientDetailsPage key={clientId} id={clientId} service={directory} admin={administration} session={session} revision={revision}/> :
-      current === nav.home ? <Dashboard service={service} revision={revision} toggle={toggle}/> : <>
+      current === nav.home ? <Dashboard service={service} roles={roleService} revision={revision} toggle={toggle}/> : <>
       <div className="sa-welcome">
         <button className="portal-icon-button" onClick={toggle} aria-label="Toggle sidebar"><Menu size={20} /></button>
         <div><h2>{current?.label ?? 'Unknown module'}</h2>

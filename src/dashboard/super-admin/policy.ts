@@ -1,10 +1,11 @@
+import { resourceNames } from './roleCatalog'
 // Illustrative policy only. These rows never supply session grants.
 export const actions = ['View', 'Create', 'Edit', 'Delete', 'Approve'] as const
 type Action = typeof actions[number]
 export const modules = {
-  users: 'Users & Clients', accounts: 'Trading Accounts', deposits: 'Deposits', withdrawals: 'Withdrawals',
-  kyc: 'KYC / Verification', promotions: 'Promotions', reports: 'Reports & Analytics',
-  cms: 'CMS / Website Content', settings: 'System Settings',
+  users: resourceNames.clients, accounts: resourceNames.accounts, deposits: resourceNames.deposits, withdrawals: resourceNames.withdrawals,
+  kyc: resourceNames.kyc, promotions: resourceNames.promotions, reports: resourceNames.reports,
+  cms: resourceNames.cms, settings: resourceNames.settings,
 }
 export type Resource = keyof typeof modules
 export type ControlRole = 'ADMIN' | 'SALES_AGENT'
@@ -48,12 +49,5 @@ const rules = [
   ['KYC Rejection','KYC Rejection'], ['Bonus / Credit (Manual)','Bonus / Credit'],
   ['Lead Export (Client Data)','Lead Export'],
 ].map(([label, short]) => ({ label, short, required: true, approver: 'Super Admin' }))
-const roles = [
-  { label: 'Super Admin', count: 1, level: 'Full preview' },
-  { label: 'Admin', count: 1, level: 'Configurable' },
-  { label: 'Sales & Marketing', count: 1, level: 'Assigned' },
-  { label: 'Support', count: 0, level: 'Operational' },
-  { label: 'Compliance', count: 0, level: 'KYC & Risk' },
-]
-export interface PolicyPreview { roles: typeof roles; rules: typeof rules; access: Record<ControlRole, AccessRow[]> }
-export const previewPolicy: PolicyPreview = { roles, rules, access }
+export interface PolicyPreview { rules: typeof rules; access: Record<ControlRole, AccessRow[]> }
+export const previewPolicy: PolicyPreview = { rules, access }

@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+import { usePortalResource } from '../usePortalResource'
+import { ResourceStatus } from '../ResourceStatus'
+import type { RoleManagement } from './roleManagement'
 import { Check, Minus, X, LockKeyhole, Plus, ShieldCheck } from 'lucide-react'
 import { GlassPanel } from '../../components/ui/GlassPanel'
 import { SiteLink } from '../../components/ui/SiteLink'
@@ -9,16 +12,18 @@ import { nav } from './navigation'
 import { actions, matrixRoles, summarize, modules, type ControlRole, type PolicyPreview, type Resource } from './policy'
 import { Details, Panel, Table } from './Panel'
 
-function Roles({roles}: Pick<PolicyPreview,'roles'>) {
-  return <Panel title="Role Management" description="Manage platform roles, permissions, and access levels."
+function Roles({service,revision}: {service:RoleManagement;revision:number}) {
+  const load=useCallback((signal:AbortSignal)=>service.list({size:10},signal),[service])
+  const resource=usePortalResource(load,revision,true)
+  return <Panel title="Role Management" description="Current simulated templates and staff relationships."
     tools={<SiteLink href={nav.roles.path} className="portal-primary"><Plus size={13}/> Add Role</SiteLink>}>
-    <Table name="Role summaries" columns={['Role','Users','Access Level','Status','Actions']}>
-      {roles.map(r=><tr key={r.label}><td>{r.label}</td><td>{r.count}</td><td>{r.level}</td>
-        <td><span className={'sa-badge '+(r.count?'positive':'')}>{r.count?'Active':'Planned'}</span></td>
-        <td><Details label={r.label}><p>{r.level} · {r.count} demo users</p>
-          <p>{r.count?'This access summary illustrates the proposed role.':'This role has no login.'}</p>
-          <SiteLink href={nav.roles.path} className="portal-primary">Roles &amp; Permissions</SiteLink></Details></td></tr>)}
-    </Table>
+    {resource.state.status!=='success'?<ResourceStatus status={resource.state.status} retry={resource.retry}/>:
+      <Table name="Role summaries" columns={['Role','Users','Classification','Status','Actions']}>
+        {resource.state.data.items.map(r=><tr key={r.id}><td>{r.name}</td><td>{r.assigned}</td><td>{r.system?'System':'Custom'}</td>
+          <td><span className={'sa-badge '+(r.active?'positive':'')}>{r.active?'Active':'Inactive'}</span></td>
+          <td><Details label={r.name}><p>{r.description}</p><p>{r.grants.length} preview permissions. Session grants remain unchanged.</p>
+            <SiteLink href={'/super-admin/roles/'+encodeURIComponent(r.id)} className="portal-primary">View role</SiteLink></Details></td></tr>)}
+      </Table>}
   </Panel>
 }
 function Access({initial,access}: Pick<PolicyPreview,'access'> & {initial:ControlRole}) {
@@ -80,9 +85,9 @@ function QuickControls() {
       <SiteLink href={link.path}><Icon size={22} strokeWidth={1.6}/>{label}</SiteLink>
     </GlassPanel>)}</div></Panel>
 }
-export function Controls({policy}: {policy:PolicyPreview}) {
+export function Controls({policy,roles,revision}: {policy:PolicyPreview;roles:RoleManagement;revision:number}) {
   return <>
-    <div className="sa-management"><Roles roles={policy.roles}/><Access initial="ADMIN" access={policy.access}/>
+    <div className="sa-management"><Roles service={roles} revision={revision}/><Access initial="ADMIN" access={policy.access}/>
       <Access initial="SALES_AGENT" access={policy.access}/></div>
     <div className="sa-policies"><Rules rules={policy.rules}/><Matrix access={policy.access}/><QuickControls/></div>
   </>

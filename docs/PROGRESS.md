@@ -576,3 +576,14 @@ Phase 4.1.5 is ready for local review. Phase 4.1.6 Withdraw Funds awaits approva
 - PASS for Super Admin foundation, overview, directory, client management, administrator management, cross-dashboard synchronization, Client Dashboard, workspace workflow, financial synchronization and standard production demo-auth protection. Financial persistence and shared service tests passed.
 - Local demo preview is on port 4235 and standard production preview on 4236. Screenshots and regression logs remain in the ignored `.tools/qa/sales-team/` directory. Native Safari and physical mobile devices remain untested. Browser storage is editable and locking is best effort where Web Locks are unavailable.
 - Phase 4.2.5 remains deferred pending approval. No push, deployment or backend integration was performed.
+
+## Phase 4.2.5 — Super Admin Roles & Permissions
+
+- Added the role directory and detail routes, permission matrix, custom template creation, duplication, editing and status controls. Comparison, effective permission and staff assignment previews are available. Protected system templates cannot be edited or escalated.
+- The typed catalog limits actions and scopes. Sales previews are limited to assigned resources and own notifications. Financial execution and privileged controls remain locked. Existing session grants remain independent of the preview configuration.
+- Role changes and history share a versioned local store with validation, operation IDs, version checks and cross-tab notifications. Web Locks serialize writes where available. Browser history is editable and writes may race without locking.
+- PASS for ESLint, TypeScript, production and demo builds, 81 asset checks and homepage regression. Focused role, administrator, sales, client management, directory, platform, workspace and financial service checks passed. Financial snapshots with a pending withdrawal and reserved funds remained unchanged.
+- PASS for role workflows in Chrome, Edge, Firefox and Windows WebKit against the final demo build. Chrome covered 320–1920px including 820, 821 and 822, touch emulation, reduced motion, keyboard dismissal, focus and axe checks. Cross-tab stale edits and refresh persistence passed.
+- PASS for Super Admin foundation, overview, client directory and management, Admin Management, Sales Team, cross-dashboard synchronization, Client Dashboard and workspace, financial synchronization and standard production demo-auth protection.
+- Local demo preview uses port 4238 and standard production preview uses port 4236. Screenshots and logs are in the ignored `.tools/qa/role-management/` directory. Native Safari and physical mobile devices remain untested.
+- Staff assignment is preview-only because existing staff contracts cannot safely store custom template references. Production needs server-side policy enforcement and durable auditing. Phase 4.2.6 remains deferred. No push or deployment was performed.

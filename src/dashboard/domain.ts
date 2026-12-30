@@ -8,6 +8,7 @@ import type { HistoryService } from './transactionDomain'
 import type { WithdrawalService, WithdrawalStatus } from './withdrawalDomain'
 
 export type Permission = 'client:overview' | 'client:accounts' | 'client:kyc' | 'client:funds' | 'platform:view' | 'clients:view'
+  | 'roles:view' | 'roles:create' | 'roles:edit' | 'roles:assign' | 'roles:manage-status' | 'roles:history:view'
   | 'sales-team:view' | 'sales-team:invite' | 'sales-team:edit' | 'sales-team:manage-status' | 'sales-team:assign' | 'sales-team:history:view'
   | 'admins:view' | 'admins:invite' | 'admins:edit' | 'admins:manage-status' | 'admins:assign-role' | 'admins:history:view'
   | 'clients:manage-status' | 'clients:notes:view' | 'clients:notes:create' | 'clients:assign' | 'clients:history:view' | 'clients:export'

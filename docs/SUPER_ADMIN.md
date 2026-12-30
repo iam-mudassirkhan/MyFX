@@ -249,3 +249,27 @@ The versioned `foxnance.demo-sales-team.v1` store holds representative metadata 
 Production requires server-side authentication, permission and tenant/resource checks, transactional assignment and uniqueness enforcement, durable audit records and an approved invitation workflow. A future assigned-client permission must scope every query to the authenticated representative and authorized assignments. Displaying an assignment grants no access to client data. This phase adds no login, email delivery, CRM, partner, payment or commission integration.
 
 Local checks use `node tests/sales-team-service.mjs` and `node tests/sales-team.mjs http://127.0.0.1:4235 chrome`. The browser script also accepts `msedge`, `firefox` and `webkit`. Screenshots remain in the ignored `.tools/qa/sales-team/` directory.
+
+## Phase 4.2.5 — Roles & Permissions
+
+### Routes and contracts
+
+`/super-admin/roles` provides the role directory. `/super-admin/roles/:roleId` provides Overview, Permissions, Assigned Staff and Change History. `createRoleManagement` supplies directory, detail, comparison, effective preview, scoped evaluation, assignment preview and versioned mutation contracts. Unknown IDs are unavailable.
+
+`roleCatalog.ts` defines resource actions, descriptions, scopes, applicable categories, dependencies and restrictions. Financial approval, rejection and settlement actions are locked. Financial history has no delete action. Custom Admin templates cannot configure privileged administrator, role, settings or approval resources. Sales templates permit assigned resource views and own notifications only. A dependent action requires a compatible view scope. Assigned scope checks membership in the resource's assigned staff IDs and never implies platform scope.
+
+### Templates and identity boundaries
+
+System templates for Super Admin, Operations Admin, Support Admin and Sales & Marketing are protected. Super Admin cannot be duplicated. Eligible system templates may be duplicated into validated custom Admin or Sales previews. Custom templates support editing, activation and deactivation with a reason and confirmation. Deactivation checks for active assignments. Names and references are unique.
+
+Assigned Staff derives from existing administrator template metadata and Sales Team identities. Counts include pending and inactive records. No separate staff repository is created. Assignment preview validates an active staff identity, category and active non-owner template. Existing staff models cannot store custom template assignments safely, so the preview never writes an assignment. Existing Admin and Sales identities and their login privileges remain unchanged.
+
+The catalog, comparison and effective previews are simulated. Restricted actions are excluded from effective previews. Actual current demo session grants are displayed separately and remain controlled by `demoAuthentication.ts` and `hasPermission`. The overview's illustrative matrix is not an authorization source. No custom role creates a login or grants platform-wide Sales access.
+
+### Authorization, persistence and production
+
+Only authorized Super Admin sessions receive `roles:view`, `roles:create`, `roles:edit`, `roles:assign`, `roles:manage-status` and `roles:history:view`. Service boundaries resolve the actor from the session and enforce action-specific grants. Unknown permissions fail closed.
+
+The versioned `foxnance.demo-role-templates.v1` store contains custom template configuration and its change history. Operations use unique IDs, version checks, validation and Web Locks where available. Same-origin events and storage notifications refresh open views. A single write stores each change and its event. Without Web Locks, concurrent writes can race. Browser storage is editable and history is not tamper-proof.
+
+A production backend must authenticate principals, enforce tenant and resource scopes on every request, validate policies and dependencies, enforce assignment eligibility and transactional uniqueness, and maintain durable audit records. Server-side provisioning and approval execution remain future work. No financial, KYC, partner, account or client records are changed by role configuration.
