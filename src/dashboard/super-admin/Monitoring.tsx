@@ -5,6 +5,7 @@ import { historyStatusLabel } from '../mockHistory'
 import type { Overview } from './domain'
 import { nav, destinations } from './navigation'
 import { Details, Panel, Table, ViewAll } from './Panel'
+import { SiteLink } from '../../components/ui/SiteLink'
 
 const date = (at:string) => new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(at))
 function Plot({points}: {points:Overview['sessions']}) {
@@ -62,9 +63,9 @@ function Recent({data}: {data:Overview}) {
         {data.users.items.map(u=><tr key={u.id}>
           <td><Compact value={u.id} short={u.id.length>8?'FX…'+u.id.slice(-4):u.id}/></td>
           <td><Compact value={u.name} short={u.name.replace('Demo ','').replace('Sales & Marketing','Sales')}/></td>
-          <td><Compact value={u.type} short={u.type==='Client'?'Client':'Staff'}/></td><td><time dateTime={u.joined} title={u.joined}>{date(u.joined)}</time></td>
-          <td><span className="sa-badge positive">Active</span></td>
-          <td><Details label={u.name}><p>{u.type} · {u.id}</p><p>Joined {u.joined} · Sample directory</p></Details></td>
+          <td><Compact value={u.type} short={u.type==='Client'?'Client':'Staff'}/></td><td>{u.joined ? <time dateTime={u.joined} title={u.joined}>{date(u.joined)}</time> : '—'}</td>
+          <td><span className="sa-badge limited">{u.status}</span></td>
+          <td><Details label={u.name}><p>{u.type} · {u.id}</p>{u.href && <SiteLink href={u.href}>View client</SiteLink>}</Details></td>
         </tr>)}
       </Table>:<p>No recent users.</p>}
     </Panel>

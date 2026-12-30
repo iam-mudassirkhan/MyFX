@@ -1,5 +1,18 @@
 # Foxnance progress
 
+## Super Admin · Phase 4.2.2A
+
+- Added the read only Users & Clients directory and client details, including
+  search, filters, sorting, pagination and lazy sections.
+- The registered demo client reads the existing workspace, account,
+  verification, history, withdrawal and partner services. Twenty four
+  additional entries contain simulated directory metadata only.
+- Directory permission checks restrict reads to Super Admin. Profile changes
+  synchronize across same-origin tabs through existing revision events.
+- Local verification results and limitations are recorded in
+  [Super Admin](SUPER_ADMIN.md). Administrative changes and backend integration
+  remain outside this milestone.
+
 ## About Us globe
 
 - Replaced the About Us hero artwork with a locally rendered rotating dotted sphere and restrained red glow. Other company heroes retain their existing artwork.

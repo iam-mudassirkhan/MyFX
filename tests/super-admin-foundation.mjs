@@ -43,7 +43,7 @@ try {
       const links=page.locator('.portal-sidebar .portal-nav-link')
       for(let i=1;i<17;i++){
         await links.nth(i).click()
-        await page.getByRole('heading',{name:'Upcoming module'}).waitFor()
+        await page.getByRole('heading',{name:i===1?'Users & Clients':'Upcoming module',exact:true}).waitFor()
         assert.equal(await links.nth(i).getAttribute('aria-current'),'page')
       }
       await page.getByText('Back to dashboard').click()

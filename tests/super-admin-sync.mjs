@@ -51,6 +51,9 @@ try {
   await page.locator('.sa-kpi').last().getByText('1',{exact:true}).waitFor()
   await page.getByLabel('Platform notifications').click()
   await page.getByText(/Verification · Pending Review/).waitFor()
+  await page.goto(base+'/super-admin/users/demo-client')
+  await page.getByRole('tab',{name:'Verification'}).click()
+  await page.getByRole('tabpanel').getByText('Pending Review',{exact:true}).first().waitFor()
   await logout()
   console.log('Client KYC to platform notification and approval count passed')
   // Isolated browser scenario, no reviewer or client-side decision control.
@@ -59,6 +62,8 @@ try {
   const admin=await context.newPage()
   await login(admin)
   await admin.locator('.sa-board').waitFor()
+  await admin.goto(base+'/super-admin/users/demo-client')
+  await admin.getByRole('tab',{name:'Transactions'}).click()
   await page.goto(base+'/client/funds/deposit')
   await page.getByLabel('Trading account').selectOption('live-start')
   await page.getByRole('radio',{name:/Credit \/ debit card/}).check()
@@ -67,7 +72,7 @@ try {
   await page.getByLabel(/I understand this is a simulated request/).check()
   await button('Confirm Deposit Request')
   await heading('Pending')
-  await admin.locator('.sa-monitor').getByText('$125.50',{exact:true}).waitFor()
+  await admin.getByRole('tabpanel').locator('summary').filter({hasText:'$125.50'}).first().waitFor()
   await page.goto(base+'/client/funds/withdraw?accountId=live-start')
   await page.getByRole('radio',{name:/Bank Transfer/}).check()
   await page.getByLabel('Sample payout destination').selectOption('sample-bank-1')
@@ -76,7 +81,10 @@ try {
   await page.getByLabel(/I understand this is a simulated request/).check()
   await button('Confirm Withdrawal Request')
   await heading('Pending Review')
-  await admin.locator('.sa-hold').getByText('$1,000.00').waitFor()
+  await admin.getByRole('tabpanel').locator('summary').filter({hasText:'$1,000.00'}).first().waitFor()
+  await admin.getByRole('tab',{name:'Trading Accounts'}).click()
+  await admin.getByText('$1,000.00',{exact:true}).first().waitFor()
+  await admin.getByRole('tab',{name:'Transactions'}).click()
   await page.goto(base+'/client/funds/transfer')
   await page.getByLabel('From · Source account').selectOption('live-start')
   await page.getByLabel('To · Destination account').selectOption('live-prime')
@@ -85,7 +93,12 @@ try {
   await page.getByLabel(/I understand this transfer/).check()
   await button('Confirm Internal Transfer')
   await heading('Transfer details')
-  await admin.locator('.sa-monitor').getByText('$100.00',{exact:true}).waitFor()
+  try {
+    await admin.getByRole('tabpanel').locator('summary').filter({hasText:'$100.00'}).first().waitFor({timeout:10000})
+  } catch (error) {
+    console.log('Transaction panel:',await admin.getByRole('tabpanel').innerText())
+    throw error
+  }
   await admin.close()
   const before=await record()
   assert.equal(JSON.parse(before).movements.length,2)

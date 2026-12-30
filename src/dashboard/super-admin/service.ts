@@ -8,6 +8,7 @@ import type { HistoryTransaction } from '../transactionDomain'
 import { funding, simulatedAnalytics } from './analytics'
 import { previewPolicy } from './policy'
 import type { DirectoryEntry, PlatformService, Result } from './domain'
+import { createClientDirectory } from './clientDirectory'
 
 const client = demoProfile('CLIENT')
 const owner = client.id
@@ -16,9 +17,10 @@ const joined: Record<Role,string> = { CLIENT:'2025-01-10', ADMIN:'2025-01-08', S
 const users: DirectoryEntry[] = (Object.keys(joined) as Role[]).map(role => {
   const p = demoProfile(role)
   return { id: p.clientReference ?? p.initials + '-' + role.slice(0,3), name:p.name, type:roleLabels[role], joined:joined[role] }
-}).sort((a,b) => b.joined.localeCompare(a.joined))
+}).sort((a,b) => (b.joined ?? '').localeCompare(a.joined ?? ''))
 
 export function createPlatformService(session: PortalSession, services: PortalServices): PlatformService {
+  const directory = createClientDirectory(session, services)
   function authorize(signal: AbortSignal) {
     signal.throwIfAborted()
     if (!hasPermission(session,'platform:view')) throw new Error('Platform access required')
@@ -50,13 +52,14 @@ export function createPlatformService(session: PortalSession, services: PortalSe
   }
   return {
     async overview(period,signal) {
-      const { accounts, entries, approvals } = await snapshot(signal)
+      const [{ accounts, entries, approvals }, clients] = await Promise.all([snapshot(signal), directory.list({size:50},signal)])
       const live = accounts.filter(a => a.account.kind === 'live')
       return {
-        clients: users.filter(u => u.type === roleLabels.CLIENT).length,
+        clients: clients.total,
         active: live.filter(a => a.account.status === 'active').length,
         ...funding(entries,period), ...simulatedAnalytics(period),
-        users: { items:users },
+        users: { items:[...clients.items.filter(c => c.source === 'shared'), ...clients.items.filter(c => c.source === 'simulated')].slice(0,5)
+          .map(c => ({id:c.reference,name:c.name,type:'Client',joined:c.registered,status:c.source === 'simulated' ? 'Sample' : 'Registered',href:'/super-admin/users/'+c.id})) },
         recent: { items:entries.slice(0,5).map(({id,type,amount,createdAt,status}) =>
           ({id,type,amount,createdAt,status,user:client.clientReference!})) },
         reserved: { currency:'USD', minor: live.reduce((sum,a) => {
@@ -72,9 +75,11 @@ export function createPlatformService(session: PortalSession, services: PortalSe
       authorize(signal)
       const term = query.toLowerCase().trim()
       if (!term) return {items:[]}
-      const { accounts, entries, approvals } = await snapshot(signal)
+      const [{ accounts, entries, approvals }, clients] = await Promise.all([snapshot(signal), directory.list({search:term,size:10},signal)])
       const results: Result[] = [
-        ...users.map(u => ({ id:u.id, label:u.name, detail:u.type, module:'users' as const })),
+        ...clients.items.map(c => ({id:c.id,label:c.name,detail:c.reference+' · Client',module:'users' as const,href:'/super-admin/users/'+c.id})),
+        ...users.filter(u => u.type !== roleLabels.CLIENT).map(u => ({ id:u.id, label:u.name, detail:u.type, module:'users' as const,
+          href:u.type === roleLabels.SALES_AGENT ? '/super-admin/sales' : u.type === roleLabels.SUPER_ADMIN ? '/super-admin/dashboard' : '/super-admin/admins' })),
         ...accounts.map(({account:a}) => ({id:a.id,label:a.reference,detail:[a.name,a.kind,a.status].join(' · '),module:'accounts' as const})),
         ...entries.map(t => ({id:t.id,label:t.type + ' · ' + money(t.amount),detail:t.status.replaceAll('_',' '),module:'transactions' as const})),
         ...approvals.filter(a => a.module === 'kyc'),

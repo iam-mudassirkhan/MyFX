@@ -12,7 +12,7 @@ installDemoBrowserStorage()
 const {demoServices} = await import('../src/dashboard/demoServices.ts')
 const {hasPermission} = await import('../src/dashboard/permissions.ts')
 const signal = new AbortController().signal
-const session = {role:'SUPER_ADMIN',permissions:['platform:view']}
+const session = {role:'SUPER_ADMIN',permissions:['platform:view','clients:view']}
 const service = createPlatformService(session,demoServices)
 const period = periodFor('1M',Date.parse('2025-01-30T23:59:59Z'))
 const data = await service.overview(period,signal)

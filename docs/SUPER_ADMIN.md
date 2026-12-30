@@ -1,4 +1,98 @@
-# Super Admin overview · 4.2.0 and 4.2.1
+# Super Admin · 4.2.2A
+
+## Users & Clients
+
+Open `/super-admin/users` for the read-only directory and
+`/super-admin/users/:clientId` for client details. The sidebar, Recent Users,
+Manage Users and platform search link to these screens. Other management
+modules remain previews.
+
+### Data and permissions
+
+- `createClientDirectory(session, services)` exposes abortable `list`, `summary`,
+  `get` and `section` reads. List accepts search, verification, country,
+  account availability, partner, registration dates, sorting and page size.
+  Results include total and page counts. Sections load on selection.
+- Internal IDs resolve through the directory before any owner scoped read.
+  Public references and display names never authorize access. Unknown IDs
+  return unavailable. Only the registered demo owner maps to shared services.
+- The registered record uses workspace profile, accounts, verification,
+  withdrawals, unified history, partner and support services. Profile updates
+  appear in directory, details, recent users and platform search. Revision and
+  storage events refresh same-origin tabs in the same browser profile.
+  Separate browsers and devices do not synchronize.
+- The other 24 records are deterministic simulated directory metadata with
+  reserved example email addresses. They have no login or linked financial,
+  KYC document, support or partner records. Their detail sections show an
+  unavailable state. The shared record has no supported country or registration
+  date. Verification counts include simulated metadata. Active live account
+  counts cover shared records only.
+- `clients:view` requires the Super Admin role and `platform:view`. Route and
+  service boundaries check this grant. Browser checks and session storage are
+  demonstration controls. A backend must authenticate the principal and enforce
+  tenant, resource and ownership grants on every request.
+- Account balances stay in their own live or demo environment. Reservations
+  and available funds come from the withdrawal eligibility service. History
+  uses the existing lifecycle and exact money values without posting or
+  changing transactions. Activity is a client timeline, not an audit log.
+
+### Backend handoff
+
+Replace the directory adapter with server side filtering, stable pagination
+and aggregates. Resolve IDs and authorize each section on the server. Supply
+authoritative registration, assignment and status fields when available.
+Phase 4.2.2B administrative changes, exports, approvals and impersonation remain
+outside this milestone.
+
+### Local verification
+
+Run the following from the project root. Browser checks use disposable contexts
+and the local Playwright tools in `.tools`.
+
+```powershell
+npm run lint
+npm run typecheck
+npm run build
+npm run test:home
+node tests/super-admin-directory-service.mjs
+node tests/super-admin-service.mjs
+```
+
+With the development server on port 5232 or the demo build on port 4233:
+
+```powershell
+foreach ($engine in 'chrome','msedge','firefox','webkit') {
+  node tests/super-admin-directory.mjs http://127.0.0.1:4233 $engine
+}
+node tests/super-admin-sync.mjs http://127.0.0.1:5232 chrome
+```
+
+Screenshots are written locally to `.tools/qa/client-directory/` and remain
+outside Git. They cover the directory, filters, details and unavailable states.
+The browser checks cover 320 through 1920 pixels, including 820, 821 and 822,
+keyboard tabs, scroll restoration, accessibility and same-origin profile updates.
+The sync check exercises pending KYC, deposits, withdrawal holds and internal
+transfers against the shared records.
+
+### Verification results
+
+- PASS: lint, TypeScript, standard build, 81 asset checks and homepage regression.
+- PASS: directory service, role isolation, shared profile, workspace service and
+  browser workflow, financial persistence and synchronization checks.
+- PASS: directory browser checks in Chrome, Edge, Firefox and WebKit against the
+  local demo build. Chrome checked all 16 requested widths and automated WCAG
+  accessibility rules. Keyboard tab navigation and scroll restoration passed.
+- PASS: Super Admin foundation, overview and cross-dashboard sync in Chrome.
+  The standard production preview rejected demo login and a forged demo marker.
+- Limits: only one client has shared service data. Simulated entries have no
+  account or financial data. Browser storage is local to the origin and profile.
+  No backend authorization, public deployment or administrative mutations were
+  tested or implemented.
+
+## Earlier overview · 4.2.0 and 4.2.1
+
+The following describes the original overview milestone. Directory counts,
+recent users and navigation now use the 4.2.2A contracts above.
 
 ## Review locally
 
@@ -75,4 +169,4 @@ Screenshots remain local in `.tools/qa/super-admin/`. The sync test uses disposa
 
 Replace the service adapter with authenticated, tenant-scoped API reads and server-side aggregation, cursor pagination and search. Replace browser session restoration with server authentication. Verify every resource grant, assignment and reviewer action independently on the server. Require durable audit records, authoritative settlement and reconciliation. Keep reviewer and payout authority separate. Agree metric definitions and policy with the client before replacing simulations. See [withdrawals](WITHDRAWAL_ARCHITECTURE.md) and [transfers](TRANSFER_HISTORY_ARCHITECTURE.md).
 
-The next proposed milestone is 4.2.2 Users & Clients. Confirm directory fields, assignment boundaries and which details each role may see before starting. No deployment or production connection is part of this phase.
+Phase 4.2.2B is reserved for a separate approval. No deployment or production connection is part of this milestone.

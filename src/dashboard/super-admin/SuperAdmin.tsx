@@ -12,6 +12,10 @@ import { Search } from './Search'
 import { createPlatformService } from './service'
 import './shell.css'
 import { Dashboard } from './Overview'
+import { hasPermission } from '../permissions'
+import { createClientDirectory } from './clientDirectory'
+import { ClientDirectoryPage } from './ClientDirectoryPage'
+import { ClientDetailsPage } from './ClientDetailsPage'
 
 function Navigation({ path, close, count }: { path: string; close?: () => void; count: number }) {
   return <nav className="portal-nav" aria-label="Portal navigation">
@@ -40,6 +44,11 @@ interface Props {
 }
 export default function SuperAdmin({path,session,services,revision,signOut}: Props) {
   const service = useMemo(() => createPlatformService(session,services),[session,services])
+  const directory = useMemo(() => createClientDirectory(session,services),[session,services])
+  const userRoute = path === nav.users.path || path.startsWith(nav.users.path+'/')
+  const rawId = path.slice(nav.users.path.length+1)
+  let clientId = ''
+  try { clientId = decodeURIComponent(rawId) } catch { /* Invalid references remain unavailable. */ }
   const notices = usePortalResource(service.notifications,revision)
   const events = notices.state.status === 'success' ? notices.state.data.items : []
   const current = path === '/super-admin' ? nav.home : Object.values(destinations).find(d => d.path === path)
@@ -55,12 +64,16 @@ export default function SuperAdmin({path,session,services,revision,signOut}: Pro
     </PortalMenu>
   </>
   return <PortalShell session={session} revision={revision} path={path} service={services.dashboard} signOut={signOut} options={{
-    className:'sa', navigation: close => <Navigation path={current?.path ?? path} count={events.length} close={close} />,
+    className:'sa', navigation: close => <Navigation path={userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
     heading: <><SiteLink href={nav.home.path} className="sa-brand"><img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" /></SiteLink>
       <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
     tools, profileLabel:'SA Super Admin Platform Owner profile menu', profile:<span className="sa-profile"> Super Admin <small>Platform Owner</small></span>,
   }}>
-    {toggle => current === nav.home ? <Dashboard service={service} revision={revision} toggle={toggle}/> : <>
+    {toggle => userRoute ? !hasPermission(session,'clients:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
+      <h2>Access denied</h2><p>Client directory access is unavailable for this profile.</p></GlassPanel> :
+      path === nav.users.path ? <ClientDirectoryPage service={directory} revision={revision}/> :
+        <ClientDetailsPage key={clientId} id={clientId} service={directory} revision={revision}/> :
+      current === nav.home ? <Dashboard service={service} revision={revision} toggle={toggle}/> : <>
       <div className="sa-welcome">
         <button className="portal-icon-button" onClick={toggle} aria-label="Toggle sidebar"><Menu size={20} /></button>
         <div><h2>{current?.label ?? 'Unknown module'}</h2>

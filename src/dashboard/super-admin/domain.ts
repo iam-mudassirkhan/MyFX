@@ -4,9 +4,9 @@ import type { PolicyPreview } from './policy'
 
 export interface Period { from: string; to: string }
 export interface Trend { value: Money; change: number | null }
-export interface DirectoryEntry { id: string; name: string; type: string; joined: string }
+export interface DirectoryEntry { id: string; name: string; type: string; joined: string | null; href?: string; status?: string }
 export type Health = 'Operational' | 'Degraded' | 'Maintenance' | 'Unavailable' | 'Unknown' | 'Not connected'
-export interface Result { id: string; label: string; detail: string; module: 'users' | 'accounts' | 'transactions' | 'kyc' | 'approvals' | 'deposits' | 'withdrawals' }
+export interface Result { id: string; label: string; detail: string; href?: string; module: 'users' | 'accounts' | 'transactions' | 'kyc' | 'approvals' | 'deposits' | 'withdrawals' }
 export interface Overview {
   clients: number
   active: number

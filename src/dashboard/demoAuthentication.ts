@@ -18,7 +18,7 @@ function demoSession(role: Role): PortalSession {
     role,
     user: demoProfile(role),
     permissions: role === 'CLIENT' ? ['client:overview', 'client:accounts', 'client:kyc', 'client:funds']
-      : role === 'SUPER_ADMIN' ? ['platform:view'] : [],
+      : role === 'SUPER_ADMIN' ? ['platform:view', 'clients:view'] : [],
   }
 }
 
