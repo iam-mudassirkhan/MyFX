@@ -48,6 +48,9 @@ const fixtures: DirectoryClient[] = names.map((name, i) => ({
 }))
 const registered = demoProfile('CLIENT')
 const pending = (status: VerificationStatus) => status === 'pending_review' || status === 'additional_information' || status === 'in_progress'
+export function countActiveClients(rows: Pick<DirectoryClient,'id'|'activeLive'>[]) {
+  return new Set(rows.filter(r => r.activeLive === true).map(r => r.id)).size
+}
 
 export function createClientDirectory(session: PortalSession, services: PortalServices) {
   function authorize(signal: AbortSignal) {
@@ -87,9 +90,8 @@ export function createClientDirectory(session: PortalSession, services: PortalSe
     async summary(q: DirectoryQuery, signal: AbortSignal): Promise<DirectorySummary> {
       const rows = filter(await all(signal), q)
       // Active account coverage comes only from the shared account service.
-      const active = rows.some(r => r.activeLive === true)
       return { total: rows.length, verified: rows.filter(r => r.verification === 'approved').length,
-        pending: rows.filter(r => pending(r.verification)).length, activeLive: Number(active) }
+        pending: rows.filter(r => pending(r.verification)).length, activeLive: countActiveClients(rows) }
     },
     async get(id: string, signal: AbortSignal): Promise<DirectoryClient | null> {
       authorize(signal)

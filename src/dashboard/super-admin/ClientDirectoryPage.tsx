@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Copy, Filter, Search, ShieldCheck, UsersRound, Clock, Layers } from 'lucide-react'
 import { GlassPanel } from '../../components/ui/GlassPanel'
 import { Modal } from '../../components/ui/Modal'
@@ -14,7 +14,8 @@ import './clients.css'
 
 type DirectoryService = ReturnType<typeof createClientDirectory>
 const initial: DirectoryQuery = { search:'', sort:'reference', direction:'asc', page:1, size:10 }
-let saved: { query: DirectoryQuery; scroll: number } = { query:initial, scroll:0 }
+export type DirectoryNavigation = { query: DirectoryQuery; scroll: number }
+export const initialDirectoryNavigation = (): DirectoryNavigation => ({query:{...initial},scroll:0})
 const statuses = Object.keys(statusLabels) as VerificationStatus[]
 const countries = ['United Kingdom','United Arab Emirates','Canada','Australia']
 const partners = ['Not enrolled','Pending','Active','Restricted','Rejected','Suspended']
@@ -43,16 +44,16 @@ function Filters({query, apply, close}: {query:DirectoryQuery; apply:(q:Director
   </Modal>
 }
 
-export function ClientDirectoryPage({service, revision}: {service:DirectoryService; revision:number}) {
+export function ClientDirectoryPage({service, revision, navigation}: {service:DirectoryService; revision:number; navigation:RefObject<DirectoryNavigation>}) {
   const tilt = useCardTilt('.sc-metric')
-  const [query,setQuery] = useState<DirectoryQuery>(()=>saved.query)
+  const [query,setQuery] = useState<DirectoryQuery>(()=>navigation.current.query)
   const [term,setTerm] = useState(query.search ?? '')
   const [filterOpen,setFilterOpen] = useState(false)
   const [copied,setCopied] = useState('')
-  const restore = useRef(saved.scroll)
+  const restore = useRef(navigation.current.scroll)
   const update = (next:DirectoryQuery) => {
     const q = {...next,page:1}
-    setQuery(q); saved = {query:q,scroll:0}
+    setQuery(q); navigation.current = {query:q,scroll:0}
   }
   useEffect(()=>{
     const timer = window.setTimeout(()=>setTerm(query.search ?? ''),250)
@@ -73,7 +74,7 @@ export function ClientDirectoryPage({service, revision}: {service:DirectoryServi
       window.scrollTo({top:restore.current,behavior:'instant'}); restore.current=0
     }
   },[rows.state])
-  const goPage = (page:number) => {const q={...query,page};setQuery(q);saved={query:q,scroll:0}}
+  const goPage = (page:number) => {const q={...query,page};setQuery(q);navigation.current={query:q,scroll:0}}
   const reset = () => {update(initial);setTerm('')}
   const filterKeys = (['verification','country','account','partner','from','to','activeLive'] as const).filter(k=>query[k])
   const cards = [
@@ -112,13 +113,13 @@ export function ClientDirectoryPage({service, revision}: {service:DirectoryServi
         <><div className="sc-table-scroll"><table className="sc-table"><thead><tr>
           {['Client ID','Client','Country','Verification','Accounts','Registered','Actions'].map(c=><th key={c} scope="col">{c}</th>)}
         </tr></thead><tbody>{rows.state.data.items.map(c=><tr key={c.id}>
-          <td><SiteLink href={clientPath(c.id)} onClick={()=>{saved={query:effective,scroll:window.scrollY}}}>{c.reference}</SiteLink></td>
+          <td><SiteLink href={clientPath(c.id)} onClick={()=>{navigation.current={query:effective,scroll:window.scrollY}}}>{c.reference}</SiteLink></td>
           <td><div className="sc-person"><Avatar name={c.name}/><span><strong>{c.name}</strong><small>{c.email}</small>
             {c.source==='simulated' && <small>Simulated directory</small>}</span></div></td>
           <td data-label="Country">{c.country ?? 'Unavailable'}</td><td data-label="Verification"><Badge status={c.verification}/></td>
           <td data-label="Accounts">{c.live === null ? 'Unavailable' : c.live+' live / '+c.demo+' demo'}</td><td data-label="Registered">{c.registered ?? 'Unavailable'}</td>
           <td><div className="sc-row-actions"><SiteLink aria-label={'View client '+c.name} href={clientPath(c.id)}
-            onClick={()=>{saved={query:effective,scroll:window.scrollY}}}><ArrowRight size={16}/></SiteLink>
+            onClick={()=>{navigation.current={query:effective,scroll:window.scrollY}}}><ArrowRight size={16}/></SiteLink>
             <button aria-label={'Copy client reference '+c.reference} onClick={()=>{
               if (!navigator.clipboard) {setCopied('Copy unavailable'); return}
               void navigator.clipboard.writeText(c.reference).then(()=>setCopied(c.reference+' copied'),()=>setCopied('Copy unavailable'))

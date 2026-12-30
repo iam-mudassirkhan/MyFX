@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { ArrowLeft, ArrowRight, Bell, ChevronRight, Menu } from 'lucide-react'
 import { GlassPanel } from '../../components/ui/GlassPanel'
 import { SiteLink } from '../../components/ui/SiteLink'
@@ -14,7 +14,7 @@ import './shell.css'
 import { Dashboard } from './Overview'
 import { hasPermission } from '../permissions'
 import { createClientDirectory } from './clientDirectory'
-import { ClientDirectoryPage } from './ClientDirectoryPage'
+import { ClientDirectoryPage, initialDirectoryNavigation } from './ClientDirectoryPage'
 import { ClientDetailsPage } from './ClientDetailsPage'
 
 function Navigation({ path, close, count }: { path: string; close?: () => void; count: number }) {
@@ -42,7 +42,12 @@ interface Props {
   revision: number
   signOut: () => void
 }
-export default function SuperAdmin({path,session,services,revision,signOut}: Props) {
+export default function SuperAdmin(props: Props) {
+  const {session} = props
+  return <SuperAdminSession key={JSON.stringify([session.user.id,session.role,session.permissions])} {...props}/>
+}
+function SuperAdminSession({path,session,services,revision,signOut}: Props) {
+  const navigation = useRef(initialDirectoryNavigation())
   const service = useMemo(() => createPlatformService(session,services),[session,services])
   const directory = useMemo(() => createClientDirectory(session,services),[session,services])
   const userRoute = path === nav.users.path || path.startsWith(nav.users.path+'/')
@@ -71,7 +76,7 @@ export default function SuperAdmin({path,session,services,revision,signOut}: Pro
   }}>
     {toggle => userRoute ? !hasPermission(session,'clients:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
       <h2>Access denied</h2><p>Client directory access is unavailable for this profile.</p></GlassPanel> :
-      path === nav.users.path ? <ClientDirectoryPage service={directory} revision={revision}/> :
+      path === nav.users.path ? <ClientDirectoryPage service={directory} revision={revision} navigation={navigation}/> :
         <ClientDetailsPage key={clientId} id={clientId} service={directory} revision={revision}/> :
       current === nav.home ? <Dashboard service={service} revision={revision} toggle={toggle}/> : <>
       <div className="sa-welcome">

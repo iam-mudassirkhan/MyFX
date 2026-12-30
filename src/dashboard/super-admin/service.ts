@@ -58,7 +58,7 @@ export function createPlatformService(session: PortalSession, services: PortalSe
         clients: clients.total,
         active: live.filter(a => a.account.status === 'active').length,
         ...funding(entries,period), ...simulatedAnalytics(period),
-        users: { items:[...clients.items.filter(c => c.source === 'shared'), ...clients.items.filter(c => c.source === 'simulated')].slice(0,5)
+        users: { items:[...clients.items].sort((a,b) => (b.registered ?? '').localeCompare(a.registered ?? '') || a.id.localeCompare(b.id)).slice(0,5)
           .map(c => ({id:c.reference,name:c.name,type:'Client',joined:c.registered,status:c.source === 'simulated' ? 'Sample' : 'Registered',href:'/super-admin/users/'+c.id})) },
         recent: { items:entries.slice(0,5).map(({id,type,amount,createdAt,status}) =>
           ({id,type,amount,createdAt,status,user:client.clientReference!})) },
@@ -81,10 +81,17 @@ export function createPlatformService(session: PortalSession, services: PortalSe
         ...users.filter(u => u.type !== roleLabels.CLIENT).map(u => ({ id:u.id, label:u.name, detail:u.type, module:'users' as const,
           href:u.type === roleLabels.SALES_AGENT ? '/super-admin/sales' : u.type === roleLabels.SUPER_ADMIN ? '/super-admin/dashboard' : '/super-admin/admins' })),
         ...accounts.map(({account:a}) => ({id:a.id,label:a.reference,detail:[a.name,a.kind,a.status].join(' · '),module:'accounts' as const})),
-        ...entries.map(t => ({id:t.id,label:t.type + ' · ' + money(t.amount),detail:t.status.replaceAll('_',' '),module:'transactions' as const})),
+        ...entries.map(t => ({id:t.id,label:t.type + ' · ' + t.id,detail:t.status.replaceAll('_',' '),module:'transactions' as const})),
         ...approvals.filter(a => a.module === 'kyc'),
       ]
-      return {items:results.filter(r => [r.id,r.label,r.detail].join(' ').toLowerCase().includes(term)).slice(0,10)}
+      const clientIds = new Set(clients.items.map(c => c.id))
+      const seen = new Set<string>()
+      return {items:results.filter(r => {
+        const key = r.module + ':' + r.id
+        if (seen.has(key) || !(r.module === 'users' && clientIds.has(r.id) || [r.id,r.label,r.detail].join(' ').toLowerCase().includes(term))) return false
+        seen.add(key)
+        return true
+      }).slice(0,10)}
     },
     async notifications(signal) {
       authorize(signal)

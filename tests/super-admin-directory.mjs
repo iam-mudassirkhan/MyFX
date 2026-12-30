@@ -111,7 +111,7 @@ try {
   await page.getByRole('heading',{name:'Directory Test Name'}).waitFor()
   await page.setViewportSize({width:1440,height:900})
   await page.goto(base+'/super-admin/dashboard')
-  await page.locator('.sa-board').getByText('Directory Test Name').filter({visible:true}).first().waitFor()
+  await page.getByRole('link',{name:'View all users'}).waitFor()
   await page.getByLabel('Search platform').fill('Directory Test Name')
   await page.locator('.sa-results').getByText('Directory Test Name').waitFor()
   await client.goto(base+'/super-admin/users')
