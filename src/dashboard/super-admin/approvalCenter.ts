@@ -126,12 +126,14 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
           add('deposit',d.id,d.createdAt,d.status,amounts[0],null,'Trading account · '+account.reference,
             [d.accountId,d.methodId,amounts,d.history.map(h=>[h.status,h.at])])
         }
-        if(only && only!=='withdrawal') continue
+        if((only && only!=='withdrawal') || !hasPermission(session,'withdrawals:view')) continue
         for(const w of await services.withdrawals.forAccount(owner,account.id,signal)) {
           if(w.ownerId!==owner || w.accountId!==account.id) continue
           const hold=reservationFor(w)
           add('withdrawal',w.id,w.createdAt,w.status,w.amounts.requested,hold.state,
-            'Trading account · '+account.reference,[w.history.map(h=>[h.status,h.at]),w.amounts.requested,hold.state,hold.amount],hold.amount)
+            'Trading account · '+account.reference,[w.accountId,w.methodId,w.destination.id,w.history.map(h=>[h.status,h.at]),
+              [w.amounts.requested,w.amounts.providerFee,w.amounts.brokerageFee,w.amounts.debit,w.amounts.payout]
+                .map(m=>m?[m.minor,m.currency]:null),hold.state,hold.amount.minor],hold.amount)
         }
       }
       if(kyc?.ownerId===owner) for(const r of kyc.requests) {
@@ -146,8 +148,8 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
     }
     signal.throwIfAborted()
     const depositCounts=new Map<string,number>()
-    items.filter(i=>i.kind==='deposit').forEach(i=>depositCounts.set(i.id,(depositCounts.get(i.id)??0)+1))
-    return [...new Map(items.filter(i=>i.kind!=='deposit' || depositCounts.get(i.id)===1).map(i=>[i.id,i])).values()]
+    items.filter(i=>i.kind==='deposit' || i.kind==='withdrawal').forEach(i=>depositCounts.set(i.id,(depositCounts.get(i.id)??0)+1))
+    return [...new Map(items.filter(i=>(i.kind!=='deposit' && i.kind!=='withdrawal') || depositCounts.get(i.id)===1).map(i=>[i.id,i])).values()]
   }
   const eligible=(i:Pick<ApprovalItem,'kind'|'sourceStatus'>)=>i.kind==='account' || i.kind==='deposit'?i.sourceStatus==='pending':i.sourceStatus==='pending_review'
   async function projection(signal:AbortSignal,only?:ApprovalKind) {
@@ -183,13 +185,18 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
       auth('approvals:view',signal);auth('deposits:view',signal)
       return projection(signal,'deposit')
     },
+    async withdrawalProjections(signal:AbortSignal) {
+      auth('approvals:view',signal);auth('withdrawals:view',signal)
+      return projection(signal,'withdrawal')
+    },
     async get(id:string,signal:AbortSignal) {
       auth('approvals:view',signal)
       return (await projection(signal)).find(i=>i.id===id) ?? null
     },
     async history(signal:AbortSignal,requestId?:string) {
       auth('approvals:history:view',signal)
-      return read().decisions.filter(e=>(e.kind!=='deposit' || hasPermission(session,'deposits:history:view')) && (!requestId || e.requestId===requestId))
+      return read().decisions.filter(e=>(e.kind!=='deposit' || hasPermission(session,'deposits:history:view')) &&
+        (e.kind!=='withdrawal' || hasPermission(session,'withdrawals:history:view')) && (!requestId || e.requestId===requestId))
     },
     async rules(signal:AbortSignal) {
       auth('approvals:rules:view',signal)
@@ -211,6 +218,7 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
         if(item.version!==input.expectedVersion || item.revision!==input.sourceRevision) throw new Error('Request changed. Refresh before reviewing.')
         if(item.kind==='kyc') auth('kyc:review',signal)
         if(item.kind==='deposit') auth('deposits:review',signal)
+        if(item.kind==='withdrawal') auth('withdrawals:review',signal)
         if(input.outcome==='information_requested') {
           if(item.kind!=='kyc') throw new Error('Information requests are available for KYC only.')
         }

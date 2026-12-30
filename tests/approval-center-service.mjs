@@ -8,7 +8,7 @@ const {demoServices:services}=await import('../src/dashboard/demoServices.ts')
 const {createClientDirectory}=await import('../src/dashboard/super-admin/clientDirectory.ts')
 const {createApprovalCenter,approvalStoreKey}=await import('../src/dashboard/super-admin/approvalCenter.ts')
 const {hasPermission}=await import('../src/dashboard/permissions.ts')
-const permissions=['platform:view','clients:view','kyc:view','kyc:review','approvals:view','approvals:review','approvals:rules:view',
+const permissions=['platform:view','clients:view','withdrawals:view','withdrawals:review','withdrawals:history:view','kyc:view','kyc:review','approvals:view','approvals:review','approvals:rules:view',
   'approvals:rules:configure','approvals:history:view']
 const session={role:'SUPER_ADMIN',user:{id:'demo-super_admin'},permissions}
 const signal=new AbortController().signal,owner='demo-client'

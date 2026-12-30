@@ -365,3 +365,31 @@ Only the Super Admin demo session receives `deposits:view`, `deposits:review` an
 Production requires server-authenticated, tenant-scoped authorization, transactional source revisions and idempotency, durable audit, protected payment data and independently verified payment-provider events. Settlement and ledger credit require separately authorized, reconciled server workflows. No live gateway or financial execution is connected. Withdrawal Management remains deferred.
 
 Focused checks use `node tests/super-admin-deposit-service.mjs` and `node tests/super-admin-deposits.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots remain in the ignored `.tools/qa/super-admin-deposits/` directory.
+
+## Phase 4.2.10 — Super Admin Withdrawal Management
+
+### Shared sources and ownership
+
+`/super-admin/withdrawals` and `/super-admin/withdrawals/:withdrawalId` project the shared WithdrawalService. The adapter resolves shared directory owners, validates account and request ownership, excludes ambiguous references and returns unavailable for unknown IDs. Simulated directory-only clients and foreign-owner records are excluded. No withdrawal, reservation, balance or ledger copy is stored.
+
+Total and Pending Review count matching source requests. Pending Review includes only `pending_review`. Completed counts only `completed` source records. These counts follow the selected filters and date range. Held Withdrawal Funds is a current platform-wide sum of distinct held withdrawal debits across all dates, independent of filters. It excludes transfer holds and uses safe integer minor units grouped by currency. The current money domain supports USD.
+
+### Amounts, lifecycle and reservation visibility
+
+Requested amount, fees, total debit and quoted payout come from the recorded WithdrawalAmounts. Current method configuration supplies availability, safe sample destination labels and fee treatment. An unconfigured fee remains unavailable. On-top fees increase debit; from-payout fees reduce the quote. The UI never recalculates historical amounts or treats a quote as proof of payment.
+
+`reservationFor` derives held, released or consumed from the shared source lifecycle. Pending review, information required, approved, processing and reconciliation required retain the hold. Completed consumes it. Rejected, cancelled and failed release it under the shared domain rules. A confirmed unpaid failure is required at the payout boundary. Account-level availability comes from WithdrawalService accounts and includes both withdrawal and transfer holds. The selected withdrawal's reservation is shown separately.
+
+The lifecycle timeline uses recorded source status and timestamps only. Review history is a separate Approval Center projection. A pending source request can receive an approve-for-follow-up or rejected review with confirmation. Both are simulated metadata only. A rejection leaves the source and its hold unchanged. No payout attempt, movement, release, consumption or client notification is created by the review. Client cancellation continues through the existing client service.
+
+### Access, persistence and production
+
+Only the authorized Super Admin demo session receives `withdrawals:view`, `withdrawals:review` and `withdrawals:history:view`. Review also requires `approvals:review`; history requires `approvals:history:view` to read review events. Approval Center enforces the withdrawal-specific grants as well. The actor is resolved from the session. Protected withdrawal approval rules remain unchanged.
+
+The existing versioned Approval Center store holds review events. Source revisions, expected versions, operation IDs and Web Locks where available guard writes. Same-origin events and storage notifications refresh both dashboards. Without Web Locks, separate tabs can race. Source and review stores are not atomic together. Browser data is editable, origin and profile specific, and cannot provide tamper-proof audit or cross-device synchronization.
+
+Production needs server-side authentication, tenant and financial authorization, maker-checker separation, durable audit and transactional source/version checks. Payout execution requires separately authorized provider integration, idempotent attempts, verified outcomes, reconciliation and atomic ledger/reservation updates. No banking API, payout execution or balance editing is exposed. Financial Oversight remains deferred to Phase 4.2.11.
+
+Standard production continues to disable demo authentication. The separate demo build enables fictional sessions for local review.
+
+Focused checks use `node tests/super-admin-withdrawal-service.mjs` and `node tests/super-admin-withdrawals.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots remain in the ignored `.tools/qa/super-admin-withdrawals/` directory.

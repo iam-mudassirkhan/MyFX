@@ -1,0 +1,17 @@
+.withdrawal-admin .sc-fields dd,.withdrawal-admin .sc-client-header h2,.withdrawal-admin .sc-record { overflow-wrap:anywhere }
+.withdrawal-admin .sc-client-header { flex-wrap:wrap }
+.withdrawal-admin .sc-record { margin-top:10px }
+.withdrawal-admin .sc-tabs { flex-wrap:wrap }
+.withdrawal-admin .deposit-table .sa-badge { white-space:normal }
+.withdrawal-admin .withdrawal-status { color:#ffcf79; background:#352817 }
+.withdrawal-admin .withdrawal-status--information_required { color:#e0c5ff; background:#30223e }
+.withdrawal-admin .withdrawal-status--approved,
+.withdrawal-admin .withdrawal-status--approved_for_followup,
+.withdrawal-admin .withdrawal-status--completed { color:#8be9ad; background:#173523 }
+.withdrawal-admin .withdrawal-status--processing { color:#9bdcff; background:#17313e }
+.withdrawal-admin .withdrawal-status--rejected,
+.withdrawal-admin .withdrawal-status--failed { color:#ffadb8; background:#3b1d25 }
+.withdrawal-admin .withdrawal-status--cancelled { color:#d1d5dc; background:#292b30 }
+@media(prefers-reduced-motion:reduce) {
+  .withdrawal-admin * { transition:none!important; scroll-behavior:auto!important }
+}

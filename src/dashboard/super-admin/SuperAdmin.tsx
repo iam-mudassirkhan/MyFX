@@ -33,6 +33,9 @@ import { createKycManagement } from './kycManagement'
 import { createDepositManagement } from './depositManagement'
 import { DepositDirectory, DepositDetails } from './DepositManagementPages'
 import { initialDepositNavigation } from './depositNavigation'
+import { createWithdrawalManagement } from './withdrawalManagement'
+import { WithdrawalDirectory, WithdrawalDetails } from './WithdrawalManagementPages'
+import { initialWithdrawalNavigation } from './withdrawalNavigation'
 import { KycDirectory, KycDetails } from './KycPages'
 import { initialKycNavigation } from './kycNavigation'
 import { createTradingManagement } from './tradingManagement'
@@ -74,6 +77,7 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const [salesNavigation,setSalesNavigation] = useState(initialSalesNavigation)
   const [kycNavigation,setKycNavigation] = useState(initialKycNavigation)
   const [depositNavigation,setDepositNavigation] = useState(initialDepositNavigation)
+  const [withdrawalNavigation,setWithdrawalNavigation] = useState(initialWithdrawalNavigation)
   const [tradingNavigation,setTradingNavigation] = useState(initialTradingNavigation)
   const [roleNavigation,setRoleNavigation] = useState(initialRoleNavigation)
   const service = useMemo(() => createPlatformService(session,services),[session,services])
@@ -84,6 +88,10 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const roleService = useMemo(() => createRoleManagement(session,adminService,salesService),[session,adminService,salesService])
   const approvals = useMemo(() => createApprovalCenter(session,services,directory),[session,services,directory])
   const deposits = useMemo(() => createDepositManagement(session,services,directory,approvals),[session,services,directory,approvals])
+  const withdrawals = useMemo(() => createWithdrawalManagement(session,services,directory,approvals),[session,services,directory,approvals])
+  const withdrawalRoute = path === nav.withdrawals.path || path.startsWith(nav.withdrawals.path+'/')
+  let withdrawalId = ''
+  try { withdrawalId = decodeURIComponent(path.slice(nav.withdrawals.path.length+1)) } catch { /* Invalid references remain unavailable. */ }
   const depositRoute = path === nav.deposits.path || path.startsWith(nav.deposits.path+'/')
   let depositId = ''
   try { depositId = decodeURIComponent(path.slice(nav.deposits.path.length+1)) } catch { /* Invalid references remain unavailable. */ }
@@ -126,12 +134,16 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
     </PortalMenu>
   </>
   return <PortalShell session={session} revision={revision} path={path} service={services.dashboard} signOut={signOut} options={{
-    className:'sa', navigation: close => <Navigation path={depositRoute ? nav.deposits.path : kycRoute ? nav.kyc.path : tradingRoute ? nav.accounts.path : approvalRoute ? nav.approvals.path : roleRoute ? nav.roles.path : salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
+    className:'sa', navigation: close => <Navigation path={withdrawalRoute ? nav.withdrawals.path : depositRoute ? nav.deposits.path : kycRoute ? nav.kyc.path : tradingRoute ? nav.accounts.path : approvalRoute ? nav.approvals.path : roleRoute ? nav.roles.path : salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
     heading: <><SiteLink href={nav.home.path} className="sa-brand"><img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" /></SiteLink>
       <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
     tools, profileLabel:'SA Super Admin Platform Owner profile menu', profile:<span className="sa-profile"> Super Admin <small>Platform Owner</small></span>,
   }}>
-    {toggle => depositRoute ? !hasPermission(session,'deposits:view') ?
+    {toggle => withdrawalRoute ? !hasPermission(session,'withdrawals:view') ?
+      <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>Withdrawal management access is unavailable.</p></GlassPanel> :
+      path === nav.withdrawals.path ? <WithdrawalDirectory service={withdrawals} revision={revision} navigation={withdrawalNavigation} setNavigation={setWithdrawalNavigation}/> :
+      <WithdrawalDetails key={withdrawalId} id={withdrawalId} service={withdrawals} session={session} revision={revision}/> :
+      depositRoute ? !hasPermission(session,'deposits:view') ?
       <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>Deposit management access is unavailable.</p></GlassPanel> :
       path === nav.deposits.path ? <DepositDirectory service={deposits} revision={revision} navigation={depositNavigation} setNavigation={setDepositNavigation}/> :
       <DepositDetails key={depositId} id={depositId} service={deposits} session={session} revision={revision}/> :
