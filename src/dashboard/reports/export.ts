@@ -1,4 +1,5 @@
 import { demoNotice, type ReportSnapshot } from './model'
+export type ExportSnapshot = Omit<ReportSnapshot,'type'> & {type:string;reference?:string;filterSummary?:string[]}
 
 const safeCell = (value: string) => {
   const text = /^[\s\t\r\n]*[=+@-]/.test(value) && !/^-?\d+(\.\d+)?$/.test(value) ? "'" + value : value
@@ -7,7 +8,13 @@ const safeCell = (value: string) => {
 export function csvRows(rows:readonly (readonly string[])[]) {
   return '\uFEFF'+rows.map(row=>row.map(safeCell).join(',')).join('\r\n')
 }
-export function csvReport(s: ReportSnapshot) {
+export function csvReport(s: ExportSnapshot) {
+  if(s.reference) return csvRows([
+    ['Report reference',s.reference],['Report',s.title],['From UTC',s.from,'To UTC',s.to],
+    ['Generated UTC',s.generated],['Currency',s.currency],['Scope',s.scope],
+    ['Filters',...(s.filterSummary??[])],['Notice',s.notice],['Summary',JSON.stringify(s.summary)],
+    [],s.columns,...s.rows,
+  ])
   const meta = [s.title, s.scope, s.from, s.to, s.generated, s.currency, s.notice, JSON.stringify(s.summary)]
   const rows = [
     ['Report', 'Scope', 'From UTC', 'To UTC', 'Generated UTC', 'Report currency', 'Notice', 'Summary', ...s.columns],
@@ -50,8 +57,8 @@ async function logoHex() {
   const data = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1])
   return Array.from(data, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('') + '>'
 }
-export async function pdfReport(s: ReportSnapshot) {
-  const logo = await logoHex()
+export async function pdfReport(s: ExportSnapshot) {
+  const logo = await logoHex().catch(()=>null)
   const pages: string[] = []
   let commands = '',
     y = 0,
@@ -60,7 +67,7 @@ export async function pdfReport(s: ReportSnapshot) {
     'BT /F1 ' + size + ' Tf 0.1 0.1 0.1 rg 1 0 0 1 ' + x + ' ' + at + ' Tm (' + escape(value) + ') Tj ET\n'
   function page() {
     if (commands) pages.push(commands)
-    commands = 'q 105 0 0 35 40 785 cm /Logo Do Q\n0.93 0.12 0.21 rg 40 773 515 2 re f\n'
+    commands = (logo?'q 105 0 0 35 40 785 cm /Logo Do Q\n':text(40,800,18,'Foxnance'))+'0.93 0.12 0.21 rg 40 773 515 2 re f\n'
     commands += text(40, 751, 16, s.title)
     commands += text(40, 732, 9, demoNotice)
     commands += text(40, 716, 9, s.from + ' to ' + s.to + ' UTC | ' + s.scope + ' | ' + s.currency)
@@ -77,6 +84,8 @@ export async function pdfReport(s: ReportSnapshot) {
     y -= 14
   }
   page()
+  if(s.reference) line('Report reference: '+s.reference)
+  for(const filter of s.filterSummary??[]) for(const l of wrap(filter,75)) line(l)
   for (const l of wrap(s.notice, 75)) line(l)
   for (const item of s.summary) for (const l of wrap(item.label + ': ' + item.value, 75)) line(l)
   y -= 8
@@ -109,12 +118,12 @@ export async function pdfReport(s: ReportSnapshot) {
   add('<< /Type /Catalog /Pages 2 0 R >>')
   add('')
   add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>')
-  add(
+  add(logo?
     '<< /Type /XObject /Subtype /Image /Width 580 /Height 192 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length ' +
       logo.length +
       ' >>\nstream\n' +
       logo +
-      '\nendstream',
+      '\nendstream':'<< >>',
   )
   const ids: number[] = []
   pages.forEach((content, i) => {
@@ -141,7 +150,7 @@ export async function pdfReport(s: ReportSnapshot) {
   pdf += 'trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF'
   return new Blob([pdf], { type: 'application/pdf' })
 }
-export function downloadReport(blob: Blob, s: Pick<ReportSnapshot,'type'|'from'|'to'>, extension: 'pdf' | 'csv') {
+export function downloadReport(blob: Blob, s: {type:string;from:string;to:string}, extension: 'pdf' | 'csv') {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

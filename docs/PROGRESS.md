@@ -687,3 +687,16 @@ Phase 4.1.5 is ready for local review. Phase 4.1.6 Withdraw Funds awaits approva
 - PASS for Chrome, Edge, Firefox and WebKit publication, participation, pause, terms and cross-tab workflows. Chrome covered 320–1920px including 820/821/822px, touch emulation and axe checks. Visual QA corrected date input normalization, tablet cards, editor close positioning and review text layout.
 - Existing Chrome dashboard, client promotions, partner, financial, approval, role, sales and assistant regressions passed. The foundation test initially expected an upcoming page for Promotions; its updated route assertion passed on rerun.
 - Development preview uses `http://127.0.0.1:5260/super-admin/promotions`. The final demo preview uses `http://127.0.0.1:4270/super-admin/promotions`. Screenshots stay in ignored `.tools/qa/promotion-management/`. Browser-local storage is limited to one origin and profile, and tabs can race without Web Locks. Production authorization, durable audit and separate reviewers remain future work. Reports & Analytics and CMS are deferred.
+## Phase 4.2.14 — Reports & Analytics
+
+- Added the platform reporting dashboard, source-backed library, configuration,
+  snapshot preview, PDF/CSV exports and local generation history.
+- Shared financial oversight defines completed live funding and coverage.
+  Current counts, reservations and simulated review outcomes remain separate.
+- Platform permissions are checked at route, generation, data and export
+  boundaries. Client reporting remains owner-scoped. Report snapshots stay in
+  memory and local history stores metadata only.
+- Focused service and browser tests cover permissions, shared data, exports,
+  responsive widths, accessibility and same-origin history updates. Browser
+  storage is limited to one profile and origin. Production requires server
+  authorization and durable audit. CMS remains deferred.

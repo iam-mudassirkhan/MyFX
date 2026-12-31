@@ -468,3 +468,57 @@ Catalog writes store configuration, review metadata and administrative events to
 Production requires server-side authorization and resource scope, transactional version checks, immutable terms and acceptance records, secure auditing, separate reviewers and bounded queries. No real bonus, trading credit, cash reward, legal terms, payment or commission is issued. Reports & Analytics and CMS remain deferred.
 
 Focused checks use `node tests/promotion-management-service.mjs` and `node tests/promotion-management.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots remain in ignored `.tools/qa/promotion-management/`.
+## Phase 4.2.14 — Reports & Analytics
+
+The platform workspace lives at `/super-admin/reports`, with configuration at
+`/super-admin/reports/generate/:type`, session previews at
+`/super-admin/reports/preview/:reference`, and local metadata at
+`/super-admin/reports/history`. Client Reports & Statements remains owner-scoped.
+The platform adapter uses the existing directory, trading account, KYC, partner,
+promotion, approval and financial oversight services. No financial or identity
+repository is copied. The directory includes explicitly marked simulated entries;
+only shared identities contribute to registered-client and account KPIs.
+
+The library supports deposits, withdrawals, unified transactions, transfers,
+account activity statements, reservations, reconciliation observations, clients,
+verification, trading accounts, commissions, referrals, affiliates, promotion
+participation, campaign counts and approval reviews. Account statements contain
+recorded activity, not a verified opening/closing balance. A staff activity
+report and trading performance are unavailable here. Campaign counts do not
+represent conversion, revenue or trading volume.
+
+Current-state counts and reservation records are independent of the selected
+period. Dated reports use UTC calendar days with an inclusive start and an
+exclusive midnight after the end date, limited to 366 days. Completed financial
+records use the recorded completion time and are excluded from dated results
+when that time is unavailable. Other financial rows use submission time.
+The funding chart and KPIs use the shared financial oversight calculation.
+Completed live deposits use credited amounts and completed live withdrawals use
+payout amounts excluding fees. Pending and review-only decisions do not settle
+funds. Transfers are separate source records and never external funding. USD is
+the supported currency, with exact integer minor-unit arithmetic. Legacy
+coverage gaps are shown on the dashboard. No currency conversion is performed.
+
+Generation validates report types, UTC dates, supported filters and referenced
+owners/accounts. Platform access requires the authorized Super Admin session,
+`reports:view` and the relevant domain permissions; generation, export and
+history have separate permissions. Financial exports also require financial
+oversight export permission, and client directory exports require client export
+permission. Preview role policies grant no actual access.
+
+Preview and PDF/CSV exports share a copied snapshot in memory. PDF uses the
+existing branded, paginated renderer with a text fallback if the logo fails.
+CSV uses UTF-8 BOM, quoted cells and spreadsheet formula protection. Exports
+contain the full snapshot, excluding credentials, contact details, document
+payloads and private notes. Reports are simulated and unofficial.
+
+Local storage contains at most 100 generation metadata entries, including
+actor, period, filter names and count. It contains no report rows or reference
+filter values. After refresh, history can configure a fresh report; it cannot
+reproduce the old snapshot. Up to ten snapshots are retained in the current
+workspace instance. Cross-tab revisions refresh local views on the same origin
+and browser profile. Web Locks serialize writes where available. Without them,
+separate tabs can race. Local storage and demo permissions are not a security or
+tamper-proof audit boundary. Production requires server-side authorization,
+resource scoping, validated reporting queries, durable audit and protected
+export delivery.

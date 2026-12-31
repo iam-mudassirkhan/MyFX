@@ -43,7 +43,7 @@ try {
       const links=page.locator('.portal-sidebar .portal-nav-link')
       for(let i=1;i<18;i++){
         await links.nth(i).click()
-        await page.getByRole('heading',{name:i===1?'Users & Clients':i===2?'Admin Management':i===3?'Sales Team':i===4?'Trading Accounts':i===5?'KYC / Verification':i===6?'Deposits':i===7?'Withdrawals':i===8?'IB & Partners':i===9?'Promotions Management':i===13?'Roles & Permissions':i===14?'Approval Center':i===17?'Financial Oversight':'Upcoming module',exact:true}).waitFor()
+        await page.getByRole('heading',{name:i===1?'Users & Clients':i===2?'Admin Management':i===3?'Sales Team':i===4?'Trading Accounts':i===5?'KYC / Verification':i===6?'Deposits':i===7?'Withdrawals':i===8?'IB & Partners':i===9?'Promotions Management':i===10?'Reports & Analytics':i===13?'Roles & Permissions':i===14?'Approval Center':i===17?'Financial Oversight':'Upcoming module',exact:true}).waitFor()
         assert.equal(await links.nth(i).getAttribute('aria-current'),'page')
         if(i===3) {
           assert.equal(new URL(page.url()).pathname,'/super-admin/sales')

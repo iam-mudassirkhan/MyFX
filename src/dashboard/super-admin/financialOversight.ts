@@ -176,6 +176,10 @@ export function createFinancialOversight(session:PortalSession,services:PortalSe
       financialRowDate(a).localeCompare(financialRowDate(b))) || a.id.localeCompare(b.id))
   }
   return {
+    async reportRows(signal:AbortSignal) {
+      auth('financial-oversight:history:view',signal)
+      return (await load(signal)).rows
+    },
     async summary(period:FinancialPeriod,signal:AbortSignal) {return summarizeFinancial((await load(signal)).rows,period)},
     async fundingComparison(period:FinancialPeriod,signal:AbortSignal) {
       const {rows}=await load(signal),{start,previous}=boundaries(period)
