@@ -39,6 +39,9 @@ import { initialWithdrawalNavigation } from './withdrawalNavigation'
 import { createFinancialOversight } from './financialOversight'
 import { FinancialDirectory, FinancialDetails } from './FinancialOversightPages'
 import { initialFinancialNavigation } from './financialNavigation'
+import { createPartnerManagement } from './partnerManagement'
+import { PartnerDirectory, PartnerDetails } from './PartnerManagementPages'
+import { initialPartnerNavigation } from './partnerNavigation'
 import { KycDirectory, KycDetails } from './KycPages'
 import { initialKycNavigation } from './kycNavigation'
 import { createTradingManagement } from './tradingManagement'
@@ -82,6 +85,7 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const [depositNavigation,setDepositNavigation] = useState(initialDepositNavigation)
   const [withdrawalNavigation,setWithdrawalNavigation] = useState(initialWithdrawalNavigation)
   const [financialNavigation,setFinancialNavigation] = useState(initialFinancialNavigation)
+  const [partnerNavigation,setPartnerNavigation] = useState(initialPartnerNavigation)
   const [tradingNavigation,setTradingNavigation] = useState(initialTradingNavigation)
   const [roleNavigation,setRoleNavigation] = useState(initialRoleNavigation)
   const service = useMemo(() => createPlatformService(session,services),[session,services])
@@ -92,6 +96,10 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const roleService = useMemo(() => createRoleManagement(session,adminService,salesService),[session,adminService,salesService])
   const approvals = useMemo(() => createApprovalCenter(session,services,directory),[session,services,directory])
   const financial = useMemo(() => createFinancialOversight(session,services,directory,approvals),[session,services,directory,approvals])
+  const partners = useMemo(() => createPartnerManagement(session,services),[session,services])
+  const partnerRoute = path===nav.partners.path || path.startsWith(nav.partners.path+'/')
+  let partnerId=''
+  try { partnerId=decodeURIComponent(path.slice(nav.partners.path.length+1)) } catch { /* Unavailable reference. */ }
   const financialRoute = path === nav.financial.path || path.startsWith(nav.financial.path+'/')
   let financialId = ''
   try { financialId=decodeURIComponent(path.slice(nav.financial.path.length+1)) } catch { /* Unavailable reference. */ }
@@ -142,12 +150,16 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
     </PortalMenu>
   </>
   return <PortalShell session={session} revision={revision} path={path} service={services.dashboard} signOut={signOut} options={{
-    className:'sa', navigation: close => <Navigation path={withdrawalRoute ? nav.withdrawals.path : depositRoute ? nav.deposits.path : kycRoute ? nav.kyc.path : tradingRoute ? nav.accounts.path : approvalRoute ? nav.approvals.path : roleRoute ? nav.roles.path : salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
+    className:'sa', navigation: close => <Navigation path={partnerRoute ? nav.partners.path : withdrawalRoute ? nav.withdrawals.path : depositRoute ? nav.deposits.path : kycRoute ? nav.kyc.path : tradingRoute ? nav.accounts.path : approvalRoute ? nav.approvals.path : roleRoute ? nav.roles.path : salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
     heading: <><SiteLink href={nav.home.path} className="sa-brand"><img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" /></SiteLink>
       <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
     tools, profileLabel:'SA Super Admin Platform Owner profile menu', profile:<span className="sa-profile"> Super Admin <small>Platform Owner</small></span>,
   }}>
-    {toggle => financialRoute ? !hasPermission(session,'financial-oversight:view') ||
+    {toggle => partnerRoute ? !hasPermission(session,'partners:view') ?
+      <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>Partner management access is unavailable.</p></GlassPanel> :
+      path===nav.partners.path ? <PartnerDirectory service={partners} navigation={partnerNavigation} setNavigation={setPartnerNavigation} revision={revision}/> :
+      <PartnerDetails key={partnerId} service={partners} id={partnerId} session={session} revision={revision}/> :
+      financialRoute ? !hasPermission(session,'financial-oversight:view') ||
       path!==nav.financial.path && !hasPermission(session,'financial-oversight:history:view') ?
       <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>Financial oversight access is unavailable.</p></GlassPanel> :
       path===nav.financial.path ? <FinancialDirectory service={financial} session={session} revision={revision}

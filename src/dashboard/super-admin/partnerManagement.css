@@ -1,0 +1,28 @@
+.partner-admin { min-width:0 }
+.partner-admin .partner-metrics { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.partner-metrics .sc-metric { display:flex; align-items:center; gap:12px; padding:16px!important; min-height:78px }
+.partner-metrics .sc-metric>svg { color:#ff5269; flex-shrink:0 }
+.partner-metrics .sc-metric span { display:grid; gap:4px; min-width:0 }
+.partner-metrics strong,.partner-admin .sc-fields dd,.partner-admin td { overflow-wrap:anywhere }
+.partner-admin .sc-client-header h2 { overflow-wrap:anywhere }
+.partner-admin .sc-table-scroll { max-width:100% }
+.partner-admin .sa-badge { white-space:nowrap }
+.partner-admin .sc-actions,.partner-admin .sc-row-actions { flex-wrap:wrap }
+.partner-admin details summary { cursor:pointer; color:#ff9eaa }
+.partner-copy { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap }
+.partner-copy small { color:var(--brand-text-secondary) }
+.partner-admin :focus-visible { outline:2px solid #ff6378; outline-offset:3px }
+@media(max-width:900px) {
+  .partner-admin .partner-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(min-width:651px) and (max-width:1100px) {
+  .partner-admin .partner-admin-table { min-width:900px }
+}
+@media(max-width:650px) {
+  .partner-metrics .sc-metric { padding:10px!important; gap:7px; align-items:flex-start; min-height:80px }
+  .partner-metrics .sc-metric svg { width:17px; height:17px }
+  .partner-metrics .sc-metric strong { font-size:18px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .partner-admin * { transition:none!important; scroll-behavior:auto!important }
+}

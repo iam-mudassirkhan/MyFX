@@ -3,6 +3,11 @@ import type { PortalSession, Permission } from './domain'
 export function hasPermission(session: PortalSession, permission: Permission):boolean {
   switch (permission) {
     case 'platform:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes(permission)
+    case 'partners:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes('clients:view') && session.permissions.includes(permission)
+    case 'partners:review':
+    case 'partners:notes:create':
+    case 'partners:history:view':
+      return hasPermission(session,'partners:view') && session.permissions.includes(permission)
     case 'clients:view': return session.role === 'SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes(permission)
     case 'financial-oversight:view':
       return session.role==='SUPER_ADMIN' && ['platform:view','clients:view','deposits:view','withdrawals:view','trading-accounts:view',permission].every(p=>session.permissions.includes(p as Permission))

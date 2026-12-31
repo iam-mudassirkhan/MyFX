@@ -24,7 +24,8 @@ function demoSession(role: Role): PortalSession {
         'sales-team:manage-status', 'sales-team:assign', 'sales-team:history:view', 'admins:view', 'admins:invite', 'admins:edit', 'admins:manage-status',
         'admins:assign-role', 'admins:history:view', 'clients:view', 'clients:manage-status', 'clients:notes:view',
         'clients:notes:create', 'clients:assign', 'clients:history:view', 'clients:export',
-        'financial-oversight:view', 'financial-oversight:history:view', 'financial-oversight:export'] : [],
+        'financial-oversight:view', 'financial-oversight:history:view', 'financial-oversight:export',
+        'partners:view', 'partners:review', 'partners:notes:create', 'partners:history:view'] : [],
   }
 }
 

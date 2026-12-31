@@ -419,3 +419,27 @@ CSV export includes all matching authorized rows, UTC period, filters and a simu
 Same-origin financial and approval revision events refresh the views. Browser storage is editable and specific to a browser profile and origin. Production requires server-side tenant and resource authorization, bounded server queries, durable export auditing, signed provider evidence, transactional ledger reconciliation and separate maker-checker execution controls. No payments, balance edits or repairs are available here. IB & Partners Management remains deferred.
 
 Focused checks use `node tests/financial-oversight-service.mjs` and `node tests/financial-oversight.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots are kept in the ignored `.tools/qa/financial-oversight/` directory.
+
+## Phase 4.2.12 — IB & Partners Management
+
+### Shared sources and identity
+
+`/super-admin/partners` and `/super-admin/partners/:partnerId` use the existing owner-scoped `PartnerService.read` and the shared partner domain. The current adapter exposes one registered demo client owner and its IB profile. The client ID, IB ID, referral code, direct referral IDs, affiliate IDs, campaign IDs and commission IDs remain distinct. The client link is resolved through the registered owner. Masked referrals are sample-only and have no authoritative mapping to Client Details. Sales representatives are not IB partners.
+
+The directory counts the one shared profile, active source profiles and distinct direct referral IDs. Direct affiliate counts come from the source network. Validation rejects foreign parents, duplicate references, invalid campaign links and duplicate commission events. The source provides one network level only. Affiliate referral counts are source-reported. The adapter does not create additional partners or copy books.
+
+### Commissions and review
+
+Commission totals use the existing validated integer USD minor units and lifecycle. Approved means currently Approved and unpaid. Paid is a separate historical source status. Pending and Rejected are excluded from approved totals. No rates or commissions are calculated from funding. The client source indicators are simulated and do not verify settlement.
+
+Partner applications and campaigns remain in the existing client service. The current default profile is Active, so application submission is available only for a Not enrolled fixture. Campaign creation refreshes the admin view through the existing partner revision event. The Approval Center has no partner or commission decision contract. This module records private administrative review requests and notes without changing the source status, granting access, paying commissions or creating balance movements.
+
+### Access and persistence
+
+Only the authorized Super Admin demo session receives `partners:view`, `partners:review`, `partners:notes:create` and `partners:history:view`. Route and service checks require the view permission and the relevant action permission. The actor comes from the session. Client access remains owner-scoped.
+
+The versioned `foxnance.demo-partner-management.v1` key stores only administrative state and private events. Events contain operation ID, partner ID, actor, timestamp, previous/new state and reason. Writes validate records, reject duplicate operations and stale versions or source revisions, and use Web Locks where available. Same-origin events and storage notifications refresh views. Without browser locking, tabs may race. Source and administrative storage are separate and cannot be updated atomically. Local storage is editable and limited to one browser profile and origin.
+
+Production requires server-side identity and resource authorization, secure private audit storage, transactional version checks, validated attribution and cycle prevention, and independently verified commission events. Real settlement, payout and approval execution remain unavailable. Promotions Management and Reports & Analytics remain deferred.
+
+Focused checks use `node tests/partner-management-service.mjs` and `node tests/partner-management.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots stay outside Git in `.tools/qa/partner-management/`.
