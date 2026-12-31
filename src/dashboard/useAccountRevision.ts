@@ -6,6 +6,7 @@ import { partnerEvent, partnerPrefix } from './partner/mock'
 import { workspaceEvent, workspacePrefix } from './clientWorkspace/store'
 const promotionEvent = 'foxnance:promotions-changed'
 const promotionPrefix = 'foxnance.demo-promotions.v1.'
+const campaignCatalog = ['foxnance:promotion-catalog-changed','foxnance.demo-promotion-catalog.v1'] as const
 const roleTemplates = ['foxnance:role-templates-changed', 'foxnance.demo-role-templates.v1'] as const
 const approvals = ['foxnance:approvals-changed', 'foxnance.demo-approvals.v1'] as const
 const sales = ['foxnance:sales-team-changed', 'foxnance.demo-sales-team.v1'] as const
@@ -37,7 +38,7 @@ const finance = [financialStoreEvent, financialStorePrefix] as const
 const verification = [kycStoreEvent, kycStorePrefix] as const
 const accounts = [accountStoreEvent, accountStorePrefix] as const
 const generalStore = revisionStore([['foxnance:partner-management-changed','foxnance.demo-partner-management.v1'], ['foxnance:trading-oversight-changed', 'foxnance.demo-trading-oversight.v1'], finance, verification, accounts, administration, administrators, sales, roleTemplates, approvals, [partnerEvent, partnerPrefix],
-  [promotionEvent, promotionPrefix], [workspaceEvent, workspacePrefix]])
+  [promotionEvent, promotionPrefix], campaignCatalog, [workspaceEvent, workspacePrefix]])
 const fundingStore = revisionStore([finance, verification, accounts])
 const financeStore = revisionStore([finance])
 const verificationStore = revisionStore([verification])

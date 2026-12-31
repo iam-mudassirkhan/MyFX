@@ -443,3 +443,28 @@ The versioned `foxnance.demo-partner-management.v1` key stores only administrati
 Production requires server-side identity and resource authorization, secure private audit storage, transactional version checks, validated attribution and cycle prevention, and independently verified commission events. Real settlement, payout and approval execution remain unavailable. Promotions Management and Reports & Analytics remain deferred.
 
 Focused checks use `node tests/partner-management-service.mjs` and `node tests/partner-management.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots stay outside Git in `.tools/qa/partner-management/`.
+## Phase 4.2.13 — Promotions & Campaign Management
+
+### Shared catalog and lifecycle
+
+`/super-admin/promotions` and `/super-admin/promotions/:campaignId` use the same resolved campaign catalog as the Client Dashboard. The immutable seed in `promotions/config.ts` is combined with validated, versioned local overrides in `foxnance.demo-promotion-catalog.v1`. Existing campaign references and participation and benefit storage keys remain unchanged. Only the registered demo client's shared participation book is available for oversight. Hidden drafts never appear in the client campaign library.
+
+Effective availability uses the existing UTC start/end rules. A scheduled campaign becomes active when its start is reached. Public active and scheduled counts use effective availability and visibility; participation metrics count source records for the registered demo client. Date filters select campaign start dates inclusively.
+
+Create and duplicate produce drafts. Drafts and paused campaigns can be edited. Pause stops new participation, and cancellation removes the campaign from the public library. Existing participation and non-financial benefit records remain intact. Resume requires a valid current period and a new simulated review. Expired campaigns cannot be activated by a status toggle. Editing a campaign clears its pending or approved review.
+
+### Review, terms and eligibility
+
+The Approval Center's promotions rule is a preview-only configuration with no campaign request source. This module therefore records an explicitly local publication review in the campaign catalog. Request, simulated approval and publish/resume are separate actions. Approval requires `approvals:review`; an approval alone cannot publish. The shared preview rule cannot disable this workflow. The single demo Super Admin can perform these simulated steps, so this is not production maker-checker enforcement.
+
+Eligibility uses the existing KYC, live-account, partner and USD context and the shared eligibility engine. The requirements-only preview ignores schedule and visibility. Actual client submissions recheck availability, ownership, requirements and duplicate participation. Changing conditions creates an immutable terms version; prior participation records retain their terms ID and version. Published campaigns must be paused before editing. Benefits remain recognition or access only, with no financial execution.
+
+### Access, persistence and safety
+
+Management permissions are `promotions:view`, `promotions:create`, `promotions:edit`, `promotions:manage-status`, `promotions:participations:view` and `promotions:history:view`. They are granted to the Super Admin demo session only and checked at route and service boundaries. Actor identity comes from that session. Existing client access remains owner-scoped.
+
+Catalog writes store configuration, review metadata and administrative events together, with operation IDs and version checks. Same-origin revision events and storage notifications refresh both dashboards. Web Locks coordinate catalog and participation writes where available. Without browser locks, separate tabs can race. Browser storage is editable and limited to a browser profile and origin. It provides no durable or tamper-proof audit.
+
+Production requires server-side authorization and resource scope, transactional version checks, immutable terms and acceptance records, secure auditing, separate reviewers and bounded queries. No real bonus, trading credit, cash reward, legal terms, payment or commission is issued. Reports & Analytics and CMS remain deferred.
+
+Focused checks use `node tests/promotion-management-service.mjs` and `node tests/promotion-management.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots remain in ignored `.tools/qa/promotion-management/`.

@@ -1,6 +1,6 @@
 import { browserMockStorage, withMockLock, type MockStoragePort } from '../mockStorage'
 import type { PortalNotification } from '../domain'
-import { campaigns } from './config'
+import { campaignStoreKey, readCampaignCatalog } from './catalog'
 import type { BenefitState, Campaign, CampaignState, CampaignView, Eligibility, Participation, ParticipationState,
   PromotionalBenefit, PromotionService, PromotionSnapshot, StatusEvent } from './model'
 
@@ -14,6 +14,7 @@ type Dependencies = {
   notify?: () => void
   clock?: () => Date
   campaigns?: readonly Campaign[]
+  catalogStorage?: () => MockStoragePort | null
 }
 type Book = { version: 1; owner: string; participations: Participation[]; benefits: PromotionalBenefit[] }
 const pTransitions: Record<ParticipationState, readonly ParticipationState[]> = {
@@ -62,7 +63,8 @@ function validHistory<S extends string>(history: StatusEvent<S>[], status: S, tr
 }
 const idPattern = /^[a-zA-Z0-9-]{8,100}$/
 export function createPromotionService(deps: Dependencies): PromotionService {
-  const catalog = deps.campaigns ?? campaigns
+  const catalog = () => deps.campaigns ?? readCampaignCatalog(deps.catalogStorage).campaigns
+  const terms = () => deps.campaigns ? deps.campaigns.map(c=>c.terms) : readCampaignCatalog(deps.catalogStorage).terms
   const storage = deps.storage ?? browserMockStorage
   const now = deps.clock ?? (() => new Date())
   const memory = new Map<string, string>()
@@ -82,8 +84,8 @@ export function createPromotionService(deps: Dependencies): PromotionService {
     const b: PromotionalBenefit = { id: p.benefitId, owner, campaignId: p.campaignId, participationId: p.id,
       kind: 'recognition', status: 'expired', createdAt: p.acceptedAt,
       history: [{ status: 'pending', at: p.acceptedAt }, { status: 'expired', at: '2024-06-01T09:00:00Z' }] }
-    return { version: 1, owner, participations: catalog.some(c => c.id === 'archive') ? [p] : [],
-      benefits: catalog.some(c => c.id === 'archive') ? [b] : [] }
+    return { version: 1, owner, participations: catalog().some(c => c.id === 'archive') ? [p] : [],
+      benefits: catalog().some(c => c.id === 'archive') ? [b] : [] }
   }
   function read(owner: string): Book {
     let raw: string | null
@@ -94,9 +96,9 @@ export function createPromotionService(deps: Dependencies): PromotionService {
     if (b.version !== 1 || b.owner !== owner || !Array.isArray(b.participations) || !Array.isArray(b.benefits)) throw Error('Invalid promotion data')
     const ids = new Set<string>(), campaignIds = new Set<string>(), benefitIds = new Set<string>()
     for (const p of b.participations) {
-      const c = catalog.find(x => x.id === p.campaignId)
+      const c = catalog().find(x => x.id === p.campaignId)
       if (!c || p.owner !== owner || !idPattern.test(p.id) || ids.has(p.id) || campaignIds.has(p.campaignId) ||
-        p.termsId !== c.terms.id || !p.termsVersion || !dateValid(p.acceptedAt) || !validHistory(p.history, p.status, pTransitions) ||
+        !terms().some(t=>t.campaignId===p.campaignId && t.id===p.termsId && t.version===p.termsVersion) || !dateValid(p.acceptedAt) || !validHistory(p.history, p.status, pTransitions) ||
         p.history[0].status !== 'requested' || benefitIds.has(p.benefitId)) throw Error('Invalid participation')
       ids.add(p.id); campaignIds.add(p.campaignId); benefitIds.add(p.benefitId)
     }
@@ -121,24 +123,31 @@ export function createPromotionService(deps: Dependencies): PromotionService {
     const context = await deps.context(owner, signal)
     signal.throwIfAborted()
     const b = read(owner), time = now()
-    return { campaigns: catalog.filter(visible).map(c => view(c, b, context, time)), participations: b.participations, benefits: b.benefits }
+    const resolved=catalog()
+    return { campaigns: resolved.filter(visible).map(c => view(c, b, context, time)), participations: b.participations, benefits: b.benefits,
+      historicalCampaigns:resolved.filter(c=>!visible(c) && b.participations.some(p=>p.campaignId===c.id))
+        .map(c=>({id:c.id,title:'Archived campaign'})) }
   }
   return {
     snapshot,
     async details(owner, id, signal) { return (await snapshot(owner, signal)).campaigns.find(v => v.campaign.id === id) ?? null },
     async participation(owner, id, signal) {
       const s = await snapshot(owner, signal), p = s.participations.find(x => x.id === id)
-      const benefit = s.benefits.find(x => x.id === p?.benefitId), campaign = catalog.find(x => x.id === p?.campaignId)
-      return p && benefit && campaign && visible(campaign) ? { participation: p, benefit, campaign } : null
+      const benefit = s.benefits.find(x => x.id === p?.benefitId), campaign = catalog().find(x => x.id === p?.campaignId)
+      if(!p || !benefit || !campaign) return null
+      if(visible(campaign)) return {participation:p,benefit,campaign:{id:campaign.id,title:campaign.title,benefit:campaign.benefit}}
+      const accepted=terms().find(t=>t.id===p.termsId && t.version===p.termsVersion && t.campaignId===p.campaignId)
+      return accepted?{participation:p,benefit,campaign:{id:campaign.id,title:'Archived campaign',
+        benefit:{kind:benefit.kind,description:'Historical non-financial benefit'}}}:null
     },
     async participate(owner, request, signal) {
       check(owner, signal)
       if (!idPattern.test(request.requestId) || request.accepted !== true) throw Error('Accept the displayed demo terms first.')
-      return withMockLock(key(owner), async () => {
+      return withMockLock(campaignStoreKey,()=>withMockLock(key(owner), async () => {
         check(owner, signal)
         const context = await deps.context(owner, signal)
         signal.throwIfAborted()
-        const b = read(owner), c = catalog.find(x => x.id === request.campaignId && visible(x))
+        const b = read(owner), c = catalog().find(x => x.id === request.campaignId && visible(x))
         if (!c) throw Error('Campaign unavailable.')
         const existing = b.participations.find(p => p.id === 'part-' + request.requestId)
         if (existing) {
@@ -159,14 +168,14 @@ export function createPromotionService(deps: Dependencies): PromotionService {
         catch { throw Error('Unable to save the demo request. Please retry.') }
         deps.notify?.()
         return next
-      })
+      }))
     },
     async activity(owner, signal): Promise<PortalNotification[]> {
       check(owner, signal)
       return read(owner).participations.flatMap(p => {
         // The preloaded archive is history, not a newly delivered notification.
         if (p.id === 'part-sample-archive') return []
-        const c = catalog.find(x => x.id === p.campaignId)
+        const c = catalog().find(x => x.id === p.campaignId)
         if (!c || !visible(c)) return []
         return p.history.filter(h => h.status !== 'requested').map(h => ({
           id: 'promotion-' + p.id + '-' + h.status, title: 'Promotion · ' + h.status.replaceAll('_', ' '),

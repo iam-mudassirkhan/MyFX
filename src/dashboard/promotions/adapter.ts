@@ -1,5 +1,19 @@
 import type { PortalServices } from '../domain'
 import type { PromotionService } from './model'
+import type { EligibilityContext } from './service'
+
+export async function promotionContext(s:PortalServices,owner:string,signal:AbortSignal):Promise<EligibilityContext> {
+  const [accounts, verification, partner] = await Promise.all([
+    s.accounts.list(owner, signal), s.verification.eligibility(owner, signal), s.partner.read(owner, signal),
+  ])
+  return {
+    kyc: verification.verificationStatus === 'approved' ? 'approved'
+      : verification.state === 'verification_pending' ? 'pending'
+      : verification.state === 'restricted' ? 'restricted' : 'required',
+    activeLive: accounts.items.some(a => a.kind === 'live' && a.status === 'active'),
+    partner: partner.profile.status === 'Active', currency: 'USD',
+  }
+}
 
 // Lazy adapter keeps campaign configuration and persistence out of the portal entry chunk.
 export function createPromotionAdapter(services: () => PortalServices): PromotionService {
@@ -8,19 +22,7 @@ export function createPromotionAdapter(services: () => PortalServices): Promotio
     return instance ??= import('./service').then(({ createPromotionService, promotionEvent }) => createPromotionService({
       authorize: owner => owner === 'demo-client',
       notify: () => { if (typeof window !== 'undefined') window.dispatchEvent(new Event(promotionEvent)) },
-      async context(owner, signal) {
-        const s = services()
-        const [accounts, verification, partner] = await Promise.all([
-          s.accounts.list(owner, signal), s.verification.eligibility(owner, signal), s.partner.read(owner, signal),
-        ])
-        return {
-          kyc: verification.verificationStatus === 'approved' ? 'approved'
-            : verification.state === 'verification_pending' ? 'pending'
-            : verification.state === 'restricted' ? 'restricted' : 'required',
-          activeLive: accounts.items.some(a => a.kind === 'live' && a.status === 'active'),
-          partner: partner.profile.status === 'Active', currency: 'USD',
-        }
-      },
+      context: (owner,signal)=>promotionContext(services(),owner,signal),
     })).catch(error => { instance = undefined; throw error })
   }
   return {

@@ -26,11 +26,12 @@ export interface PromotionalBenefit {
   status: BenefitState; createdAt: Timestamp; history: StatusEvent<BenefitState>[]
 }
 export interface CampaignView { campaign: Campaign; eligibility: Eligibility; participation: Participation | null; availability: CampaignState }
-export interface PromotionSnapshot { campaigns: CampaignView[]; participations: Participation[]; benefits: PromotionalBenefit[] }
+export interface PromotionSnapshot { campaigns: CampaignView[]; participations: Participation[]; benefits: PromotionalBenefit[];
+  historicalCampaigns: {id:string;title:string}[] }
 export interface PromotionService {
   snapshot(owner: string, signal: AbortSignal): Promise<PromotionSnapshot>
   details(owner: string, id: string, signal: AbortSignal): Promise<CampaignView | null>
-  participation(owner: string, id: string, signal: AbortSignal): Promise<{ participation: Participation; benefit: PromotionalBenefit; campaign: Campaign } | null>
+  participation(owner: string, id: string, signal: AbortSignal): Promise<{ participation: Participation; benefit: PromotionalBenefit; campaign: Pick<Campaign,'id'|'title'|'benefit'> } | null>
   participate(owner: string, request: { campaignId: string; termsVersion: string; accepted: boolean; requestId: string }, signal: AbortSignal): Promise<Participation>
   activity(owner: string, signal: AbortSignal): Promise<PortalNotification[]>
 }

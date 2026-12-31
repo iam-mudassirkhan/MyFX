@@ -168,7 +168,8 @@ function Bonuses({ data }: { data: PromotionSnapshot }) {
   const [page, setPage] = useState(0)
   const size = 8
   const rows = useMemo(() => data.participations.map(p => ({
-    p, campaign: data.campaigns.find(c => c.campaign.id === p.campaignId)?.campaign,
+    p, campaign: data.campaigns.find(c => c.campaign.id === p.campaignId)?.campaign ??
+      data.historicalCampaigns.find(c=>c.id===p.campaignId),
     benefit: data.benefits.find(b => b.id === p.benefitId),
   })).filter(r => r.campaign && r.benefit &&
     (r.campaign.title + ' ' + r.p.id).toLowerCase().includes(search.toLowerCase().trim()) &&
