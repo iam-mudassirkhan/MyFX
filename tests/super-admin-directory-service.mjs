@@ -13,7 +13,8 @@ const signal = new AbortController().signal
 assert.equal(countActiveClients([]),0)
 assert.equal(countActiveClients([{id:'a',activeLive:true},{id:'a',activeLive:true},{id:'b',activeLive:null}]),1)
 assert.equal(countActiveClients([{id:'a',activeLive:true},{id:'b',activeLive:true},{id:'c',activeLive:false},{id:'d',activeLive:null}]),2)
-const session = {role:'SUPER_ADMIN',permissions:['platform:view','clients:view']}
+const session = {role:'SUPER_ADMIN',user:{id:demoProfile('SUPER_ADMIN').id},permissions:['platform:view','clients:view','deposits:view','withdrawals:view',
+  'trading-accounts:view','financial-oversight:view','financial-oversight:history:view']}
 const directory = createClientDirectory(session,demoServices)
 const owner = demoProfile('CLIENT').id
 const first = await directory.list({},signal)

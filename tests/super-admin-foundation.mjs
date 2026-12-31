@@ -24,7 +24,7 @@ try {
       await page.waitForURL('**'+home)
       await page.reload()
       await page.getByRole('heading',{name:'Super Admin Dashboard'}).waitFor()
-      assert.equal(await page.locator('.portal-nav-link').count(),17)
+      assert.equal(await page.locator('.portal-nav-link').count(),18)
       await page.locator('.sa-board').waitFor()
       const tile=page.locator('.sa-tile').first()
       await tile.hover()
@@ -41,9 +41,9 @@ try {
       assert.equal(await page.locator('aside').isVisible(), false)
       await toggle.click()
       const links=page.locator('.portal-sidebar .portal-nav-link')
-      for(let i=1;i<17;i++){
+      for(let i=1;i<18;i++){
         await links.nth(i).click()
-        await page.getByRole('heading',{name:i===1?'Users & Clients':i===2?'Admin Management':i===3?'Sales Team':i===4?'Trading Accounts':i===5?'KYC / Verification':i===6?'Deposits':i===7?'Withdrawals':i===13?'Roles & Permissions':i===14?'Approval Center':'Upcoming module',exact:true}).waitFor()
+        await page.getByRole('heading',{name:i===1?'Users & Clients':i===2?'Admin Management':i===3?'Sales Team':i===4?'Trading Accounts':i===5?'KYC / Verification':i===6?'Deposits':i===7?'Withdrawals':i===13?'Roles & Permissions':i===14?'Approval Center':i===17?'Financial Oversight':'Upcoming module',exact:true}).waitFor()
         assert.equal(await links.nth(i).getAttribute('aria-current'),'page')
         if(i===3) {
           assert.equal(new URL(page.url()).pathname,'/super-admin/sales')
@@ -54,7 +54,7 @@ try {
           await page.getByText('Total Administrators',{exact:true}).waitFor()
         }
       }
-      await page.getByText('Back to dashboard').click()
+      await page.getByRole('link',{name:'Platform dashboard',exact:true}).click()
       const search = page.getByLabel('Search platform')
       await search.fill('MT5-784564')
       await page.locator('.sa-results a').first().waitFor()

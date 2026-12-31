@@ -30,6 +30,7 @@ export function createMockDeposits(repository: MockFinancialRepository, authoriz
     return accounts.map((account) => policy(account, kyc))
   }
   return {
+    async list(id, signal) { check(id, signal); return repository.read(id).deposits },
     async options(signal) { signal.throwIfAborted(); return options },
     accounts: eligibility,
     quote: depositQuote,

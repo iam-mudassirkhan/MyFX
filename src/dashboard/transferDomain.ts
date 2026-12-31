@@ -34,6 +34,7 @@ export interface InternalTransfer {
   history: TransferEvent[]
 }
 export interface TransferService {
+  list(owner:string,signal:AbortSignal):Promise<readonly InternalTransfer[]>
   options(signal: AbortSignal): Promise<TransferOptions>
   accounts(owner: string, signal: AbortSignal): Promise<readonly TransferAccount[]>
   quote(draft: TransferDraft, accounts: readonly TransferAccount[], options: TransferOptions): TransferQuote

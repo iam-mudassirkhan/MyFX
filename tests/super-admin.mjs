@@ -35,7 +35,7 @@ try {
   assert.equal(await page.locator('.sa-locks [role=switch][aria-readonly=true]').count(),6)
   assert.equal(await page.getByRole('switch',{name:'Deposit review approval preview'}).getAttribute('aria-checked'),'true')
   assert.equal(await page.locator('.sa-quick a').count(),6)
-  assert.equal(await page.locator('.sa .portal-sidebar .portal-nav-link > svg:first-child').count(),17)
+  assert.equal(await page.locator('.sa .portal-sidebar .portal-nav-link > svg:first-child').count(),18)
   assert.equal(await page.locator('.sa img').evaluateAll(images=>images.every(i=>i.complete && i.naturalWidth>0)),true)
   const widths=engine==='chrome'?[1440,1920,1366,1280,768,390,320,360,375,412,430,535,536,600,720,780,781,820,900,901,1024,1160,1300,1320,1340,1480,1500,1536,1600]:[1440,768,390]
   for(const width of widths){
@@ -63,8 +63,8 @@ try {
   await page.locator('input[name=from]').fill('2025-01-01')
   await page.locator('input[name=to]').fill('2025-01-31')
   await page.getByRole('button',{name:'Apply range'}).click()
-  await page.locator('.sa-kpi').nth(2).getByText('$1,500.00',{exact:true}).waitFor()
-  assert.equal(await page.locator('.sa-kpi strong').nth(3).textContent(),'$500.00')
+  await page.locator('.sa-kpi').nth(2).getByText('$0.00',{exact:true}).waitFor()
+  assert.equal(await page.locator('.sa-kpi strong').nth(3).textContent(),'$0.00')
   const graph=page.locator('.sa-graph')
   await graph.focus()
   await page.keyboard.press('Home')
@@ -94,9 +94,9 @@ try {
     for(let i=0;i<count;i++){
       const href=await links.nth(i).getAttribute('href')
       await links.nth(i).click()
-      await page.getByRole('heading',{name:href==='/super-admin/users'?'Users & Clients':href==='/super-admin/admins'?'Admin Management':href==='/super-admin/sales'?'Sales Team':href==='/super-admin/trading-accounts'?'Trading Accounts':href==='/super-admin/kyc'?'KYC / Verification':href==='/super-admin/deposits'?'Deposits':href==='/super-admin/withdrawals'?'Withdrawals':href==='/super-admin/roles'?'Roles & Permissions':href==='/super-admin/approvals'?'Approval Center':'Upcoming module',exact:true}).waitFor()
+      await page.getByRole('heading',{name:href==='/super-admin/users'?'Users & Clients':href==='/super-admin/admins'?'Admin Management':href==='/super-admin/sales'?'Sales Team':href==='/super-admin/trading-accounts'?'Trading Accounts':href==='/super-admin/kyc'?'KYC / Verification':href==='/super-admin/deposits'?'Deposits':href==='/super-admin/withdrawals'?'Withdrawals':href==='/super-admin/financial-oversight'?'Financial Oversight':href==='/super-admin/roles'?'Roles & Permissions':href==='/super-admin/approvals'?'Approval Center':'Upcoming module',exact:true}).waitFor()
       assert.equal(new URL(page.url()).pathname,href)
-      if(href==='/super-admin/trading-accounts' || href==='/super-admin/kyc' || href==='/super-admin/deposits' || href==='/super-admin/withdrawals') await page.getByText('Platform dashboard',{exact:true}).click()
+      if(href==='/super-admin/trading-accounts' || href==='/super-admin/kyc' || href==='/super-admin/deposits' || href==='/super-admin/withdrawals' || href==='/super-admin/financial-oversight') await page.getByText('Platform dashboard',{exact:true}).click()
       else await page.getByText('Back to dashboard').click()
       await page.locator('.sa-board').waitFor()
     }

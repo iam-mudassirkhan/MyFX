@@ -4,11 +4,12 @@ import { hasPermission } from '../permissions'
 import { safeAdd } from '../depositConfig'
 import { roleLabels, type Role } from '../routes'
 import type { HistoryTransaction } from '../transactionDomain'
-import { funding, simulatedAnalytics } from './analytics'
+import { simulatedAnalytics } from './analytics'
 import { previewPolicy } from './policy'
 import type { DirectoryEntry, PlatformService, Result } from './domain'
 import { createClientDirectory } from './clientDirectory'
 import { approvalPath, createApprovalCenter } from './approvalCenter'
+import { createFinancialOversight } from './financialOversight'
 
 const client = demoProfile('CLIENT')
 const owner = client.id
@@ -22,6 +23,7 @@ const users: DirectoryEntry[] = (Object.keys(joined) as Role[]).map(role => {
 export function createPlatformService(session: PortalSession, services: PortalServices): PlatformService {
   const directory = createClientDirectory(session, services)
   const center = createApprovalCenter(session,services,directory)
+  const financial = createFinancialOversight(session,services,directory,center)
   function authorize(signal: AbortSignal) {
     signal.throwIfAborted()
     if (!hasPermission(session,'platform:view')) throw new Error('Platform access required')
@@ -57,12 +59,16 @@ export function createPlatformService(session: PortalSession, services: PortalSe
   }
   return {
     async overview(period,signal) {
-      const [{ accounts, entries, approvals, approvalSummary }, clients] = await Promise.all([snapshot(signal), directory.list({size:50},signal)])
+      const fundingAvailable=hasPermission(session,'financial-oversight:view')
+      const empty={value:{minor:0,currency:'USD' as const},change:null}
+      const [{ accounts, entries, approvals, approvalSummary }, clients, funding] = await Promise.all([
+        snapshot(signal), directory.list({size:50},signal),
+        fundingAvailable?financial.fundingComparison(period,signal):Promise.resolve({deposits:empty,withdrawals:empty})])
       const live = accounts.filter(a => a.account.kind === 'live')
       return {
         clients: clients.total,
         active: live.filter(a => a.account.status === 'active').length,
-        ...funding(entries,period), ...simulatedAnalytics(period),
+        ...funding, fundingAvailable, ...simulatedAnalytics(period),
         users: { items:[...clients.items].sort((a,b) => (b.registered ?? '').localeCompare(a.registered ?? '') || a.id.localeCompare(b.id)).slice(0,5)
           .map(c => ({id:c.reference,name:c.name,type:'Client',joined:c.registered,status:c.source === 'simulated' ? 'Sample' : 'Registered',href:'/super-admin/users/'+c.id})) },
         recent: { items:entries.slice(0,5).map(({id,type,amount,createdAt,status}) =>
@@ -86,7 +92,9 @@ export function createPlatformService(session: PortalSession, services: PortalSe
         ...users.filter(u => u.type !== roleLabels.CLIENT).map(u => ({ id:u.id, label:u.name, detail:u.type, module:'users' as const,
           href:u.type === roleLabels.SALES_AGENT ? '/super-admin/sales' : u.type === roleLabels.SUPER_ADMIN ? '/super-admin/dashboard' : '/super-admin/admins' })),
         ...accounts.map(({account:a}) => ({id:a.id,label:a.reference,detail:[a.name,a.kind,a.status].join(' · '),module:'accounts' as const})),
-        ...entries.map(t => ({id:t.id,label:t.type + ' · ' + t.id,detail:t.status.replaceAll('_',' '),module:'transactions' as const})),
+          ...(hasPermission(session,'financial-oversight:view') && hasPermission(session,'financial-oversight:history:view')
+            ? entries.map(t => ({id:t.id,label:t.type + ' · ' + t.id,detail:t.status.replaceAll('_',' '),module:'transactions' as const,
+              href:'/super-admin/financial-oversight/'+encodeURIComponent(t.id)})) : []),
         ...approvals,
       ]
       const clientIds = new Set(clients.items.map(c => c.id))

@@ -58,8 +58,10 @@ function Metrics({data}: {data:Overview}) {
   const cards = [
     ['Total Clients',data.clients,'Current'],
     ['Active Accounts',data.active,'Live · Current'],
-    ['Total Deposits',money(data.deposits.value),<Delta trend={data.deposits}/>],
-    ['Total Withdrawals',money(data.withdrawals.value),<Delta trend={data.withdrawals}/>],
+    ['Completed Deposits',data.fundingAvailable?money(data.deposits.value):'Unavailable',
+      <>{data.fundingAvailable && <Delta trend={data.deposits}/>} <SiteLink href={nav.financial.path}>Financial Oversight <ArrowRight size={13}/></SiteLink></>],
+    ['Completed Withdrawals',data.fundingAvailable?money(data.withdrawals.value):'Unavailable',
+      <>{data.fundingAvailable && <Delta trend={data.withdrawals}/>} <SiteLink href={nav.financial.path}>Financial Oversight <ArrowRight size={13}/></SiteLink></>],
     ['Trading Volume',money(data.volume.value),<><Delta trend={data.volume}/> <small>Simulated</small></>],
     ['Pending Approvals',data.approvalSummary?.pending ?? '—',<><small>Review pending · Source pending {data.approvalSummary?.sourcePending ?? '—'}</small>
       <SiteLink className="portal-primary" href={nav.approvals.path}>Review <ArrowRight size={13}/></SiteLink></>],

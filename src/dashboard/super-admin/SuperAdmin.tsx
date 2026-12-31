@@ -36,6 +36,9 @@ import { initialDepositNavigation } from './depositNavigation'
 import { createWithdrawalManagement } from './withdrawalManagement'
 import { WithdrawalDirectory, WithdrawalDetails } from './WithdrawalManagementPages'
 import { initialWithdrawalNavigation } from './withdrawalNavigation'
+import { createFinancialOversight } from './financialOversight'
+import { FinancialDirectory, FinancialDetails } from './FinancialOversightPages'
+import { initialFinancialNavigation } from './financialNavigation'
 import { KycDirectory, KycDetails } from './KycPages'
 import { initialKycNavigation } from './kycNavigation'
 import { createTradingManagement } from './tradingManagement'
@@ -45,7 +48,7 @@ import { initialTradingNavigation } from './tradingNavigation'
 function Navigation({ path, close, count }: { path: string; close?: () => void; count: number }) {
   return <nav className="portal-nav" aria-label="Portal navigation">
     {Object.values(nav).map(({icon: Icon,label,path:href,arrow}) =>
-      <SiteLink key={href} className="portal-nav-link" href={href} onClick={close} aria-current={path === href ? 'page' : undefined}>
+      <SiteLink key={href} className="portal-nav-link" href={href} onClick={close} aria-current={path === href || path.startsWith(href+'/') ? 'page' : undefined}>
         <Icon size={16} aria-hidden /><span>{label}</span>
         {arrow && <ChevronRight size={13} aria-hidden />}
         {href === nav.notifications.path && count > 0 && <b className="sa-count">{count}</b>}
@@ -78,6 +81,7 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const [kycNavigation,setKycNavigation] = useState(initialKycNavigation)
   const [depositNavigation,setDepositNavigation] = useState(initialDepositNavigation)
   const [withdrawalNavigation,setWithdrawalNavigation] = useState(initialWithdrawalNavigation)
+  const [financialNavigation,setFinancialNavigation] = useState(initialFinancialNavigation)
   const [tradingNavigation,setTradingNavigation] = useState(initialTradingNavigation)
   const [roleNavigation,setRoleNavigation] = useState(initialRoleNavigation)
   const service = useMemo(() => createPlatformService(session,services),[session,services])
@@ -87,6 +91,10 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const salesService = useMemo(() => createSalesTeam(session,administration),[session,administration])
   const roleService = useMemo(() => createRoleManagement(session,adminService,salesService),[session,adminService,salesService])
   const approvals = useMemo(() => createApprovalCenter(session,services,directory),[session,services,directory])
+  const financial = useMemo(() => createFinancialOversight(session,services,directory,approvals),[session,services,directory,approvals])
+  const financialRoute = path === nav.financial.path || path.startsWith(nav.financial.path+'/')
+  let financialId = ''
+  try { financialId=decodeURIComponent(path.slice(nav.financial.path.length+1)) } catch { /* Unavailable reference. */ }
   const deposits = useMemo(() => createDepositManagement(session,services,directory,approvals),[session,services,directory,approvals])
   const withdrawals = useMemo(() => createWithdrawalManagement(session,services,directory,approvals),[session,services,directory,approvals])
   const withdrawalRoute = path === nav.withdrawals.path || path.startsWith(nav.withdrawals.path+'/')
@@ -139,7 +147,13 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
       <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
     tools, profileLabel:'SA Super Admin Platform Owner profile menu', profile:<span className="sa-profile"> Super Admin <small>Platform Owner</small></span>,
   }}>
-    {toggle => withdrawalRoute ? !hasPermission(session,'withdrawals:view') ?
+    {toggle => financialRoute ? !hasPermission(session,'financial-oversight:view') ||
+      path!==nav.financial.path && !hasPermission(session,'financial-oversight:history:view') ?
+      <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>Financial oversight access is unavailable.</p></GlassPanel> :
+      path===nav.financial.path ? <FinancialDirectory service={financial} session={session} revision={revision}
+        navigation={financialNavigation} setNavigation={setFinancialNavigation}/> :
+        <FinancialDetails key={financialId} id={financialId} service={financial} revision={revision}/> :
+      withdrawalRoute ? !hasPermission(session,'withdrawals:view') ?
       <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>Withdrawal management access is unavailable.</p></GlassPanel> :
       path === nav.withdrawals.path ? <WithdrawalDirectory service={withdrawals} revision={revision} navigation={withdrawalNavigation} setNavigation={setWithdrawalNavigation}/> :
       <WithdrawalDetails key={withdrawalId} id={withdrawalId} service={withdrawals} session={session} revision={revision}/> :

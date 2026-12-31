@@ -12,6 +12,7 @@ export interface Overview {
   active: number
   deposits: Trend
   withdrawals: Trend
+  fundingAvailable: boolean
   volume: Trend
   sessions: readonly { at: string; value: number }[]
   users: Page<DirectoryEntry>

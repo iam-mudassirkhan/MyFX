@@ -393,3 +393,29 @@ Production needs server-side authentication, tenant and financial authorization,
 Standard production continues to disable demo authentication. The separate demo build enables fictional sessions for local review.
 
 Focused checks use `node tests/super-admin-withdrawal-service.mjs` and `node tests/super-admin-withdrawals.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots remain in the ignored `.tools/qa/super-admin-withdrawals/` directory.
+
+## Phase 4.2.11 — Financial Oversight
+
+### Sources and metrics
+
+`/super-admin/financial-oversight` and its `/:transactionId` detail use the shared owner-scoped history, account, deposit, withdrawal and transfer services. The read-only financial evidence contract exposes signed movements from the same repository. The client directory resolves shared owners and account membership. Foreign accounts and ambiguous references are excluded or rejected. No financial data is copied to another store.
+
+Funding KPIs cover live accounts and source-completed requests with recorded completion timestamps. Deposits use credited amounts and withdrawals use payout amounts. Net external funding subtracts payouts from credits. Fees are excluded from these amounts, and internal transfers are excluded entirely. Transfer count and amount count each completed transfer once. Legacy samples lack reliable completion and movement coverage and are excluded from funding totals. They remain visible in the directory with a coverage warning. The overview uses the same funding definitions.
+
+Periods use inclusive UTC dates and an exclusive midnight boundary after the end date, up to 366 days. Completed records use their recorded completion time. Other records and legacy samples use their recorded creation time in the activity directory. Daily charts use completion dates. Current withdrawal holds and reconciliation-required counts span all dates. The activity filters affect the directory and export, while the date range controls funding charts and totals.
+
+### Reservations and reconciliation
+
+Withdrawal and transfer reservations use their existing projection functions. Held withdrawal totals exclude transfer holds and released or consumed reservations. Account availability comes from the withdrawal eligibility service and includes both kinds of holds. Live and demo records remain labeled separately. Demo accounts do not contribute to funding KPIs.
+
+The simulated consistency panel compares recorded source status, completion events and linked signed movements where coverage exists. It identifies reconciliation-required source states and reports missing or mismatched movement evidence. Legacy samples have unavailable coverage. The repository validates its own records before returning them, so corrupt storage can cause the whole read to fail with a retry state. No provider confirmation, automated repair or financial execution is connected.
+
+### Authorization, export and backend boundary
+
+The Super Admin demo requires `financial-oversight:view` plus client, deposit, withdrawal and trading-account visibility. Details require `financial-oversight:history:view` and CSV export requires `financial-oversight:export`. The service checks the session identity and permissions. Preview roles confer no grants.
+
+CSV export includes all matching authorized rows, UTC period, filters and a simulated-data notice. It contains references and financial metadata only, without payout destinations, personal names or review notes. Cells are quoted and spreadsheet formulas escaped. Browser downloads are local. No export audit is claimed.
+
+Same-origin financial and approval revision events refresh the views. Browser storage is editable and specific to a browser profile and origin. Production requires server-side tenant and resource authorization, bounded server queries, durable export auditing, signed provider evidence, transactional ledger reconciliation and separate maker-checker execution controls. No payments, balance edits or repairs are available here. IB & Partners Management remains deferred.
+
+Focused checks use `node tests/financial-oversight-service.mjs` and `node tests/financial-oversight.mjs <demo-url> <chrome|msedge|firefox|webkit>`. Screenshots are kept in the ignored `.tools/qa/financial-oversight/` directory.

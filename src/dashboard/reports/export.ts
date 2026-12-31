@@ -4,6 +4,9 @@ const safeCell = (value: string) => {
   const text = /^[\s\t\r\n]*[=+@-]/.test(value) && !/^-?\d+(\.\d+)?$/.test(value) ? "'" + value : value
   return '"' + text.replaceAll('"', '""') + '"'
 }
+export function csvRows(rows:readonly (readonly string[])[]) {
+  return '\uFEFF'+rows.map(row=>row.map(safeCell).join(',')).join('\r\n')
+}
 export function csvReport(s: ReportSnapshot) {
   const meta = [s.title, s.scope, s.from, s.to, s.generated, s.currency, s.notice, JSON.stringify(s.summary)]
   const rows = [
@@ -138,7 +141,7 @@ export async function pdfReport(s: ReportSnapshot) {
   pdf += 'trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF'
   return new Blob([pdf], { type: 'application/pdf' })
 }
-export function downloadReport(blob: Blob, s: ReportSnapshot, extension: 'pdf' | 'csv') {
+export function downloadReport(blob: Blob, s: Pick<ReportSnapshot,'type'|'from'|'to'>, extension: 'pdf' | 'csv') {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

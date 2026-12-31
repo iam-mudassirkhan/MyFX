@@ -31,6 +31,7 @@ export function createMockTransfers(repository: MockFinancialRepository, authori
     })
   }
   return {
+    async list(owner: string, signal: AbortSignal) { check(owner, signal); return repository.read(owner).transfers },
     async options(signal: AbortSignal) { signal.throwIfAborted(); return options },
     async accounts(owner: string, signal: AbortSignal) { check(owner, signal); return accounts(owner, repository.read(owner)) },
     quote: transferQuote,

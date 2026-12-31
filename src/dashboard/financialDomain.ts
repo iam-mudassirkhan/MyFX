@@ -53,6 +53,7 @@ export interface BalanceMovement {
 export interface PaymentAttempt { id: string; transactionId: string; providerReference?: string }
 export interface FinancialReview { reviewerId: string; transactionId: string; status: TransactionStatus }
 export interface DepositService {
+  list(ownerId: string, signal: AbortSignal): Promise<readonly DepositRequest[]>
   options(signal: AbortSignal): Promise<DepositOptions>
   accounts(ownerId: string, signal: AbortSignal): Promise<readonly DepositEligibility[]>
   quote(draft: DepositDraft, options: DepositOptions): DepositAmounts

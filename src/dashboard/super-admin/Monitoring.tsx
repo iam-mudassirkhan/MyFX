@@ -3,7 +3,7 @@ import { CircleGauge, Cpu, CreditCard, Database, Info, ShieldCheck } from 'lucid
 import { money, transactionDate } from '../format'
 import { historyStatusLabel } from '../mockHistory'
 import type { Overview } from './domain'
-import { nav, destinations } from './navigation'
+import { nav } from './navigation'
 import { Details, Panel, Table, ViewAll } from './Panel'
 import { SiteLink } from '../../components/ui/SiteLink'
 
@@ -69,7 +69,7 @@ function Recent({data}: {data:Overview}) {
         </tr>)}
       </Table>:<p>No recent users.</p>}
     </Panel>
-    <Panel title="Recent Transactions" tools={<ViewAll href={destinations.transactions.path} label="transactions"/>}>
+    <Panel title="Recent Transactions" tools={<ViewAll href={nav.financial.path} label="transactions"/>}>
       {data.recent.items.length ? <Table name="Recent transactions" columns={['Time','User','Type','Amount','Status']}>
         {data.recent.items.map(t=>{
           const done=t.status==='completed', failed=['failed','rejected','cancelled','expired'].includes(t.status)

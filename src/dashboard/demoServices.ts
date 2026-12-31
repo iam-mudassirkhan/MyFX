@@ -82,6 +82,12 @@ const deposits = createMockDeposits(mockFinancialRepository, (id) => id === clie
 const history = createMockHistory(mockFinancialRepository, (id) => id === clientId, baseAccounts, transactions)
 
 export const demoServices: PortalServices = {
+  financialEvidence: {
+    async movements(owner,signal) {
+      return prepare(owner,signal,()=>mockFinancialRepository.read(owner).movements.map(({id,transactionId,accountId,amount,at})=>
+        ({id,transactionId,accountId,amount:{minor:amount.minor,currency:amount.currency},at})))
+    },
+  },
   workspace: createClientWorkspaceService(() => demoServices, id => id === clientId),
   notifications: createNotificationAdapter(() => demoServices, id => id === clientId),
   promotions: createPromotionAdapter(() => demoServices),

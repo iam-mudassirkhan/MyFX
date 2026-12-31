@@ -12,12 +12,16 @@ installDemoBrowserStorage()
 const {demoServices} = await import('../src/dashboard/demoServices.ts')
 const {hasPermission} = await import('../src/dashboard/permissions.ts')
 const signal = new AbortController().signal
-const session = {role:'SUPER_ADMIN',permissions:['platform:view','clients:view']}
+const session = {role:'SUPER_ADMIN',user:{id:'demo-super_admin'},permissions:['platform:view','clients:view','deposits:view',
+  'withdrawals:view','trading-accounts:view','financial-oversight:view','financial-oversight:history:view']}
 const service = createPlatformService(session,demoServices)
 const period = periodFor('1M',Date.parse('2025-01-30T23:59:59Z'))
 const data = await service.overview(period,signal)
-assert.equal(data.deposits.value.minor,150000)
-assert.equal(data.withdrawals.value.minor,50000)
+assert.equal(data.fundingAvailable,true)
+assert.equal(data.deposits.value.minor,0) // legacy samples have no verified completion or ledger coverage
+assert.equal(data.withdrawals.value.minor,0)
+assert.equal((await createPlatformService({...session,permissions:['platform:view','clients:view']},demoServices)
+  .overview(period,signal)).fundingAvailable,false)
 assert.equal(data.recent.items.length,3)
 assert.equal(data.active,2)
 assert.equal(data.approvals.length,0)

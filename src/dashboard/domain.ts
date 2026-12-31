@@ -10,6 +10,7 @@ import type { WithdrawalService, WithdrawalStatus } from './withdrawalDomain'
 export type Permission = 'client:overview' | 'client:accounts' | 'client:kyc' | 'client:funds' | 'platform:view' | 'clients:view'
   | 'deposits:view' | 'deposits:review' | 'deposits:history:view'
   | 'withdrawals:view' | 'withdrawals:review' | 'withdrawals:history:view'
+  | 'financial-oversight:view' | 'financial-oversight:history:view' | 'financial-oversight:export'
   | 'kyc:view' | 'kyc:review' | 'kyc:history:view'
   | 'trading-accounts:view' | 'trading-accounts:history:view' | 'trading-accounts:review' | 'trading-accounts:notes:create'
   | 'roles:view' | 'roles:create' | 'roles:edit' | 'roles:assign' | 'roles:manage-status' | 'roles:history:view'
@@ -123,6 +124,7 @@ export interface TransactionService {
   recent(userId: string, signal: AbortSignal): Promise<Page<FinancialTransaction>>
 }
 export interface PortalServices {
+  financialEvidence: { movements(owner:string,signal:AbortSignal):Promise<readonly import('./financialDomain').BalanceMovement[]> }
   workspace: import('./clientWorkspace/model').ClientWorkspaceService
   notifications: import("./notifications/model").NotificationService
   promotions: import('./promotions/model').PromotionService

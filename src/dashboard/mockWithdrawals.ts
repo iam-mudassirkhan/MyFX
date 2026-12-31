@@ -32,6 +32,7 @@ export function createMockWithdrawals(repository: MockFinancialRepository, autho
     })
   }
   return {
+    async list(owner, signal) { check(owner, signal); return repository.read(owner).withdrawals },
     async options(signal) { signal.throwIfAborted(); return options },
     async accounts(owner, signal) { check(owner, signal); return eligibleAccounts(owner, repository.read(owner)) },
     quote: withdrawalQuote,

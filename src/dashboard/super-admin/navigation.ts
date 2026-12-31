@@ -29,5 +29,6 @@ export const nav = {
   approvals: link('approvals','Approval Center',ControlApproval),
   logs: link('activity','Activity Logs',FileText),
   notifications: link('notifications','Notifications',Bell),
+  financial: link('financial-oversight','Financial Oversight',ControlWallet,true),
 }
 export const destinations = { ...nav, transactions: link('transactions','Financial Transactions',ArrowLeftRight) }

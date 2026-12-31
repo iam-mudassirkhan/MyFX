@@ -23,7 +23,8 @@ function demoSession(role: Role): PortalSession {
       : role === 'SUPER_ADMIN' ? ['platform:view', 'withdrawals:view', 'withdrawals:review', 'withdrawals:history:view', 'deposits:view', 'deposits:review', 'deposits:history:view', 'kyc:view', 'kyc:review', 'kyc:history:view', 'trading-accounts:view', 'trading-accounts:history:view', 'trading-accounts:review', 'trading-accounts:notes:create', 'approvals:view', 'approvals:review', 'approvals:rules:view', 'approvals:rules:configure', 'approvals:history:view', 'roles:view', 'roles:create', 'roles:edit', 'roles:assign', 'roles:manage-status', 'roles:history:view', 'sales-team:view', 'sales-team:invite', 'sales-team:edit',
         'sales-team:manage-status', 'sales-team:assign', 'sales-team:history:view', 'admins:view', 'admins:invite', 'admins:edit', 'admins:manage-status',
         'admins:assign-role', 'admins:history:view', 'clients:view', 'clients:manage-status', 'clients:notes:view',
-        'clients:notes:create', 'clients:assign', 'clients:history:view', 'clients:export'] : [],
+        'clients:notes:create', 'clients:assign', 'clients:history:view', 'clients:export',
+        'financial-oversight:view', 'financial-oversight:history:view', 'financial-oversight:export'] : [],
   }
 }
 

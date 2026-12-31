@@ -71,6 +71,7 @@ export interface WithdrawalRequest {
   history: WithdrawalEvent[]
 }
 export interface WithdrawalService {
+  list(owner: string, signal: AbortSignal): Promise<readonly WithdrawalRequest[]>
   options(signal: AbortSignal): Promise<WithdrawalOptions>
   accounts(owner: string, signal: AbortSignal): Promise<readonly WithdrawalEligibility[]>
   quote(draft: WithdrawalDraft, account: WithdrawalEligibility, options: WithdrawalOptions): WithdrawalAmounts
