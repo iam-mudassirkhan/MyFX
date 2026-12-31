@@ -2,10 +2,12 @@ import { CompanyPageLayout } from '../components/company/CompanyPageLayout'
 import { Section } from '../components/ui/Section'
 import { SiteLink } from '../components/ui/SiteLink'
 import { companyHeroes, companyQuestions } from '../data/company'
+import { useCmsContent } from '../content/publicCms'
 
 export function HelpCenterPage() {
+  const content=useCmsContent('help')
   return (
-    <CompanyPageLayout hero={companyHeroes.help} title="Help center">
+    <CompanyPageLayout hero={{...companyHeroes.help,description:content.description}} title="Help center">
       <Section id="frequently-asked-questions" title="Frequently asked questions">
         <div className="company-faq-list">
           {companyQuestions.map((item) => (

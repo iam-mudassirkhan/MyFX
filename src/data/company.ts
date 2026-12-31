@@ -54,6 +54,8 @@ export const companyApproach = [
   { title: 'Our values', description: 'Clarity and considered information.', art: 'values' },
 ]
 
+export const aboutIntroduction = 'Foxnance brings market information, platform guides and trading education together in one place. Explore the available resources to understand the markets and compare the platform options.'
+
 export const companyQuestions = [
   {
     question: 'How do I open an account?',

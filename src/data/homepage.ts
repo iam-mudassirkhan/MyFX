@@ -15,6 +15,7 @@ export interface Preview {
   path?: string
 }
 export type OpenPreview = (info: Preview) => void
+export const homeIntroduction = 'Trade global markets with confidence and clarity.'
 export interface Feature extends Preview {
   art: string
   description: string

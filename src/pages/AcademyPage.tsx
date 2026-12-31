@@ -5,6 +5,7 @@ import { GlassPanel } from '../components/ui/GlassPanel'
 import { Section } from '../components/ui/Section'
 import { SiteLink } from '../components/ui/SiteLink'
 import { academyBooksArtwork, academyHero, learningResources } from '../data/academy'
+import { useCmsContent } from '../content/publicCms'
 import { CourseStatus } from '../components/academy/CourseStatus'
 import { AcademyAccountPanel } from '../components/academy/AcademyAccountPanel'
 import type { OpenPreview } from '../data/homepage'
@@ -16,6 +17,7 @@ export function AcademyPage({ onOpenAccount, open }: {
   onOpenAccount: (trigger: HTMLButtonElement) => void
   open: OpenPreview
 }) {
+  const content=useCmsContent('academy')
   useEffect(() => {
     const title = 'Foxnance Academy | Learn. Trade. Grow.'
     const description = 'Explore Foxnance Academy educational resources covering trading basics, technical analysis, risk management, market terminology, fundamental analysis and market psychology.'
@@ -42,7 +44,7 @@ export function AcademyPage({ onOpenAccount, open }: {
       <InstrumentHero
         name={academyHero.name}
         heading={academyHero.heading}
-        description={academyHero.description}
+        description={content.description}
         breadcrumb="Foxnance Academy"
         artwork={academyHero.artwork.src}
         artworkSrcSet={academyHero.artwork.srcSet}

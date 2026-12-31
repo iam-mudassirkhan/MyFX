@@ -522,3 +522,51 @@ separate tabs can race. Local storage and demo permissions are not a security or
 tamper-proof audit boundary. Production requires server-side authorization,
 resource scoping, validated reporting queries, durable audit and protected
 export delivery.
+## Phase 4.2.15 — CMS & Website Content
+
+`/super-admin/cms` contains the content library and current counts.
+`/super-admin/cms/:pageId` provides sections, editing, preview, version
+comparison, publication review and activity history. The read-only media
+library is at `/super-admin/cms/media`. Authenticated preview frames use
+`/super-admin/cms/preview/:pageId`.
+
+The shared catalog in `src/content/cmsCatalog.ts` identifies four pages.
+Homepage uses the hero supporting text from `src/data/homepage.ts`.
+About Us uses the hero description and introduction from
+`src/data/company.ts` and `AboutUsPage`. Help Centre uses the hero
+description from `src/data/company.ts`. Academy uses the hero description
+from `src/data/academy.ts`. The catalog holds stable routes and approved
+bundled artwork references. Only the listed plain-text fields are editable.
+Other sections remain code-managed, including FAQ answers, account and market
+specifications, contact details, navigation, links, artwork and legal content.
+No arbitrary routes, HTML, assets or code can be entered.
+
+The shared public hook resolves only the latest published version when the
+existing demo configuration is enabled. Standard production always renders
+the static baseline. Drafts are visible in authenticated preview frames using
+the actual page components, with desktop, tablet, mobile and section views.
+Save changes before previewing. The preview excludes the global site shell.
+Bundled media is read-only and uploads are unavailable.
+
+Draft creation copies the current published version. Saving creates a new
+draft version and invalidates earlier review or scheduling. Submission,
+approval or rejection, and publication are separate operations. Rejection
+requires a reason. Restoring a published version creates a new draft and
+leaves published content unchanged. Published versions are immutable in the
+application workflow. A scheduled approved version is evaluated on app open
+and every 30 seconds on an active managed public page. No server job runs.
+
+CMS uses its own simulated review metadata because the existing Approval
+Center has no CMS source contract. The same demo Super Admin can review and
+publish. Route and service checks use `cms:view`, `cms:edit`, `cms:review`,
+`cms:publish` and `cms:history:view`. Preview role templates do not grant
+session permissions.
+
+Versioned browser storage contains supported text, published versions, the
+current draft and event metadata. Revision checks and operation IDs reject
+stale or repeated writes. Web Locks serialize writes where available. Without
+them, tabs can race. Same-origin tabs share updates within one browser profile.
+Browser-local publication does not change source files, other devices or
+Vercel. Storage and local history are not a security or durable audit boundary.
+Production needs server authorization, independent review, validated immutable
+versions, durable audit, scheduled jobs and a controlled publication service.

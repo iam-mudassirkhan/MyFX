@@ -31,6 +31,7 @@ const ReportsPage = lazy(() => import('./reports/ReportsPage'))
 const TransferPage = lazy(() => import('./TransferPage'))
 const TransactionHistoryPage = lazy(() => import('./TransactionHistoryPage'))
 const SuperAdmin = lazy(() => import('./super-admin/SuperAdmin'))
+const CmsPreview = lazy(() => import('./super-admin/CmsPreview'))
 
 function ClientNotificationBoundary({ client, owner, revision, children }: { client: boolean; owner: string; revision: number; children: ReactNode }) {
   return client ? <NotificationProvider service={demoServices.notifications} owner={owner} revision={revision}>{children}</NotificationProvider> : children
@@ -67,6 +68,9 @@ export default function Portal({ path }: { path: string }) {
 
   const allowed = portalRole(path) === session.role
   if (allowed && hasPermission(session, 'platform:view')) {
+    const preview=path.match(/^\/super-admin\/cms\/preview\/([^/]+)$/)
+    if(preview) return <Suspense fallback={<p role="status">Opening preview…</p>}>
+      <CmsPreview session={session} id={preview[1]} revision={accountRevision}/></Suspense>
     return <Suspense fallback={<main className="portal-loading" role="status">Opening platform overview…</main>}>
       <SuperAdmin session={session} path={path} services={demoServices} revision={accountRevision}
         signOut={() => { void demoAuthentication.signOut().then(() => setSession(null)) }} />

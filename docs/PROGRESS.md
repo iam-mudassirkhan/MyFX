@@ -700,3 +700,15 @@ Phase 4.1.5 is ready for local review. Phase 4.1.6 Withdraw Funds awaits approva
   responsive widths, accessibility and same-origin history updates. Browser
   storage is limited to one profile and origin. Production requires server
   authorization and durable audit. CMS remains deferred.
+## Phase 4.2.15 — CMS & Website Content
+
+- Added a structured editorial CMS for the homepage, About Us, Help Centre
+  and Academy hero descriptions, plus the About Us introduction.
+- Added authenticated previews using public components, draft editing,
+  comparison, review, explicit local publication, scheduling and restoration.
+- Legal content, trading specifications, navigation and bundled artwork
+  remain code-managed. The media library is read-only.
+- CMS permissions are separate from preview role policies. Browser-local
+  versions and history use revision checks and Web Locks where available.
+  Scheduled changes are evaluated by an open demo app. Production requires
+  server authorization, independent review and durable publication services.

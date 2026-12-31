@@ -26,6 +26,7 @@ function demoSession(role: Role): PortalSession {
         'clients:notes:create', 'clients:assign', 'clients:history:view', 'clients:export',
         'financial-oversight:view', 'financial-oversight:history:view', 'financial-oversight:export',
         'reports:view', 'reports:generate', 'reports:export', 'reports:history:view',
+        'cms:view', 'cms:edit', 'cms:review', 'cms:publish', 'cms:history:view',
         'partners:view', 'partners:review', 'partners:notes:create', 'partners:history:view',
         'promotions:view', 'promotions:create', 'promotions:edit', 'promotions:manage-status',
         'promotions:participations:view', 'promotions:history:view'] : [],

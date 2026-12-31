@@ -1,0 +1,61 @@
+.cms-page {display:grid;gap:18px;min-width:0;color:#fff}
+.cms-page>.sc-button {justify-self:start;text-decoration:none}
+.cms-page p,.cms-page small,.cms-dialog p {color:#c4c4cb;line-height:1.5;overflow-wrap:anywhere}
+.cms-page h3,.cms-page h4,.cms-page p {margin:0}
+.cms-line,.cms-tabs,.cms-devices {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cms-line {justify-content:space-between}
+.cms-kpis {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.cms-kpi {display:flex;gap:10px;align-items:flex-start;min-width:0;padding:14px!important}
+.cms-kpi svg,.cms-protected svg {color:#ff3650;flex:none}
+.cms-kpi span,.cms-kpi strong {display:block}
+.cms-kpi strong {font-size:26px;line-height:1.25}
+.cms-panel {min-width:0;padding:18px!important;display:grid;gap:14px}
+.cms-filters,.cms-media,.cms-library,.cms-protected,.cms-fields,.cms-editor,.cms-compare {display:grid;gap:12px;min-width:0}
+.cms-filters {grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+.cms-page label,.cms-dialog label {display:grid;gap:6px;font-size:13px;min-width:0}
+.cms-page :is(input,select,textarea),.cms-dialog :is(input,textarea) {
+  color:#fff;background:#151517;border:1px solid #ffffff40;border-radius:8px;padding:10px;min-width:0;max-width:100%;font:inherit;color-scheme:dark
+}
+.cms-page :is(input,select,textarea,button,a):focus-visible,.cms-dialog :is(input,textarea,button):focus-visible {
+  outline:2px solid #ff3650;outline-offset:3px
+}
+.cms-item {display:grid;grid-template-columns:minmax(150px,2fr) repeat(3,minmax(90px,1fr)) auto;gap:12px;
+  align-items:center;padding:12px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff05;min-width:0}
+.cms-item h4 {margin:5px 0;font-size:16px}
+.cms-item small,.cms-fields dt,.cms-row small {color:#b8b8c0;font-size:12px}
+.cms-item p,.cms-fields dd,.cms-row,.cms-compare p {overflow-wrap:anywhere}
+.cms-protected {grid-template-columns:repeat(2,minmax(0,1fr))}
+.cms-protected>div {display:flex;gap:9px;align-items:flex-start;padding:10px;border:1px solid #ffffff20;border-radius:9px}
+.cms-protected small,.cms-fields dd {display:block}
+.cms-fields {margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cms-fields>div,.cms-row {padding:10px;border-bottom:1px solid #ffffff20}
+.cms-fields dd {margin:4px 0 0}
+.cms-editor {max-width:760px;gap:16px}
+.cms-editor textarea {width:100%;resize:vertical}
+.cms-editor [aria-invalid=true] {border-color:#ff526a}
+.cms-frame-wrap {overflow:auto;background:#070709;border:1px solid #ffffff30;border-radius:10px;padding:8px}
+.cms-frame-wrap iframe {display:block;max-width:100%;height:650px;border:0;margin:auto;background:#080808}
+.cms-devices [aria-pressed=true],.cms-tabs [aria-pressed=true] {border-color:#ff3650;background:#8e1225}
+.cms-compare-grid,.cms-media {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cms-compare-grid p {border:1px solid #ffffff25;border-radius:8px;padding:10px}
+.cms-media {grid-template-columns:repeat(3,minmax(0,1fr))}
+.cms-media img {width:100%;height:150px;object-fit:contain;background:#09090b;border-radius:8px}
+.cms-empty {border:1px dashed #ffffff35;border-radius:10px;padding:18px}
+.cms-dialog {color:#fff;background:#171719;border:1px solid #ffffff40;border-radius:14px;padding:22px;width:min(480px,calc(100% - 24px));max-height:90dvh;overflow:auto}
+.cms-dialog::backdrop {background:#000a}
+.cms-dialog form {display:grid;gap:14px}
+@media(max-width:1100px) {
+  .cms-kpis {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cms-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cms-item {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px) {
+  .cms-kpis,.cms-media,.cms-protected,.cms-fields,.cms-compare-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cms-protected,.cms-fields,.cms-compare-grid,.cms-media {grid-template-columns:minmax(0,1fr)}
+  .cms-panel {padding:12px!important}
+  .cms-item {grid-template-columns:minmax(0,1fr)}
+  .cms-kpi {padding:10px!important;gap:5px;font-size:13px}
+  .cms-filters {grid-template-columns:minmax(0,1fr)}
+  .cms-frame-wrap iframe {height:480px}
+}
+@media(prefers-reduced-motion:reduce) {.cms-page *,.cms-dialog * {animation:none!important;transition:none!important}}
