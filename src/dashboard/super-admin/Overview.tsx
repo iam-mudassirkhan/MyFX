@@ -56,8 +56,8 @@ function Delta({trend}: {trend:Trend}) {
 }
 function Metrics({data}: {data:Overview}) {
   const cards = [
-    ['Total Clients',data.clients,'Current'],
-    ['Active Accounts',data.active,'Live · Current'],
+    ['Total Clients',data.clients ?? '—','Current'],
+    ['Active Accounts',data.active ?? '—','Live · Current'],
     ['Completed Deposits',data.fundingAvailable?money(data.deposits.value):'Unavailable',
       <>{data.fundingAvailable && <Delta trend={data.deposits}/>} <SiteLink href={nav.financial.path}>Financial Oversight <ArrowRight size={13}/></SiteLink></>],
     ['Completed Withdrawals',data.fundingAvailable?money(data.withdrawals.value):'Unavailable',

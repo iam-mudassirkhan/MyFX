@@ -777,3 +777,41 @@ were weakened. Screenshots remain outside Git in `.tools/qa/activity-audit`.
 - The original MetaTrader Firefox test still fails its console assertion on
   an Inter font download warning during immediate reload. The separate cold
   and warm font diagnostic passed. The MetaTrader assertions remain unchanged.
+
+## Phase 4.2.19 — Final Super Admin integration
+
+- Recorded a clean `dashboard-review` baseline at `ce3b22a`.
+- Verified all 18 sidebar destinations and added an integrated browser check
+  for direct routes, responsive widths, search, refresh and navigation.
+- Corrected search detail links and WebKit pointer navigation. Search and
+  overview now respect the relevant resource permissions. Unavailable overview
+  values remain unavailable instead of being read under broader access.
+- Restricted Approval Center projections and history to the corresponding
+  resource permissions. Live account decisions also require trading account
+  review permission.
+- Final lint, TypeScript, standard build, demo build, homepage and 81-file
+  asset validation passed. Standard production demo-auth protection passed.
+  The focused service suite passed after an isolated rerun of the platform
+  service test following a host memory allocation failure.
+- Integrated route checks passed in Chrome, Edge, Firefox and WebKit. The
+  checks cover 320–1920px including 820/821/822px. Chrome, Edge and Firefox
+  accessibility scans passed. WebKit's accessibility scan crashed and was
+  not counted as a pass. Native Safari and physical devices were not tested.
+- The original MetaTrader Firefox test failed its console assertion on the
+  Inter font warning after immediate reload. The separate cold/warm font
+  diagnostic passed. The original test and its assertions were unchanged.
+- Representative screenshots are outside Git in
+  `.tools/qa/final-integration/screenshots/chrome/`.
+- The first integrated Chrome scan crashed under memory pressure and passed
+  on a lean rerun. WebKit initially closed the search menu before click
+  navigation. The corrected interaction passed the WebKit rerun.
+- The initial concurrent browser runs reported allocation errors and
+  navigation timeouts. Isolated reruns passed for Approval Center, deposits,
+  withdrawals, financial oversight, platform reports, CMS and the Client
+  Dashboard. The earlier failures remain recorded in the local QA logs.
+- The Client Workspace and original financial synchronization workflows also
+  passed on isolated reruns. Other full browser workflows were not rerun in
+  this phase after the time-limited priority pass. Their service checks and
+  integrated route checks passed. The initial broad browser pass covered
+  foundation, overview, synchronization, directory, client management,
+  administrators, sales, roles, approvals, trading accounts and KYC.

@@ -50,6 +50,10 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
     if(!hasPermission(session,permission) || session.user.id!==demoProfile('SUPER_ADMIN').id)
       throw new Error('Approval Center access required.')
   }
+  const canReadKind=(kind:ApprovalKind)=>hasPermission(session,kind==='kyc'?'kyc:view':
+    kind==='deposit'?'deposits:view':kind==='withdrawal'?'withdrawals:view':'trading-accounts:view')
+  const canReadHistory=(kind:ApprovalKind)=>hasPermission(session,kind==='kyc'?'kyc:history:view':
+    kind==='deposit'?'deposits:history:view':kind==='withdrawal'?'withdrawals:history:view':'trading-accounts:history:view')
   function read():Store {
     const raw=readMockRecord(storage,approvalStoreKey).raw
     if(raw===null) return {schema:1,decisions:[],rules:defaultRules(),ruleHistory:[]}
@@ -106,11 +110,11 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
     for(const client of clients) {
       const owner=client.id
       const [accounts,kyc,creation]=await Promise.all([services.accounts.list(owner,signal),
-        !only || only==='kyc'?services.verification.current(owner,signal):Promise.resolve(null),
-        !only || only==='account'?services.accounts.creation.requests(owner,signal):Promise.resolve([])])
+        (!only || only==='kyc') && canReadKind('kyc')?services.verification.current(owner,signal):Promise.resolve(null),
+        (!only || only==='account') && canReadKind('account')?services.accounts.creation.requests(owner,signal):Promise.resolve([])])
       const add=(kind:ApprovalKind,ref:string,submittedAt:string,status:string,amount:Money|null,
         reservation:ApprovalItem['reservation'],safeDetail:string,revision:unknown,reservationAmount:Money|null=null)=>{
-        if(!validReference(kind,ref) || !dateValid(submittedAt)) return
+        if(!canReadKind(kind) || !validReference(kind,ref) || !dateValid(submittedAt)) return
         items.push({id:requestKey(kind,ref),kind,sourceReference:ref,clientId:owner,clientReference:client.reference,
           submittedAt,sourceStatus:status,amount,reservation,reservationAmount,safeDetail,
           revision:JSON.stringify([owner,ref,status,revision])})
@@ -163,7 +167,7 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
     async list(q:{search?:string;kind?:ApprovalKind|'';status?:ReviewStatus|'';from?:string;to?:string;
       sort?:'newest'|'oldest';page?:number;size?:number},signal:AbortSignal) {
       auth('approvals:view',signal)
-      const all=await projection(signal),decisions=read().decisions.filter(e=>e.kind!=='deposit' || hasPermission(session,'deposits:view')),term=(q.search ?? '').trim().toLowerCase()
+      const all=await projection(signal),decisions=read().decisions.filter(e=>canReadKind(e.kind)),term=(q.search ?? '').trim().toLowerCase()
       const summary={pending:all.filter(i=>i.reviewStatus==='pending' && eligible(i)).length,
         approved:decisions.filter(i=>i.next==='approved_for_followup').length,
         rejected:decisions.filter(i=>i.next==='rejected').length,
@@ -195,8 +199,7 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
     },
     async history(signal:AbortSignal,requestId?:string) {
       auth('approvals:history:view',signal)
-      return read().decisions.filter(e=>(e.kind!=='deposit' || hasPermission(session,'deposits:history:view')) &&
-        (e.kind!=='withdrawal' || hasPermission(session,'withdrawals:history:view')) && (!requestId || e.requestId===requestId))
+      return read().decisions.filter(e=>canReadHistory(e.kind) && (!requestId || e.requestId===requestId))
     },
     async rules(signal:AbortSignal) {
       auth('approvals:rules:view',signal)
@@ -217,6 +220,7 @@ export function createApprovalCenter(session:PortalSession,services:PortalServic
           throw new Error('Request is unavailable for review.')
         if(item.version!==input.expectedVersion || item.revision!==input.sourceRevision) throw new Error('Request changed. Refresh before reviewing.')
         if(item.kind==='kyc') auth('kyc:review',signal)
+        if(item.kind==='account') auth('trading-accounts:review',signal)
         if(item.kind==='deposit') auth('deposits:review',signal)
         if(item.kind==='withdrawal') auth('withdrawals:review',signal)
         if(input.outcome==='information_requested') {

@@ -8,7 +8,7 @@ const {demoServices:services}=await import('../src/dashboard/demoServices.ts')
 const {createClientDirectory}=await import('../src/dashboard/super-admin/clientDirectory.ts')
 const {createApprovalCenter,approvalStoreKey}=await import('../src/dashboard/super-admin/approvalCenter.ts')
 const {hasPermission}=await import('../src/dashboard/permissions.ts')
-const permissions=['platform:view','clients:view','withdrawals:view','withdrawals:review','withdrawals:history:view','kyc:view','kyc:review','approvals:view','approvals:review','approvals:rules:view',
+const permissions=['platform:view','clients:view','trading-accounts:view','trading-accounts:review','kyc:history:view','withdrawals:view','withdrawals:review','withdrawals:history:view','kyc:view','kyc:review','approvals:view','approvals:review','approvals:rules:view',
   'approvals:rules:configure','approvals:history:view']
 const session={role:'SUPER_ADMIN',user:{id:'demo-super_admin'},permissions}
 const signal=new AbortController().signal,owner='demo-client'
@@ -39,6 +39,13 @@ const list=await center.list({},signal)
 assert.equal(list.total,4)
 assert.equal(list.summary.sourcePending,4)
 assert.equal(new Set(list.items.map(i=>i.id)).size,4)
+const approvalsOnly=make({...session,permissions:['platform:view','clients:view','approvals:view','approvals:history:view']})
+assert.equal((await approvalsOnly.list({},signal)).total,0)
+assert.equal(await approvalsOnly.get('kyc~'+kyc.id,signal),null)
+const accountItem=list.items.find(i=>i.kind==='account')
+const viewOnlyAccount=make({...session,permissions:permissions.filter(p=>p!=='trading-accounts:review')})
+await assert.rejects(viewOnlyAccount.decide({operationId:randomUUID(),requestId:accountItem.id,expectedVersion:0,
+  sourceRevision:accountItem.revision,outcome:'approved_for_followup',reason:''},signal),/access/)
 assert.ok(list.items.every(i=>i.clientId===owner && i.clientReference===list.items[0].clientReference))
 assert.equal(list.items.find(i=>i.sourceReference===withdrawal.id).amount.currency,'USD')
 assert.ok(list.items.some(i=>i.sourceReference===account.request.id && i.kind==='account'))
@@ -73,6 +80,7 @@ assert.deepEqual(await snapshot(),before)
 const after=await make().list({},signal)
 assert.deepEqual(after.summary,{pending:1,approved:1,rejected:1,followup:1,sourcePending:3})
 assert.equal((await center.history(signal)).length,2)
+assert.equal((await approvalsOnly.history(signal)).length,0)
 assert.equal((await center.list({kind:'account',status:'pending'},signal)).total,1)
 assert.equal(await center.get('withdrawal~foreign',signal),null)
 const rule={operationId:randomUUID(),id:'promotions',expectedVersion:0,required:false,approver:'SUPER_ADMIN',reason:'Preview review'}

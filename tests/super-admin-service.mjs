@@ -31,6 +31,22 @@ assert.equal((await service.search('DEMO-OTHER',signal)).items.length,0)
 assert.ok((await service.search('MT5-784563',signal)).items.some(r=>r.id==='live-prime'))
 assert.ok((await service.search('MT5-784563',signal)).items.some(r=>r.id==='demo-client' && r.module==='users'))
 assert.equal((await service.search('tx-001',signal)).items.length,1)
+assert.equal((await service.search('MT5-784563',signal)).items.find(r=>r.module==='accounts').href,
+  '/super-admin/trading-accounts/live-prime')
+assert.equal((await service.search('tx-001',signal)).items[0].href,'/super-admin/financial-oversight/tx-001')
+// A platform-only session must not read or reveal client, account or financial records.
+const denied=()=>{throw new Error('Unauthorized source was accessed')}
+const restricted=createPlatformService({...session,permissions:['platform:view']},{
+  ...demoServices,workspace:{...demoServices.workspace,profile:{...demoServices.workspace.profile,get:denied}},
+  accounts:{...demoServices.accounts,list:denied},history:{...demoServices.history,list:denied},
+  withdrawals:{...demoServices.withdrawals,accounts:denied},
+})
+const restrictedOverview=await restricted.overview(period,signal)
+assert.equal(restrictedOverview.clients,null)
+assert.equal(restrictedOverview.active,null)
+assert.equal(restrictedOverview.reserved,null)
+assert.equal(restrictedOverview.recent.items.length,0)
+assert.deepEqual((await restricted.search('MT5-784563',signal)).items,[])
 assert.equal(hasPermission({...session,permissions:['other']},'other'),false)
 for(const role of ['ADMIN','SALES_AGENT','CLIENT']) await assert.rejects(createPlatformService({...session,role},demoServices).overview(period,signal))
 assert.equal(summarize('SALES_AGENT',['users']),'Limited')

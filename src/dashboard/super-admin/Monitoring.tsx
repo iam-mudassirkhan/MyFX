@@ -82,7 +82,7 @@ function Recent({data}: {data:Overview}) {
           </tr>
         })}
       </Table>:<p>No recent transactions.</p>}
-      <small className="sa-hold">Reserved funds <b>{money(data.reserved)}</b></small>
+      <small className="sa-hold">Reserved funds <b>{data.reserved ? money(data.reserved) : 'Unavailable'}</b></small>
     </Panel>
   </>
 }

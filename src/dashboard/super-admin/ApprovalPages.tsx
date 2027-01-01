@@ -138,6 +138,7 @@ export function ApprovalDetails({service,session,revision,id}:Props & {id:string
         ].map(([k,v])=><div key={String(k)}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <p className="sc-note">Review decisions are local simulations. Source execution remains unavailable.</p>
         {eligible && hasPermission(session,'approvals:review') && (item.kind!=='kyc' || hasPermission(session,'kyc:review')) &&
+          (item.kind!=='account' || hasPermission(session,'trading-accounts:review')) &&
           (item.kind!=='deposit' || hasPermission(session,'deposits:review')) &&
           (item.kind!=='withdrawal' || hasPermission(session,'withdrawals:review')) && <div className="sc-actions">
           {(['approved_for_followup','rejected'] as const).map(o=><button key={o} onClick={e=>{

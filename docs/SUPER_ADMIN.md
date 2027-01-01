@@ -674,3 +674,92 @@ not a production security boundary or durable delivery system. Production
 needs server-side recipient and resource authorization, durable event delivery,
 retention, preference enforcement and audit controls. No external messages,
 broadcasts or delivery providers are connected.
+
+## Phase 4.2.19 — Super Admin integration and demo handover
+
+The baseline was `dashboard-review` at `ce3b22a`, with a clean working tree.
+The Super Admin shell uses the existing demo session, centralized permissions
+and shared asynchronous service contracts. The following routes are under
+`/super-admin/`. All administrative writes described here are browser-local
+simulations. The public website and Client Dashboard retain their own access
+boundaries.
+
+| Destination | Route | Demo behavior |
+| --- | --- | --- |
+| Dashboard | dashboard | Shared counts and funding, with explicitly simulated analytics and health |
+| Users & Clients | users, users/:id | Directory, details and simulated administrative actions |
+| Admin Management | admins, admins/:id | Simulated invitations, profiles and status |
+| Sales Team | sales, sales/:id | Simulated representatives and shared client assignments |
+| Roles & Permissions | roles, roles/:id | Template configuration and permission previews; no session grant changes |
+| Approval Center | approvals, approvals/:id, approvals/rules, approvals/history | Review-only decisions and rule previews |
+| Trading Accounts | trading-accounts, trading-accounts/:id | Shared ownership and financial visibility; administrative review metadata |
+| KYC / Verification | kyc, kyc/:id | Fictional document summaries and shared review decisions |
+| Deposits | deposits, deposits/:id | Source status and review-only decisions |
+| Withdrawals | withdrawals, withdrawals/:id | Source status, reservations and review-only decisions |
+| Financial Oversight | financial-oversight, financial-oversight/:id | Read-only financial projections and consistency observations |
+| IB & Partners | partners, partners/:id | Shared partner records, referrals and commissions; simulated management |
+| Promotions | promotions, promotions/:id | Simulated drafts, review and publication lifecycle |
+| Reports & Analytics | reports, reports/generate/:type, reports/preview/:id, reports/history | Authorized projections, local snapshots and CSV/PDF exports |
+| CMS | cms, cms/:id | Structured drafts, preview, review and explicit browser-local publication |
+| System Settings | settings, settings/:category, settings/history | Typed demo preferences and change history |
+| Activity Logs | activity, activity/:id | Read-only source-qualified audit projection |
+| Notifications | notifications, notifications/:id | Recipient-scoped read state; header and sidebar share the inbox |
+
+### Architecture and boundaries
+
+Client-owned services validate ownership. Platform projections resolve shared
+identities and apply Super Admin and resource permissions. Search links resolve
+to the corresponding detail route and respect the same resource permissions.
+The overview hides unavailable counts instead of querying restricted sources.
+Custom role templates are previews and cannot grant authentication privileges.
+Approval decisions do not settle money, release holds, approve source KYC or
+provision accounts. Live and demo amounts remain separate. Completed external
+funding uses source completion evidence and integer minor units. Legacy
+records without reliable completion evidence are excluded from settled totals.
+Internal transfers are separate from external funding.
+
+Mock repositories use browser storage, version checks and Web Locks where
+available. Revision events and storage events refresh same-origin tabs.
+Browser profiles and devices are independent. Without Web Locks, concurrent
+writes can race. Browser storage and audit history are editable by the browser
+owner and do not provide a production security boundary. Notification read
+state is separate from client notifications and source business records.
+CMS publication affects only supported demo overrides in the same browser.
+System notification preferences remain preview-only.
+
+Production integration requires server authentication and session management,
+resource-level authorization, durable transactional persistence, maker-checker
+enforcement, append-only audit retention and integrity verification, secure KYC
+document access, payment reconciliation, MT5 integration and durable
+recipient-scoped notification delivery. None is connected in this demo.
+
+### Client demonstration
+
+Run the project with its explicit dashboard demo configuration and open
+`/super-admin/dashboard`. Sign in with the documented Super Admin demo
+identity. Use the sidebar to inspect a client, review a pending request,
+open Financial Oversight, generate a report and inspect Activity Logs.
+Use a separate browser context for destructive demo exercises. Standard
+production builds reject demo authentication and retain static public content.
+Do not use real client data or treat a simulated outcome as settlement.
+
+### Verification and operating notes
+
+Run `npm run lint`, `npm run typecheck`, `npm run build` and
+`npm run test:home` before handover. The build validates bundled media.
+For a local demo build set `VITE_DASHBOARD_DEMO=true` before running Vite.
+The focused integrated browser check is
+`node tests/super-admin-integration.mjs <base-url> <chrome|msedge|firefox|webkit>`.
+It uses isolated browser contexts and the Playwright tools installed under
+`.tools`. Set `CAPTURE_SCREENSHOTS=1` to capture local screenshots.
+The WebKit accessibility scan encountered a browser closure and is excluded
+from the final integrated scan. Chrome, Edge and Firefox scans completed.
+
+The local route timing check measured roughly 0.96–1.06 seconds from
+navigation to heading visibility on Chrome at 1440px against the local demo
+preview, with reduced motion and external HTTPS requests blocked. This
+includes test overhead and is not a production latency measurement. The
+Super Admin build chunk is about 479 kB before compression and 114 kB gzipped.
+The shell is lazy loaded. Browser-local audit and notification projections can
+still read multiple histories on refresh; a production API should provide
+indexed, authorized pagination and incremental updates.

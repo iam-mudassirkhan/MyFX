@@ -6,10 +6,10 @@ export interface Period { from: string; to: string }
 export interface Trend { value: Money; change: number | null }
 export interface DirectoryEntry { id: string; name: string; type: string; joined: string | null; href?: string; status?: string }
 export type Health = 'Operational' | 'Degraded' | 'Maintenance' | 'Unavailable' | 'Unknown' | 'Not connected'
-export interface Result { id: string; label: string; detail: string; href?: string; module: 'users' | 'accounts' | 'transactions' | 'kyc' | 'approvals' | 'deposits' | 'withdrawals' }
+export interface Result { id: string; label: string; detail: string; href?: string; module: 'users' | 'admins' | 'sales' | 'accounts' | 'transactions' | 'kyc' | 'approvals' | 'deposits' | 'withdrawals' }
 export interface Overview {
-  clients: number
-  active: number
+  clients: number | null
+  active: number | null
   deposits: Trend
   withdrawals: Trend
   fundingAvailable: boolean
@@ -19,7 +19,7 @@ export interface Overview {
   recent: Page<Pick<HistoryTransaction, 'id' | 'type' | 'amount' | 'createdAt' | 'status'> & { user: string }>
   approvals: Result[]
   approvalSummary: {pending:number;approved:number;rejected:number;followup:number;sourcePending:number} | null
-  reserved: Money
+  reserved: Money | null
   health: { label: string; status: Health }[]
   uptime: string
   policy: PolicyPreview

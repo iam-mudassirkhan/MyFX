@@ -42,9 +42,10 @@ export function Search({ service, revision }: { service: PlatformService; revisi
     {open && query.trim() && <div className="sa-results" aria-live="polite">
       {term !== query.trim() || state.status === 'loading' ? <p>Searching…</p> : state.status === 'error'
         ? <ResourceStatus status="error" retry={retry} /> : state.data.items.length === 0 ? <p>No matching records.</p>
-        : state.data.items.map(r => <SiteLink key={r.id} href={r.href ?? destinations[r.module].path}
+        : state.data.items.map(r => <SiteLink key={r.module+':'+r.id} href={r.href ?? destinations[r.module].path}
+          onMouseDown={e=>{if(e.button===0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) e.preventDefault()}}
           onClick={() => { setQuery(''); setOpen(false) }}>
-          <strong>{r.label}</strong> · {r.detail}<small>{r.id} · Module preview</small>
+          <strong>{r.label}</strong> · {r.detail}<small>{r.id} · {r.module}</small>
         </SiteLink>)}
     </div>}
   </div>
