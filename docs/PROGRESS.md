@@ -753,3 +753,27 @@ The original MetaTrader Firefox test still fails its console assertion on an
 Inter font download warning during immediate reload. The separate cold-load,
 warm-reload and immediate-reload diagnostic reported no errors. No assertions
 were weakened. Screenshots remain outside Git in `.tools/qa/activity-audit`.
+
+## Phase 4.2.18 — Notifications Management & Operational Inbox
+
+- Added the Super Admin notification directory and detail routes, with a shared
+  header bell and sidebar unread count. Read-state actions are explicit and
+  scoped to the demo administrator recipient.
+- Pending Approval Center requests and existing administrative audit events
+  provide the inbox data. Client notifications, business records and review
+  decisions remain separate. System Settings notification preferences remain
+  preview-only.
+- Added service tests for authorization, deduplication, filtering, storage
+  failures, recipient isolation and financial preservation. Browser tests
+  cover responsive layouts, keyboard and touch interaction, cross-tab updates,
+  navigation and client inbox isolation.
+- Screenshots are outside Git in `.tools/qa/platform-notifications/`.
+  Browser-local state is not a production delivery or security boundary.
+- Lint, TypeScript, standard and demo builds, 81 asset checks, homepage and
+  production demo-auth protection passed. Focused service tests and existing
+  Super Admin, Client Dashboard and financial regressions passed. The original
+  financial synchronization test passed on an isolated rerun after initial
+  timeouts. Chrome accessibility checks reported no violations.
+- The original MetaTrader Firefox test still fails its console assertion on
+  an Inter font download warning during immediate reload. The separate cold
+  and warm font diagnostic passed. The MetaTrader assertions remain unchanged.

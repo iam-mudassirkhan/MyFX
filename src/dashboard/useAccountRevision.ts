@@ -37,7 +37,7 @@ function revisionStore(sources: readonly (readonly [string, string])[]) {
 const finance = [financialStoreEvent, financialStorePrefix] as const
 const verification = [kycStoreEvent, kycStorePrefix] as const
 const accounts = [accountStoreEvent, accountStorePrefix] as const
-const generalStore = revisionStore([['foxnance:system-settings-changed','foxnance.demo-system-settings.v1'], ['foxnance:cms-changed','foxnance.demo-cms.v1'], ['foxnance:platform-reports-changed','foxnance.demo-platform-reports.v1'], ['foxnance:partner-management-changed','foxnance.demo-partner-management.v1'], ['foxnance:trading-oversight-changed', 'foxnance.demo-trading-oversight.v1'], finance, verification, accounts, administration, administrators, sales, roleTemplates, approvals, [partnerEvent, partnerPrefix],
+const generalStore = revisionStore([['foxnance:platform-notification-changed','foxnance.demo-platform-notifications.v1.'], ['foxnance:system-settings-changed','foxnance.demo-system-settings.v1'], ['foxnance:cms-changed','foxnance.demo-cms.v1'], ['foxnance:platform-reports-changed','foxnance.demo-platform-reports.v1'], ['foxnance:partner-management-changed','foxnance.demo-partner-management.v1'], ['foxnance:trading-oversight-changed', 'foxnance.demo-trading-oversight.v1'], finance, verification, accounts, administration, administrators, sales, roleTemplates, approvals, [partnerEvent, partnerPrefix],
   [promotionEvent, promotionPrefix], campaignCatalog, [workspaceEvent, workspacePrefix]])
 const fundingStore = revisionStore([finance, verification, accounts])
 const financeStore = revisionStore([finance])

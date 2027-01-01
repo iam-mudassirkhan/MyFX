@@ -50,7 +50,7 @@ try {
   await login(page)
   await page.locator('.sa-kpi').last().getByText('1',{exact:true}).waitFor()
   await page.getByLabel('Platform notifications').click()
-  await page.getByText(/Verification · Pending Review/).waitFor()
+  await page.getByText(/KYC review requested/).waitFor()
   await page.goto(base+'/super-admin/users/demo-client')
   await page.getByRole('tab',{name:'Verification'}).click()
   await page.getByRole('tabpanel').getByText('Pending Review',{exact:true}).first().waitFor()

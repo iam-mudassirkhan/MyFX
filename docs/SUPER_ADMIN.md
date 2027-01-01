@@ -635,3 +635,42 @@ subscription. Browser-local records and permissions can be altered by the
 browser owner. Production requires server authentication and resource-level
 authorization, durable append-only storage, retention controls, integrity
 verification and a paginated audit API.
+
+## Phase 4.2.18 — Notifications Management & Operational Inbox
+
+The Super Admin inbox is available at `/super-admin/notifications` and
+`/super-admin/notifications/:notificationId`. The header bell and sidebar badge
+use the same authorized snapshot and recipient read state as the inbox.
+Opening a notification does not mark it read or change its source request.
+Mark read, mark unread and mark all are explicit actions. Mark all covers the
+current recipient's authorized notifications across every filter and page.
+
+The service projects pending Approval Center requests for KYC, deposits,
+withdrawals and live accounts, plus recorded Activity Logs events from
+supported administrative histories. Pending requests are actionable links;
+history events are informational. A request can have a separate review-decision
+event. Stable source-qualified IDs distinguish events and remove duplicate
+projections. Source timestamps are retained. High priority means a pending
+review, and does not represent a security incident. Date filters use inclusive
+UTC calendar dates. Display timestamps follow administrative date and timezone
+preferences. Unavailable sources are disclosed, and bulk marking is disabled
+until coverage is restored. No events are inferred from current business state
+or client-owned notifications.
+
+The `notifications:view`, `notifications:details:view` and
+`notifications:manage-read-state` permissions are granted only to the Super
+Admin demo role. Source permissions and internal route allowlists constrain
+visibility and links. Display text is controlled, and private reasons, notes,
+documents, credentials and raw source payloads are excluded. The client inbox
+and its read state remain separate. System Settings notification preferences
+remain preview-only.
+
+Only recipient read IDs and operation/version metadata are persisted in a
+separate versioned browser record. Writes validate versions and operation IDs,
+use Web Locks where available and notify same-origin tabs. Without Web Locks,
+concurrent tabs can race. Invalid storage is preserved and reported. Browser
+profiles and devices do not share this state. This is demonstration storage,
+not a production security boundary or durable delivery system. Production
+needs server-side recipient and resource authorization, durable event delivery,
+retention, preference enforcement and audit controls. No external messages,
+broadcasts or delivery providers are connected.

@@ -29,6 +29,7 @@ function demoSession(role: Role): PortalSession {
         'cms:view', 'cms:edit', 'cms:review', 'cms:publish', 'cms:history:view',
         'system-settings:view', 'system-settings:edit', 'system-settings:history:view',
         'activity:view', 'activity:details:view', 'activity:export',
+        'notifications:view', 'notifications:details:view', 'notifications:manage-read-state',
         'partners:view', 'partners:review', 'partners:notes:create', 'partners:history:view',
         'promotions:view', 'promotions:create', 'promotions:edit', 'promotions:manage-status',
         'promotions:participations:view', 'promotions:history:view'] : [],

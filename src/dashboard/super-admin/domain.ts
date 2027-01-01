@@ -26,6 +26,5 @@ export interface Overview {
 }
 export interface PlatformService {
   overview(period: Period, signal: AbortSignal): Promise<Overview>
-  notifications(signal: AbortSignal): Promise<Page<Result>>
   search(query: string, signal: AbortSignal): Promise<Page<Result>>
 }

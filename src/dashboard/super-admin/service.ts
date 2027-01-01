@@ -106,18 +106,5 @@ export function createPlatformService(session: PortalSession, services: PortalSe
         return true
       }).slice(0,10)}
     },
-    async notifications(signal) {
-      authorize(signal)
-      const [events, snapshotResult] = await Promise.all([services.dashboard.notifications(owner,signal), snapshot(signal)])
-      const linked=new Set<string>()
-      const items: Result[] = events.items.filter(n => !n.read && !n.id.startsWith('notice-')).map(n => {
-        const match=snapshotResult.approvals.find(a=>n.id.startsWith(a.id.slice(a.id.indexOf('~')+1)))
-        if(match) linked.add(match.id)
-        return {id:n.id,label:n.title,detail:client.clientReference!,module:match?'approvals':n.id.startsWith('kyc-')?'kyc':'transactions',
-          ...(match?{href:match.href}:{})}
-      })
-      items.push(...snapshotResult.approvals.filter(a=>!linked.has(a.id)).map(a=>({...a,label:'Request awaiting review'})))
-      return {items}
-    },
   }
 }
