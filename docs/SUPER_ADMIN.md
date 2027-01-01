@@ -603,3 +603,35 @@ fall back to code defaults. Browser history and authorization are not
 production security controls. A backend must enforce authentication,
 authorization, validation, concurrency and durable audit. No infrastructure
 administration or notification delivery is connected.
+
+## Phase 4.2.17 — Activity Logs
+
+The read-only viewer lives at `/super-admin/activity` and
+`/super-admin/activity/:eventId`. It projects existing validated administrative
+histories for clients, administrators, sales, roles, approval decisions and
+rules, trading account oversight, partners, promotions, reports, CMS and system
+settings. Sales assignment events remain in client history. KYC, deposit and
+withdrawal review decisions appear through Approval Center. Source business
+lifecycle records and financial oversight observations do not constitute
+administrative audit events and are excluded. No history is inferred from
+current state. A source that fails validation or cannot be read is reported
+as unavailable, and export is disabled until coverage is restored.
+
+Identifiers combine module, target and source event ID. Equal timestamps sort
+by identifier. Known demo identities provide actor and role labels; unknown
+identities remain unavailable. Source history permissions are checked alongside
+`activity:view`, with separate `activity:details:view` and `activity:export`
+checks. Reasons, notes, raw documents, contact information and payloads are
+excluded. The settings detail summary contains validated setting values only.
+CSV exports all matching authorized rows using the shared formula-safe CSV
+writer. Date filters use inclusive UTC calendar dates, while displayed times
+follow administrative display preferences. Navigation history retains
+non-sensitive filters for the current demo identity.
+
+The viewer performs read-only source operations and never settles financial
+transactions, changes KYC, publishes content or executes approvals. It adds
+no audit repository. Same-origin changes refresh through the existing revision
+subscription. Browser-local records and permissions can be altered by the
+browser owner. Production requires server authentication and resource-level
+authorization, durable append-only storage, retention controls, integrity
+verification and a paginated audit API.

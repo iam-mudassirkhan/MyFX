@@ -56,6 +56,9 @@ import { createCmsService } from './cmsService'
 import { CmsPages } from './CmsPages'
 import { createSystemSettings, settingsPreferences } from './systemSettings'
 import { SystemSettingsPages } from './SystemSettingsPages'
+import { createSalesRoster } from './salesRoster'
+import { createActivityAudit } from './activityAudit'
+import { ActivityDirectory, ActivityDetails } from './ActivityAuditPages'
 
 function Navigation({ path, close, count }: { path: string; close?: () => void; count: number }) {
   return <nav className="portal-nav" aria-label="Portal navigation">
@@ -135,6 +138,13 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   let kycId = ''
   try { kycId = decodeURIComponent(path.slice(nav.kyc.path.length+1)) } catch { /* Invalid references remain unavailable. */ }
   const trading = useMemo(() => createTradingManagement(session,services,directory,approvals),[session,services,directory,approvals])
+  const salesRoster = useMemo(()=>createSalesRoster(session),[session])
+  const activity = useMemo(()=>createActivityAudit(session,{directory,clients:administration,admins:adminService,
+    sales:salesRoster,roles:roleService,approvals,trading,partners,reports,settings:systemSettings}),
+    [session,directory,administration,adminService,salesRoster,roleService,approvals,trading,partners,reports,systemSettings])
+  const activityRoute=path===nav.logs.path || path.startsWith(nav.logs.path+'/')
+  let activityId=''
+  try {activityId=decodeURIComponent(path.slice(nav.logs.path.length+1))} catch { /* Unavailable reference. */ }
   const tradingRoute = path === nav.accounts.path || path.startsWith(nav.accounts.path+'/')
   let tradingId = ''
   try { tradingId = decodeURIComponent(path.slice(nav.accounts.path.length+1)) } catch { /* Invalid references remain unavailable. */ }
@@ -169,12 +179,16 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
     </PortalMenu>
   </>
   return <PortalShell session={session} revision={revision} path={path} service={services.dashboard} signOut={signOut} options={{
-    className:'sa', navigation: close => <Navigation path={path.startsWith(nav.reports.path+'/') ? nav.reports.path : promotionRoute ? nav.promotions.path : partnerRoute ? nav.partners.path : withdrawalRoute ? nav.withdrawals.path : depositRoute ? nav.deposits.path : kycRoute ? nav.kyc.path : tradingRoute ? nav.accounts.path : approvalRoute ? nav.approvals.path : roleRoute ? nav.roles.path : salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
+    className:'sa', navigation: close => <Navigation path={activityRoute ? nav.logs.path : path.startsWith(nav.reports.path+'/') ? nav.reports.path : promotionRoute ? nav.promotions.path : partnerRoute ? nav.partners.path : withdrawalRoute ? nav.withdrawals.path : depositRoute ? nav.deposits.path : kycRoute ? nav.kyc.path : tradingRoute ? nav.accounts.path : approvalRoute ? nav.approvals.path : roleRoute ? nav.roles.path : salesRoute ? nav.sales.path : adminRoute ? nav.admins.path : userRoute ? nav.users.path : current?.path ?? path} count={events.length} close={close} />,
     heading: <><SiteLink href={nav.home.path} className="sa-brand"><img src="/foxnance/brand.webp" alt="Foxnance" width="580" height="192" /></SiteLink>
       <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
     tools, profileLabel:'SA Super Admin Platform Owner profile menu', profile:<span className="sa-profile"> Super Admin <small>Platform Owner</small></span>,
   }}>
-    {toggle => (path===nav.settings.path || path.startsWith(nav.settings.path+'/')) ? !hasPermission(session,'system-settings:view') ?
+    {toggle => activityRoute ? !hasPermission(session,'activity:view') || path!==nav.logs.path && !hasPermission(session,'activity:details:view') ?
+      <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>Activity logs are unavailable.</p></GlassPanel> :
+      path===nav.logs.path ? <ActivityDirectory service={activity} session={session} revision={revision}/> :
+      <ActivityDetails key={activityId} id={activityId} service={activity} session={session} revision={revision}/> :
+      (path===nav.settings.path || path.startsWith(nav.settings.path+'/')) ? !hasPermission(session,'system-settings:view') ?
       <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>System settings are unavailable.</p></GlassPanel> :
       <SystemSettingsPages service={systemSettings} session={session} path={path} revision={revision}/> :
       (path===nav.cms.path || path.startsWith(nav.cms.path+'/')) ? !hasPermission(session,'cms:view') ?

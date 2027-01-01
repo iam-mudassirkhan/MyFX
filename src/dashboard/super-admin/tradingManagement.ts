@@ -165,6 +165,11 @@ export function createTradingManagement(session: PortalSession, services: Portal
       const s = state(id)
       return {...s, events:hasPermission(session,'trading-accounts:history:view') ? s.events : []}
     },
+    async getManagementHistory(id:string,signal:AbortSignal) {
+      auth('trading-accounts:history:view',signal)
+      await required(id,signal)
+      return state(id).events
+    },
     async manage(input: OversightInput, signal: AbortSignal) {
       auth(input.action === 'note' ? 'trading-accounts:notes:create' : 'trading-accounts:review', signal)
       auth('trading-accounts:review', signal)

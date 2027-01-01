@@ -735,3 +735,21 @@ Phase 4.1.5 is ready for local review. Phase 4.1.6 Withdraw Funds awaits approva
 - The original MetaTrader Firefox test still FAILS its console assertion
   after an immediate reload reports an Inter font download warning.
   The separate cold-load and font-ready warm-reload diagnostic passed.
+
+## Phase 4.2.17 — Activity Logs & Administrative Audit Viewer
+
+Implemented the read-only Super Admin activity directory and event details,
+source-qualified aggregation, filters, CSV export and source permission checks.
+The viewer uses existing browser-local histories and adds no writable audit
+store. See SUPER_ADMIN.md for coverage, privacy and backend requirements.
+ESLint, TypeScript, standard and demo builds, asset validation and homepage
+regression passed. The focused audit service and browser workflows passed in
+Chrome, Edge, Firefox and WebKit. Responsive widths from 320 to 1920, including
+820/821/822, were checked. Chrome axe checks passed. Existing Super Admin,
+Client Dashboard and financial service regressions passed, including financial
+synchronization and production authentication protection.
+
+The original MetaTrader Firefox test still fails its console assertion on an
+Inter font download warning during immediate reload. The separate cold-load,
+warm-reload and immediate-reload diagnostic reported no errors. No assertions
+were weakened. Screenshots remain outside Git in `.tools/qa/activity-audit`.
