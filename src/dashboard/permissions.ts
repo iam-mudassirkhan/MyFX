@@ -2,6 +2,9 @@ import type { PortalSession, Permission } from './domain'
 
 export function hasPermission(session: PortalSession, permission: Permission):boolean {
   switch (permission) {
+    case 'system-settings:view': return session.role==='SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes(permission)
+    case 'system-settings:edit':
+    case 'system-settings:history:view': return hasPermission(session,'system-settings:view') && session.permissions.includes(permission)
     case 'cms:view': return session.role==='SUPER_ADMIN' && session.permissions.includes('platform:view') && session.permissions.includes(permission)
     case 'cms:edit':
     case 'cms:review':

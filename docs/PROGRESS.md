@@ -712,3 +712,26 @@ Phase 4.1.5 is ready for local review. Phase 4.1.6 Withdraw Funds awaits approva
   versions and history use revision checks and Web Locks where available.
   Scheduled changes are evaluated by an open demo app. Production requires
   server authorization, independent review and durable publication services.
+
+## Phase 4.2.16 — System Settings
+
+- Added typed administrative settings, category review and reset, local
+  configuration history and read-only security, financial and integration
+  summaries. Client preferences and financial rules remain unchanged.
+- Directory page-size and report-period defaults apply to new views.
+  Administrative date display uses regional settings. Number and
+  notification preferences are explicitly preview-only.
+- Settings require Super Admin demo permissions. Version checks, operation
+  IDs and optional Web Locks protect local writes. Same-origin tabs share
+  revisions; browser storage is not a production audit or security boundary.
+- PASS for lint, TypeScript, standard and demo builds, homepage, 81 asset
+  checks, focused settings service and standard production authentication.
+  Existing Chrome Super Admin, Client Dashboard, workspace and assistant
+  regressions passed on the local demo build.
+- Settings browser workflows cover 320–1920px including 820/821/822px,
+  keyboard dismissal, focus restoration, same-origin updates, session
+  switching and touch emulation. Chrome includes an axe accessibility scan.
+  Screenshots are kept in ignored `.tools/qa/system-settings/`.
+- The original MetaTrader Firefox test still FAILS its console assertion
+  after an immediate reload reports an Inter font download warning.
+  The separate cold-load and font-ready warm-reload diagnostic passed.

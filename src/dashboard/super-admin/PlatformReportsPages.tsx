@@ -11,14 +11,15 @@ import { platformReportCatalog as catalog, platformTypes, reportStatuses, valida
   type PlatformReportType, type PlatformSnapshot, type createPlatformReports } from './platformReports'
 import { periodFor } from './analytics'
 import './platformReports.css'
+import type { SettingValues } from './settingsCatalog'
 
 type Service=ReturnType<typeof createPlatformReports>
 const base='/super-admin/reports'
-const presets=['Today','Last 7 Days','This Month','Last Month','Last 3 Months','This Year','Custom Range']
+const presets=['Today','Last 7 Days','Last 30 Days','This Month','Last Month','Last 3 Months','This Year','Custom Range']
 const categories=['All categories','Financial','Client','Partner','Operational']
 const icons={Financial:Wallet,Client:FileText,Partner:Network,Operational:ClipboardCheck}
 const go=(path:string)=>visit(new URL(path,location.origin))
-const presetDates=(preset:string)=>datePreset(preset)
+const presetDates=(preset:string)=>preset==='Last 30 Days'?periodFor('1M'):datePreset(preset)
 const money=(n:number)=>'USD '+decimal(n)
 const iconFor=(category:string)=>icons[category as keyof typeof icons]??FileText
 
@@ -102,9 +103,9 @@ function Distribution({title,rows}:{title:string;rows:{label:string;count:number
       {rows.map(r=><li key={r.label}><div><span>{r.label}</span><strong>{r.count}</strong></div>
         <span className="pr-track" aria-hidden><i style={{width:(r.count/total*100)+'%'}}/></span></li>)}</ul>}</GlassPanel>
 }
-function Generator({service,type}:{service:Service;type:PlatformReportType}) {
-  const d=catalog[type],initial=()=>({type,...periodFor('1M')})
-  const [q,setQ]=useState<PlatformQuery>(initial),[preset,setPreset]=useState('Custom Range')
+function Generator({service,type,defaultPreset}:{service:Service;type:PlatformReportType;defaultPreset:SettingValues['reportPreset']}) {
+  const d=catalog[type],initial=()=>({type,...presetDates(defaultPreset)})
+  const [q,setQ]=useState<PlatformQuery>(initial),[preset,setPreset]=useState<string>(defaultPreset)
   const [error,setError]=useState(''),[busy,setBusy]=useState(false),lock=useRef(false)
   const controller=useRef<AbortController|null>(null)
   useEffect(()=>()=>controller.current?.abort(),[])
@@ -199,12 +200,12 @@ function History({service,revision}:{service:Service;revision:number}) {
             <td><SiteLink href={base+'/generate/'+h.type}>Configure fresh report</SiteLink></td></tr>)}</tbody></table></div>}
     </GlassPanel></div>
 }
-export function PlatformReportsPage({service,path,revision}:{service:Service;path:string;revision:number}) {
+export function PlatformReportsPage({service,path,revision,defaultPreset}:{service:Service;path:string;revision:number;defaultPreset:SettingValues['reportPreset']}) {
   if(path===base) return <Dashboard service={service} revision={revision}/>
   if(path===base+'/history') return <History service={service} revision={revision}/>
   const parts=path.slice(base.length+1).split('/')
   if(parts.length===2 && parts[0]==='generate' && Object.hasOwn(catalog,parts[1]) && service.canGenerate(parts[1] as PlatformReportType))
-    return <Generator key={parts[1]} service={service} type={parts[1] as PlatformReportType}/>
+    return <Generator key={parts[1]} service={service} type={parts[1] as PlatformReportType} defaultPreset={defaultPreset}/>
   if(parts.length===2 && parts[0]==='preview') return <Preview key={parts[1]} service={service} id={parts[1]}/>
   return <div className="pr-page"><h2>Report unavailable</h2><SiteLink href={base}>Back to reports</SiteLink></div>
 }

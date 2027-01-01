@@ -15,6 +15,7 @@ import { adminStatuses, type AdminDirectoryQuery, type AdminStatus } from './cli
 import { hasPermission } from '../permissions'
 import type { PortalSession } from '../domain'
 import type { DirectoryNavigation } from './directoryNavigation'
+import { adminDate, type SettingValues } from './settingsCatalog'
 import './clients.css'
 
 type DirectoryService = ReturnType<typeof createClientDirectory>
@@ -54,9 +55,9 @@ function Filters({query, apply, close,assign,admin}: {query:AdminDirectoryQuery;
   </Modal>
 }
 
-export function ClientDirectoryPage({admin,session, revision, navigation, setNavigation}: {service:DirectoryService;admin:Administration;session:PortalSession; revision:number; navigation:DirectoryNavigation; setNavigation:Dispatch<SetStateAction<DirectoryNavigation>>}) {
+export function ClientDirectoryPage({admin,session, revision, navigation, setNavigation,preferences}: {service:DirectoryService;admin:Administration;session:PortalSession; revision:number; navigation:DirectoryNavigation; setNavigation:Dispatch<SetStateAction<DirectoryNavigation>>;preferences:SettingValues}) {
   const tilt = useCardTilt('.sc-metric')
-  const [query,setQuery] = useState<AdminDirectoryQuery>(navigation.query)
+  const [query,setQuery] = useState<AdminDirectoryQuery>({...navigation.query,size:navigation.query.size??preferences.directorySize})
   const [term,setTerm] = useState(query.search ?? '')
   const [filterOpen,setFilterOpen] = useState(false)
   const [copied,setCopied] = useState('')
@@ -81,7 +82,7 @@ export function ClientDirectoryPage({admin,session, revision, navigation, setNav
     }
   },[rows.state])
   const goPage = (page:number) => {const q={...query,page};setQuery(q);setNavigation({query:q,scroll:0})}
-  const reset = () => {update(initial);setTerm('')}
+  const reset = () => {update({...initial,size:preferences.directorySize});setTerm('')}
   const filterKeys = (['verification','country','account','partner','from','to','activeLive','adminStatus','representative'] as const).filter(k=>query[k])
   const cards = [
     ['Total Clients',rows.state.status==='success'?rows.state.data.summary.total:null,UsersRound,()=>update({...query,verification:'',activeLive:false})],
@@ -125,7 +126,7 @@ export function ClientDirectoryPage({admin,session, revision, navigation, setNav
             {c.source==='simulated' && <small>Simulated directory</small>}</span></div></td>
           <td data-label="Country">{c.country ?? 'Unavailable'}</td><td data-label="Verification"><Badge status={c.verification}/></td>
           <td data-label="Admin status"><AdminBadge status={c.adminStatus}/></td>
-          <td data-label="Accounts">{c.live === null ? 'Unavailable' : c.live+' live / '+c.demo+' demo'}</td><td data-label="Registered">{c.registered ?? 'Unavailable'}</td>
+          <td data-label="Accounts">{c.live === null ? 'Unavailable' : c.live+' live / '+c.demo+' demo'}</td><td data-label="Registered">{c.registered ? adminDate(c.registered,preferences) : 'Unavailable'}</td>
           <td><div className="sc-row-actions"><SiteLink aria-label={'View client '+c.name} href={clientPath(c.id)}
             onClick={()=>{setNavigation({query:effective,scroll:window.scrollY})}}><ArrowRight size={16}/></SiteLink>
             <button aria-label={'Copy client reference '+c.reference} onClick={()=>{
@@ -135,7 +136,7 @@ export function ClientDirectoryPage({admin,session, revision, navigation, setNav
               <Copy size={15}/></button><ManageClient client={c} admin={admin} session={session} revision={revision}/></div></td>
         </tr>)}</tbody></table></div>
         <div className="sc-pagination"><span>Page {rows.state.data.page} of {rows.state.data.pages} · {rows.state.data.total} results</span>
-          <label>Rows<select value={query.size ?? 10} onChange={e=>update({...query,size:Number(e.target.value)})}>
+          <label>Rows<select aria-label="Rows" value={query.size ?? 10} onChange={e=>update({...query,size:Number(e.target.value)})}>
             {[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label>
           <button disabled={rows.state.data.page<=1} onClick={()=>goPage((query.page ?? 1)-1)}><ChevronLeft size={16}/> Previous</button>
           <button disabled={rows.state.data.page>=rows.state.data.pages} onClick={()=>goPage((query.page ?? 1)+1)}>Next <ChevronRight size={16}/></button>

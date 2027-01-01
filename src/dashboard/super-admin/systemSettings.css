@@ -1,0 +1,33 @@
+.ss-page {display:grid;gap:18px;min-width:0;color:#fff}
+.ss-page p,.ss-page small,.ss-modal p,.ss-modal small {color:#c5c5cd;line-height:1.5;overflow-wrap:anywhere}
+.ss-page h3,.ss-page p,.ss-card h3 {margin:0}
+.ss-page>.sc-button,.ss-card>.sc-button {justify-self:start;text-decoration:none}
+.ss-stats,.ss-cards {display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ss-stat,.ss-card,.ss-panel {min-width:0;padding:18px!important;display:grid;gap:10px}
+.ss-stat strong {font-size:28px}
+.ss-card {align-content:start}
+.ss-icon {color:#ff3953}
+.ss-card .sa-badge {justify-self:start}
+.ss-line {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ss-page label,.ss-modal label {display:grid;gap:6px;min-width:0;font-size:14px}
+.ss-page :is(select,input),.ss-modal textarea {font:inherit;color:#fff;background:#171719;border:1px solid #ffffff40;border-radius:8px;padding:10px;max-width:100%;min-width:0;color-scheme:dark}
+.ss-page :is(a,button,select,input):focus-visible,.ss-modal :is(button,textarea):focus-visible {outline:2px solid #ff3953;outline-offset:3px}
+.ss-page nav [aria-current=page] {border-color:#ff3953;background:#3d111b;color:#fff}
+.ss-field,.ss-history,.ss-diff>div {padding:14px;border:1px solid #ffffff28;border-radius:10px;display:grid;gap:8px;min-width:0}
+.ss-field label {max-width:500px}
+.ss-read,.ss-read dl,.ss-diff {display:grid;gap:12px;min-width:0}
+.ss-read dl {margin:0}
+.ss-read dl>div {display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2fr);gap:12px;border-bottom:1px solid #ffffff25;padding:10px 0}
+.ss-read dt {color:#bcbcc5}.ss-read dd {margin:0;overflow-wrap:anywhere}
+.ss-modal .dialog-body,.ss-modal form {display:grid;gap:14px}
+.ss-modal {max-height:90dvh;overflow:auto}
+.ss-modal textarea {resize:vertical;min-height:80px}
+.ss-history details {overflow-wrap:anywhere}
+@media(max-width:1100px) {.ss-cards {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px) {
+  .ss-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ss-cards,.ss-read dl>div {grid-template-columns:minmax(0,1fr)}
+  .ss-stat,.ss-card,.ss-panel {padding:12px!important}
+  .ss-line {justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce) {.ss-page *,.ss-modal * {animation:none!important;transition:none!important}}

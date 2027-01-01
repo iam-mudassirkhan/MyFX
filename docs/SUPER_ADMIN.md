@@ -570,3 +570,36 @@ Browser-local publication does not change source files, other devices or
 Vercel. Storage and local history are not a security or durable audit boundary.
 Production needs server authorization, independent review, validated immutable
 versions, durable audit, scheduled jobs and a controlled publication service.
+
+## Phase 4.2.16 — System Settings
+
+Open `/super-admin/settings` for the category overview, category editors at
+`/super-admin/settings/:category`, and local change history at
+`/super-admin/settings/history`. The typed catalog lives in
+`settingsCatalog.ts`. General controls the initial client directory page size
+(10, 25 or 50). Regional preferences control administrative date display and
+timezone; number format is a presentation preview. Operational preferences
+set the initial platform report period. Existing directory and report
+selections remain intact. Notification preferences are preview-only and
+do not change delivery or client preferences.
+
+Security, financial configuration and integration inventory are read-only.
+Financial limits and methods come from the existing demo configuration.
+Credentials, permissions, financial rules, CMS content and client preferences
+are outside the settings store. Integration labels describe local simulation
+or missing backends and do not represent live health checks.
+
+The service checks `system-settings:view`, `system-settings:edit` and
+`system-settings:history:view` against the Super Admin demo session. A
+confirmed save or category reset requires a reason. Reset changes only the
+editable values in that category. Each operation records safe previous/new
+values, actor, UTC time and configuration version together. Revision checks
+reject stale writes and operation IDs reject repeat submissions.
+
+The versioned local record synchronizes across same-origin tabs in the same
+browser profile. Web Locks serialize writes where available. Without locks,
+tabs can race. Invalid storage is preserved and reported; display consumers
+fall back to code defaults. Browser history and authorization are not
+production security controls. A backend must enforce authentication,
+authorization, validation, concurrency and durable audit. No infrastructure
+administration or notification delivery is connected.

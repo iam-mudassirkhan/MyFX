@@ -54,6 +54,8 @@ import { createPlatformReports } from './platformReports'
 import { PlatformReportsPage } from './PlatformReportsPages'
 import { createCmsService } from './cmsService'
 import { CmsPages } from './CmsPages'
+import { createSystemSettings, settingsPreferences } from './systemSettings'
+import { SystemSettingsPages } from './SystemSettingsPages'
 
 function Navigation({ path, close, count }: { path: string; close?: () => void; count: number }) {
   return <nav className="portal-nav" aria-label="Portal navigation">
@@ -127,6 +129,8 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
   const reports = useMemo(() => createPlatformReports(session,{financial,directory,kyc,partners,promotions,approvals}),
     [session,financial,directory,kyc,partners,promotions,approvals])
   const cms = useMemo(()=>createCmsService(session),[session])
+  const systemSettings = useMemo(()=>createSystemSettings(session),[session])
+  const preferences = settingsPreferences(session)
   const kycRoute = path === nav.kyc.path || path.startsWith(nav.kyc.path+'/')
   let kycId = ''
   try { kycId = decodeURIComponent(path.slice(nav.kyc.path.length+1)) } catch { /* Invalid references remain unavailable. */ }
@@ -170,12 +174,15 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
       <div className="sa-title"><h1>Super Admin Dashboard</h1><p>Platform Control Center — Manage Users, Access, Approvals, Operations &amp; System</p></div></>,
     tools, profileLabel:'SA Super Admin Platform Owner profile menu', profile:<span className="sa-profile"> Super Admin <small>Platform Owner</small></span>,
   }}>
-    {toggle => (path===nav.cms.path || path.startsWith(nav.cms.path+'/')) ? !hasPermission(session,'cms:view') ?
+    {toggle => (path===nav.settings.path || path.startsWith(nav.settings.path+'/')) ? !hasPermission(session,'system-settings:view') ?
+      <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>System settings are unavailable.</p></GlassPanel> :
+      <SystemSettingsPages service={systemSettings} session={session} path={path} revision={revision}/> :
+      (path===nav.cms.path || path.startsWith(nav.cms.path+'/')) ? !hasPermission(session,'cms:view') ?
       <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>CMS access is unavailable.</p></GlassPanel> :
       <CmsPages service={cms} session={session} path={path} revision={revision}/> :
       (path===nav.reports.path || path.startsWith(nav.reports.path+'/')) ? !hasPermission(session,'reports:view') ?
       <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>Platform reporting is unavailable.</p></GlassPanel> :
-      <PlatformReportsPage service={reports} path={path} revision={revision}/> :
+      <PlatformReportsPage service={reports} path={path} revision={revision} defaultPreset={preferences.reportPreset}/> :
       promotionRoute ? !hasPermission(session,'promotions:view') ?
       <GlassPanel className="portal-status-panel" interactive={false}><h2>Access denied</h2><p>Promotion management access is unavailable.</p></GlassPanel> :
       path===nav.promotions.path ? <PromotionDirectory service={promotions} session={session} revision={revision}
@@ -232,7 +239,7 @@ function SuperAdminSession({path,session,services,revision,signOut}: Props) {
         <AdministratorDetails key={administratorId} id={administratorId} service={adminService} session={session} revision={revision}/> :
       userRoute ? !hasPermission(session,'clients:view') ? <GlassPanel className="portal-status-panel" interactive={false}>
       <h2>Access denied</h2><p>Client directory access is unavailable for this profile.</p></GlassPanel> :
-      path === nav.users.path ? <ClientDirectoryPage service={directory} admin={administration} session={session} revision={revision} navigation={navigation} setNavigation={setNavigation}/> :
+      path === nav.users.path ? <ClientDirectoryPage service={directory} admin={administration} session={session} revision={revision} navigation={navigation} setNavigation={setNavigation} preferences={preferences}/> :
         <ClientDetailsPage key={clientId} id={clientId} service={directory} admin={administration} session={session} revision={revision}/> :
       current === nav.home ? <Dashboard service={service} roles={roleService} approvals={approvals} revision={revision} toggle={toggle}/> : <>
       <div className="sa-welcome">
